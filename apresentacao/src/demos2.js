@@ -468,3 +468,28 @@ DEMOS.teams = {
 
 // ============================================================ Ato 6: lutadores
 DEMOS.fstrip = { init(sl) { $('#fstrip', sl).innerHTML = FIGHTERS.slice().reverse().map((f, i) => `<img src="img/f/${f.name.toLowerCase()}.png" alt="${f.name}" style="animation-delay:${i * .08}s">`).join(''); } };
+
+// ============================================================ Lema de Kac: linha do tempo de lutas
+DEMOS.kac = {
+  init(sl) {
+    this.host = $('#kacFig', sl); this.svg = $('svg', this.host); this.P = towerMatrix(0);
+    let c = 0, last = -1, gaps = 0, n = 0;
+    const r = mulberry(1913);
+    for (let k = 0; k < 100000; k++) { c = sample(this.P.map(row => row[c]), r); if (c === 7) { if (last >= 0) { gaps += k - last; n++; } last = k; } }
+    $('#kacMean', sl).textContent = dec(gaps / n, 2);
+    this.seed = 7; $('#kacNew', sl).onclick = () => { this.seed++; this.draw(); SND.tick(.12); };
+  },
+  enter() { this.draw(); },
+  draw() {
+    const { w, h } = svgFit(this.svg, this.host), s = this.svg; s.innerHTML = '';
+    const r = mulberry(this.seed); let c = 0; const seq = [];
+    for (let k = 0; k < 80; k++) { c = sample(this.P.map(row => row[c]), r); seq.push(c); }
+    const cols = 40, cw = (w - 20) / cols, ch = 70;
+    let last = null;
+    seq.forEach((v, k) => {
+      const x = 10 + (k % cols) * cw, y = 20 + Math.floor(k / cols) * (ch + 46), boss = v === 7;
+      el('rect', { x: x + 1, y: boss ? y : y + 30, width: cw - 3, height: boss ? ch : ch - 30, rx: 3, fill: boss ? COL.clay : 'rgba(31,30,27,.18)' }, s);
+      if (boss) { if (last !== null && Math.floor(last / cols) === Math.floor(k / cols)) { const x0 = 10 + (last % cols) * cw + cw / 2; const t = el('text', { x: (x0 + x + cw / 2) / 2, y: y + ch + 22, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 600, fill: COL.clayD }, s); t.textContent = k - last; el('line', { x1: x0, x2: x + cw / 2, y1: y + ch + 6, y2: y + ch + 6, stroke: COL.clay, 'stroke-width': 1.5 }, s); } last = k; }
+    });
+  },
+};

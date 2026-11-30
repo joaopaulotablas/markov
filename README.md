@@ -12,7 +12,7 @@ Como a matemática decide qual página da internet aparece primeiro: de Andrei M
 
 ```text
 markov/
-├── apresentacao/          Os 44 slides interativos (abra index.html no navegador)
+├── apresentacao/          Os 47 slides interativos (abra index.html no navegador)
 │   ├── index.html         Gerado por build.py; tudo num arquivo, com os assets ao lado
 │   ├── media/             abertura.mp4 (filme de 72 s com trilha) e pôster
 │   ├── img/ audio/ lib/   fotos, escudos, lutadores, notas de piano, KaTeX
@@ -70,18 +70,18 @@ mk.retorno_kac(mk.matriz_torre(0), mk.CHEFE)   # 12.47 lutas
 
 **Refazer o filme.** `cd filme && ./renderizar.sh` (precisa de ffmpeg, Chrome e `pip install numpy scipy playwright`). Leva uns 10 minutos.
 
-## Roteiro (≈ 60 min)
+## Roteiro (≈ 64 min)
 
 | Bloco | Slides | Tempo | Simulações |
 |---|---|---|---|
 | Abertura: filme, por que ordenar páginas, o mensageiro | 1 a 6 | 5,5 min | busca sem ordem, spam de palavras, mensageiro |
 | Ato 1 · São Petersburgo, 1906 a 1913 | 7 a 12 | 9,0 min | memória curta, Oniéguin letra a letra, diagrama V/C |
 | Ato 2 · A conta de um dia (10.5) | 13 a 17 | 8,5 min | autovetor arrastável, P × x passo a passo, Pᵏ |
-| Ato 3 · O equilíbrio (10.5) | 18 a 25 | 11,5 min | praça de 600 pessoas (Pπ = π), três começos, vasos + Gauss, Perron–Frobenius |
-| Ato 4 · A web vira cadeia (10.6) | 26 a 33 | 12,0 min | votos, mini web editável, caminhada, armadilhas, matriz Google |
-| Ato 5 · Bilhões de páginas (9.3) | 34 a 36 | 4,0 min | método das potências, mini buscador |
-| Ato 6 · Além do buscador | 37 a 39 | 6,5 min | torre do UnDFight (Kac), Brasileirão 2024 |
-| Encerramento | 40 a 44 | 3,0 min | síntese, glossário, código, referências, Olimpo em ASCII |
+| Ato 3 · O equilíbrio (10.5) | 18 a 26 | 13,0 min | praça de 600 pessoas (Pπ = π), três começos, vasos + Gauss, Perron–Frobenius e o porquê da convergência |
+| Ato 4 · A web vira cadeia (10.6) | 27 a 34 | 12,0 min | votos, mini web editável, caminhada, armadilhas, matriz Google |
+| Ato 5 · Bilhões de páginas (9.3) | 35 a 38 | 5,5 min | método das potências, prova de que o erro cai ×α, mini buscador |
+| Ato 6 · Além do buscador | 39 a 42 | 7,5 min | torre do UnDFight, por que m = 1/π (Kac), Brasileirão 2024 |
+| Encerramento | 43 a 47 | 3,0 min | síntese, glossário, código, referências, Olimpo em ASCII |
 
 ## Conferência dos números
 
@@ -104,8 +104,9 @@ Cada número exibido nos slides é recalculado em `codigo/markov.py` e conferido
 4. K. Bryan e T. Leise. *The $25,000,000,000 Eigenvector.* SIAM Review 48(3), 2006.
 5. A. N. Langville e C. D. Meyer. *Google's PageRank and Beyond.* Princeton, 2006.
 6. T. Haveliwala e S. Kamvar. *The Second Eigenvalue of the Google Matrix.* Stanford, 2003.
-7. J. R. Norris. *Markov Chains.* Cambridge, 1997.
-8. B. Hayes. *First Links in the Markov Chain.* American Scientist 101(2), 2013.
+7. A. A. Markov. *Exemplo de investigação estatística do texto de Eugênio Oniéguin* (1913). Trad. inglesa: Science in Context 19(4), 2006.
+8. J. R. Norris. *Markov Chains.* Cambridge, 1997.
+9. B. Hayes. *First Links in the Markov Chain.* American Scientist 101(2), 2013.
 
 ## Créditos de mídia
 

@@ -350,3 +350,7 @@ table.tm .crest{width:30px;height:30px;object-fit:contain;vertical-align:middle;
 .repo:hover{background:#000}
 pre.code{margin:0;background:var(--slate);color:#E9E1D3;border-radius:14px;padding:22px 24px;font:500 17.5px/1.6 var(--mono);overflow:auto;white-space:pre}
 pre.code .k{color:#F2B9A2}pre.code .n{color:#B7CDA0}pre.code .c{color:#8E877A}
+
+table.why td,table.why th{padding:8px 14px;font-size:20px}
+table.why td:nth-child(2){font-variant-numeric:tabular-nums}
+.refs{font-size:18px!important;gap:7px!important}

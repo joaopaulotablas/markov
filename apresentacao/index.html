@@ -360,6 +360,10 @@ table.tm .crest{width:30px;height:30px;object-fit:contain;vertical-align:middle;
 pre.code{margin:0;background:var(--slate);color:#E9E1D3;border-radius:14px;padding:22px 24px;font:500 17.5px/1.6 var(--mono);overflow:auto;white-space:pre}
 pre.code .k{color:#F2B9A2}pre.code .n{color:#B7CDA0}pre.code .c{color:#8E877A}
 
+table.why td,table.why th{padding:8px 14px;font-size:20px}
+table.why td:nth-child(2){font-variant-numeric:tabular-nums}
+.refs{font-size:18px!important;gap:7px!important}
+
 #chrome .nav{pointer-events:auto;display:flex;gap:6px}
 #chrome .nav button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(120,110,95,.35);background:transparent;cursor:pointer;color:inherit;font:600 16px/1 var(--sans);display:grid;place-items:center}
 #chrome .nav button:hover{background:rgba(120,110,95,.15)}
@@ -762,6 +766,34 @@ pre.code .k{color:#F2B9A2}pre.code .n{color:#B7CDA0}pre.code .c{color:#8E877A}
   <aside class="notes">[1,5 min] Rode as três. Na regular, as barras assentam. Na periódica, trocam de lugar a cada passo e nunca param. Na redutível, tudo escoa para a ilha. Essas duas falhas são exatamente o que a web real tem, e o Google precisou consertar.</aside>
 </section>
 
+<section class="slide dim-past" id="porque-unico" data-act="3" data-title="Por que todo começo chega ao equilíbrio" data-demo="steps">
+  <div class="kicker">Ato 3 · Complemento · Por que funciona</div>
+  <h2>Por que todo começo chega ao mesmo $\pi$?</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);margin-top:6px">
+    <div class="solve" style="margin-top:6px;gap:12px">
+      <div class="sv" data-step="1"><i>1</i><div><b>O autovalor 1 sempre existe.</b> Cada coluna de $P$ soma 1, ou seja, $\mathbf 1^{T}P=\mathbf 1^{T}$. Então 1 é autovalor de $P^{T}$, e uma matriz e sua transposta têm os mesmos autovalores.</div></div>
+      <div class="sv" data-step="2"><i>2</i><div><b>O erro é feito dos outros autovetores.</b> Escrevendo $x^{(0)}=\pi+c_2v_2+\dots$, cada dia multiplica cada parte pelo seu autovalor: $x^{(k)}-\pi=c_2\lambda_2^{k}v_2+\dots$</div></div>
+      <div class="sv" data-step="3"><i>3</i><div><b>Perron–Frobenius:</b> se $P$ é regular, todos os outros autovalores têm $|\lambda|<1$. Então o erro some, e a velocidade é ditada pelo maior deles, $|\lambda_2|$.</div></div>
+      <div class="sv final" data-step="4"><i>✓</i><div>Começo, equilíbrio e velocidade: tudo sai dos autovalores de $P$.</div></div>
+    </div>
+    <div class="card" style="padding:18px 22px">
+      <span class="label">Conferindo no clima ($\lambda_2=0{,}4$), começando com 100% Sol</span>
+      <table class="t why" style="margin-top:10px;width:100%">
+        <tr><th>dia $k$</th><th>chance de Sol $-\ \tfrac56$</th><th>razão</th></tr>
+        <tr><td>0</td><td>0,16667</td><td>—</td></tr>
+        <tr><td>1</td><td>0,06667</td><td>0,4</td></tr>
+        <tr><td>2</td><td>0,02667</td><td>0,4</td></tr>
+        <tr><td>3</td><td>0,01067</td><td>0,4</td></tr>
+        <tr><td>4</td><td>0,00427</td><td>0,4</td></tr>
+        <tr><td>5</td><td>0,00171</td><td>0,4</td></tr>
+        <tr><td>6</td><td>0,00068</td><td>0,4</td></tr>
+      </table>
+      <p class="small" style="margin-top:12px">Com 2 estados existe só $\lambda_2$, por isso a razão é exatamente 0,4 em todo dia.</p>
+    </div>
+  </div>
+  <aside class="notes">[1,5 min] Complemento: o porquê do Perron–Frobenius, sem a prova completa. Passo 1: as colunas somam 1, então o vetor de uns é autovetor de P transposta com autovalor 1, e P tem os mesmos autovalores. Passo 2: decomponha o começo em π mais os outros autovetores; cada dia multiplica cada parte pelo seu autovalor. Passo 3: o teorema garante que, sendo P regular, os outros autovalores têm módulo menor que 1, então essas partes somem. A tabela confere: a distância até 5/6 é multiplicada por 0,4 todo dia. A prova completa do teorema está em Norris, Markov Chains, capítulo 1.</aside>
+</section>
+
 <section class="slide" id="gancho3" data-act="3" data-title="E a internet?">
   <div class="kicker">Ato 3 · De 1906 de volta a 1998</div>
   <h2>A matemática está pronta. E a internet?</h2>
@@ -933,6 +965,31 @@ pre.code .k{color:#F2B9A2}pre.code .n{color:#B7CDA0}pre.code .c{color:#8E877A}
   <aside class="notes">[1,5 min] Clique em “Iterar”: o erro cai em linha reta no gráfico log, colado na reta $\alpha^k$. Suba α para 0,99: muito mais rodadas. É o $|\lambda_2| \le \alpha$ do Ato 3 trabalhando a nosso favor.</aside>
 </section>
 
+<section class="slide dim-past" id="porque-alfa" data-act="5" data-title="Por que o erro cai pelo fator α" data-demo="steps">
+  <div class="kicker">Ato 5 · Complemento · Uma prova que cabe num slide</div>
+  <h2>Por que o erro encolhe pelo menos $\alpha$ por rodada?</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);margin-top:6px">
+    <div class="solve" style="margin-top:6px;gap:12px">
+      <div class="sv" data-step="1"><i>1</i><div>O erro $e^{(k)}=x^{(k)}-\pi$ <b>soma zero</b>, porque $x^{(k)}$ e $\pi$ somam 1. Por isso o teletransporte não o afeta: $E\,e^{(k)}=\mathbf 1\,(\mathbf 1^{T}e^{(k)})=0$.</div></div>
+      <div class="sv" data-step="2"><i>2</i><div>Como $G\pi=\pi$: $\;e^{(k+1)}=G\,e^{(k)}=\alpha S\,e^{(k)}+\tfrac{1-\alpha}{n}E\,e^{(k)}=\alpha S\,e^{(k)}$.</div></div>
+      <div class="sv" data-step="3"><i>3</i><div>$S$ é estocástica: só redistribui valores, nunca aumenta a soma dos módulos. Logo $\|S\,e\|_1\le\|e\|_1$.</div></div>
+      <div class="sv final" data-step="4"><i>✓</i><div>$\|e^{(k+1)}\|_1\le\alpha\,\|e^{(k)}\|_1 \;\Rightarrow\; \|e^{(k)}\|_1\le\alpha^{k}\,\|e^{(0)}\|_1$, <b>qualquer que seja $n$</b>. É o mesmo que $|\lambda_2(G)|\le\alpha$.</div></div>
+    </div>
+    <div class="card" style="padding:18px 22px">
+      <span class="label">O que $\alpha^{k}$ garante, com $\alpha=0{,}85$</span>
+      <table class="t why" style="margin-top:10px;width:100%">
+        <tr><th>rodadas $k$</th><th>erro no máximo</th></tr>
+        <tr><td>10</td><td>19,7% do inicial</td></tr>
+        <tr><td>20</td><td>3,9%</td></tr>
+        <tr><td>50</td><td>0,03%</td></tr>
+        <tr><td>100</td><td>0,000009%</td></tr>
+      </table>
+      <p class="small" style="margin-top:12px">Por isso o Google precisa de poucas dezenas de rodadas, seja a web de 4 páginas ou de bilhões. Resultado de Haveliwala e Kamvar (2003).</p>
+    </div>
+  </div>
+  <aside class="notes">[1,5 min] A prova inteira em três linhas. Passo 1: o erro soma zero, então a parte de teletransporte (matriz de uns) zera ele. Passo 2: sobra alfa vezes S vezes o erro. Passo 3: uma matriz estocástica não aumenta a norma 1. Conclusão: o erro cai pelo menos pelo fator alfa, sem depender de n. É exatamente a reta tracejada do gráfico do slide anterior, e o teste do repositório confere isso a cada rodada.</aside>
+</section>
+
 <section class="slide" id="buscador" data-act="5" data-title="Simulação · Mini buscador" data-demo="engine">
   <div class="kicker">Ato 5 · Respondendo à pergunta de 1998</div>
   <h2>Na busca real: contar palavras perde para o PageRank</h2>
@@ -972,6 +1029,27 @@ pre.code .k{color:#F2B9A2}pre.code .n{color:#B7CDA0}pre.code .c{color:#8E877A}
     </div>
   </div>
   <aside class="notes">[3,0 min] Clique num lutador: as chances do próximo oponente aparecem sobre os outros. “Sortear” algumas vezes, depois “Simular 1.000”: a frequência do chefe bate em 8,02%, ou seja, retorno a cada 12,47 lutas pelo Lema de Kac. Arraste a agressividade até o fim: a torre encurta para 9,09 lutas, previsto na hora pela Álgebra Linear.</aside>
+</section>
+
+<section class="slide" id="porque-kac" data-act="6" data-title="Por que m = 1/π (Lema de Kac)" data-demo="kac">
+  <div class="kicker">Ato 6 · Complemento · Lema de Kac</div>
+  <h2>Por que o chefe volta a cada $1/\pi$ lutas?</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);margin-top:6px">
+    <div class="col" style="gap:12px">
+      <div class="card"><span class="label">A ideia</span><p>Em $N$ lutas, o chefe aparece cerca de $\pi_{\text{chefe}}\,N$ vezes. Essas aparições dividem as $N$ lutas em intervalos, então o intervalo médio é</p><div style="margin-top:8px">$$\frac{N}{\pi_{\text{chefe}}\,N}=\frac{1}{\pi_{\text{chefe}}}=\frac{1}{0{,}0802}\approx 12{,}47$$</div></div>
+      <div class="card tint"><span class="label">Conferência por outro caminho</span><p>Tratando o chefe como estado final, a matriz fundamental $N=(I-Q)^{-1}$ dá o número esperado de lutas até ele aparecer: o resultado é o mesmo <b>12,47</b> (no notebook do repositório).</p></div>
+    </div>
+    <div class="card" style="padding:18px 22px">
+      <span class="label">80 lutas simuladas com a matriz da torre · argila = chefe</span>
+      <div class="fig" id="kacFig" style="height:250px;margin-top:8px"><svg></svg></div>
+      <div class="row" style="gap:28px;margin-top:8px">
+        <div><span class="label">intervalo médio em 100.000 lutas</span><div class="bignum num" id="kacMean">—</div></div>
+        <div><span class="label">teoria, $1/\pi$</span><div class="bignum num">12,47</div></div>
+      </div>
+      <div class="ctl" style="margin-top:12px"><button class="btn" id="kacNew">Sortear outras 80 lutas</button></div>
+    </div>
+  </div>
+  <aside class="notes">[1,0 min] A ideia do Lema de Kac em uma frase: se o chefe ocupa 8% das lutas, as aparições dele se espaçam em média 1/0,08 lutas. A faixa mostra 80 lutas sorteadas com a mesma matriz da torre: os intervalos variam (às vezes 3, às vezes 25), mas a média em 100 mil lutas cai em 12,47. A matriz fundamental, no notebook, confirma o mesmo número por outro caminho.</aside>
 </section>
 
 <section class="slide" id="times" data-act="6" data-title="Simulação · Brasileirão 2024" data-demo="teams">
@@ -1061,6 +1139,7 @@ print(x.round(<span class="n">3</span>))  <span class="c"># [0.368 0.142 0.288 0
       <li class="no-tex"><b>K. Bryan e T. Leise.</b> <em>The $25,000,000,000 Eigenvector.</em> SIAM Review 48(3), 2006.</li>
       <li><b>A. N. Langville e C. D. Meyer.</b> <em>Google's PageRank and Beyond.</em> Princeton, 2006.</li>
       <li><b>T. Haveliwala e S. Kamvar.</b> <em>The Second Eigenvalue of the Google Matrix.</em> Stanford, 2003.</li>
+      <li><b>A. A. Markov.</b> <em>Exemplo de investigação estatística do texto de Eugênio Oniéguin.</em> Boletim da Academia Imperial de Ciências, São Petersburgo, 1913. Trad. inglesa: Science in Context 19(4), 2006.</li>
       <li><b>J. R. Norris.</b> <em>Markov Chains.</em> Cambridge, 1997.</li>
       <li><b>B. Hayes.</b> <em>First Links in the Markov Chain.</em> American Scientist 101(2), 2013.</li>
     </ol>
@@ -2461,6 +2540,31 @@ DEMOS.teams = {
 
 // ============================================================ Ato 6: lutadores
 DEMOS.fstrip = { init(sl) { $('#fstrip', sl).innerHTML = FIGHTERS.slice().reverse().map((f, i) => `<img src="img/f/${f.name.toLowerCase()}.png" alt="${f.name}" style="animation-delay:${i * .08}s">`).join(''); } };
+
+// ============================================================ Lema de Kac: linha do tempo de lutas
+DEMOS.kac = {
+  init(sl) {
+    this.host = $('#kacFig', sl); this.svg = $('svg', this.host); this.P = towerMatrix(0);
+    let c = 0, last = -1, gaps = 0, n = 0;
+    const r = mulberry(1913);
+    for (let k = 0; k < 100000; k++) { c = sample(this.P.map(row => row[c]), r); if (c === 7) { if (last >= 0) { gaps += k - last; n++; } last = k; } }
+    $('#kacMean', sl).textContent = dec(gaps / n, 2);
+    this.seed = 7; $('#kacNew', sl).onclick = () => { this.seed++; this.draw(); SND.tick(.12); };
+  },
+  enter() { this.draw(); },
+  draw() {
+    const { w, h } = svgFit(this.svg, this.host), s = this.svg; s.innerHTML = '';
+    const r = mulberry(this.seed); let c = 0; const seq = [];
+    for (let k = 0; k < 80; k++) { c = sample(this.P.map(row => row[c]), r); seq.push(c); }
+    const cols = 40, cw = (w - 20) / cols, ch = 70;
+    let last = null;
+    seq.forEach((v, k) => {
+      const x = 10 + (k % cols) * cw, y = 20 + Math.floor(k / cols) * (ch + 46), boss = v === 7;
+      el('rect', { x: x + 1, y: boss ? y : y + 30, width: cw - 3, height: boss ? ch : ch - 30, rx: 3, fill: boss ? COL.clay : 'rgba(31,30,27,.18)' }, s);
+      if (boss) { if (last !== null && Math.floor(last / cols) === Math.floor(k / cols)) { const x0 = 10 + (last % cols) * cw + cw / 2; const t = el('text', { x: (x0 + x + cw / 2) / 2, y: y + ch + 22, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 600, fill: COL.clayD }, s); t.textContent = k - last; el('line', { x1: x0, x2: x + cw / 2, y1: y + ch + 6, y2: y + ch + 6, stroke: COL.clay, 'stroke-width': 1.5 }, s); } last = k; }
+    });
+  },
+};
 
 // ============================================================ final: o Olimpo em ASCII
 DEMOS.olympus = {
