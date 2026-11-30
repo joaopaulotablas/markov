@@ -73,7 +73,10 @@ const SND = {
       const len = this.ctx.sampleRate * 2.2, ir = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
       for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
       this.rev = this.ctx.createConvolver(); this.rev.buffer = ir; const rg = this.ctx.createGain(); rg.gain.value = 0.28; this.rev.connect(rg); rg.connect(this.master);
-      await Promise.all(this.NAMES.map(async n => { try { const r = await fetch(`audio/${n}.mp3`); const ab = await r.arrayBuffer(); this.buf[this.midiOf(n)] = await this.ctx.decodeAudioData(ab); } catch (e) { } }));
+      const bytes = n => { const b = atob(window.PIANO_NOTAS[n]); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+      await Promise.all(this.NAMES.map(async n => {
+        try { const ab = window.PIANO_NOTAS && window.PIANO_NOTAS[n] ? bytes(n) : await (await fetch(`audio/${n}.mp3`)).arrayBuffer(); this.buf[this.midiOf(n)] = await this.ctx.decodeAudioData(ab); } catch (e) { }
+      }));
       this.ready = Object.keys(this.buf).length > 0;
     } catch (e) { this.ctx = null; }
   },

@@ -51,6 +51,7 @@ html=f"""<!DOCTYPE html>
 </div></div>
 <script src="lib/katex.min.js"></script>
 <script src="lib/auto-render.min.js"></script>
+<script src="audio/notas.js"></script>
 <script>
 {{
 const ASCII_GODS = {json.dumps(gods, ensure_ascii=False)};

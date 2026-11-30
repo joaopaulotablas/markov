@@ -1,9 +1,13 @@
 <!DOCTYPE html>
+<!-- film.html · renderizador do filme de abertura (72 s, 1920x1080, 30 fps)
+     window.renderFrame(t) desenha o quadro do instante t (em segundos) a partir de timeline.json:
+     o mesmo arquivo que score.py usa para a trilha, por isso imagem e som caem na mesma batida.
+     Cenas: passo -> Hermes -> São Petersburgo -> Oniéguin -> Stanford -> teia -> Terra 3D -> equilíbrio -> título. -->
 <html><head><meta charset="utf-8"><title>film</title>
 <style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
 <body><canvas id="out" width="1920" height="1080"></canvas>
 <script type="module">
-import * as THREE from './a/three.module.min.js';
+import * as THREE from './recursos/three.module.min.js';
 
 const W = 1920, H = 1080;
 const TL = await (await fetch('timeline.json')).json();
@@ -25,14 +29,14 @@ function mk(w = W, h = H) { const c = document.createElement('canvas'); c.width 
 
 // ------------------------------------------------------------ fontes
 const fonts = [
-  ['News', 'a/newsreader-latin-wght-normal.woff2', {}],
-  ['News', 'a/newsreader-latin-ext-wght-normal.woff2', { unicodeRange: 'U+0100-024F' }],
-  ['NewsI', 'a/newsreader-latin-wght-italic.woff2', { style: 'normal' }],
-  ['Jak', 'a/plus-jakarta-sans-latin-wght-normal.woff2', {}],
-  ['Ebg', 'a/ebg-lat.woff2', {}],
-  ['Ebg', 'a/ebg-cyr.woff2', { unicodeRange: 'U+0400-045F,U+0490-0491' }],
-  ['KMath', 'a/katex-math-i.woff2', {}],
-  ['KMain', 'a/katex-main.woff2', {}],
+  ['News', 'recursos/newsreader-latin-wght-normal.woff2', {}],
+  ['News', 'recursos/newsreader-latin-ext-wght-normal.woff2', { unicodeRange: 'U+0100-024F' }],
+  ['NewsI', 'recursos/newsreader-latin-wght-italic.woff2', { style: 'normal' }],
+  ['Jak', 'recursos/plus-jakarta-sans-latin-wght-normal.woff2', {}],
+  ['Ebg', 'recursos/ebg-lat.woff2', {}],
+  ['Ebg', 'recursos/ebg-cyr.woff2', { unicodeRange: 'U+0400-045F,U+0490-0491' }],
+  ['KMath', 'recursos/katex-math-i.woff2', {}],
+  ['KMain', 'recursos/katex-main.woff2', {}],
 ];
 for (const [fam, url, d] of fonts) {
   const f = new FontFace(fam, `url(${url})`, Object.assign({ weight: '100 900' }, d));
@@ -40,7 +44,7 @@ for (const [fam, url, d] of fonts) {
 }
 const img = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 const IM = {};
-for (const k of ['sounion_bg.jpg', 'hermes.png', 'hermes_n.png', 'spb.jpg', 'spb_d.png', 'stanford.jpg', 'stanford_d.png']) IM[k] = await img('a/' + k);
+for (const k of ['sounion_bg.jpg', 'hermes.png', 'hermes_n.png', 'spb.jpg', 'spb_d.png', 'stanford.jpg', 'stanford_d.png']) IM[k] = await img('recursos/' + k);
 
 // ------------------------------------------------------------ texto palavra a palavra
 function words(c, text, x, y, o) {
@@ -158,7 +162,7 @@ const plateMat = new THREE.ShaderMaterial({
   }` });
 const plateScene = new THREE.Scene(); plateScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), plateMat));
 const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-const T_spb = await tex('a/spb.jpg'), T_spbD = await tex('a/spb_d.png'), T_st = await tex('a/stanford.jpg'), T_stD = await tex('a/stanford_d.png');
+const T_spb = await tex('recursos/spb.jpg'), T_spbD = await tex('recursos/spb_d.png'), T_st = await tex('recursos/stanford.jpg'), T_stD = await tex('recursos/stanford_d.png');
 for (const t of [T_spb, T_st]) t.colorSpace = THREE.SRGBColorSpace;
 function renderPlate(m, d, aspect, u) {
   plateMat.uniforms.map.value = m; plateMat.uniforms.dep.value = d; plateMat.uniforms.aspect.value = aspect;
@@ -167,7 +171,7 @@ function renderPlate(m, d, aspect, u) {
 }
 
 // --- Hermes reiluminado
-const T_her = await tex('a/hermes.png'), T_herN = await tex('a/hermes_n.png');
+const T_her = await tex('recursos/hermes.png'), T_herN = await tex('recursos/hermes_n.png');
 T_her.colorSpace = THREE.SRGBColorSpace;
 const herMat = new THREE.ShaderMaterial({ transparent: true,
   uniforms: { map: { value: T_her }, nmap: { value: T_herN }, L1: { value: new THREE.Vector3(.9, .15, -.45) }, L2: { value: new THREE.Vector3(-.6, .35, .7) }, k2: { value: .5 } },
@@ -237,7 +241,7 @@ function pageWorld(px, py) { // coordenadas da textura -> mundo
 }
 
 // --- Terra
-const [T_day, T_night, T_cl] = await Promise.all([tex('a/earth_day_4096.jpg'), tex('a/earth_night_4096.jpg'), tex('a/earth_bump_roughness_clouds_4096.jpg')]);
+const [T_day, T_night, T_cl] = await Promise.all([tex('recursos/earth_day_4096.jpg'), tex('recursos/earth_night_4096.jpg'), tex('recursos/earth_bump_roughness_clouds_4096.jpg')]);
 T_day.colorSpace = THREE.SRGBColorSpace; T_night.colorSpace = THREE.SRGBColorSpace;
 const sunDir = new THREE.Vector3(1.0, 0.22, -0.62).normalize();
 const earthMat = new THREE.ShaderMaterial({

@@ -217,7 +217,7 @@ canvas.full{position:absolute!important;inset:0;width:100%;height:100%;display:b
 .story .year{font:400 64px/1 var(--serif);color:var(--clay-d);margin-bottom:16px}
 /* Oniéguin */
 .poem-card{padding:20px 26px}
-.poem{font:400 27px/1.5 "EB Garamond",var(--serif);height:560px;overflow:hidden;white-space:pre-wrap;color:#B9B0A0}
+.poem{font:400 27px/1.5 "EB Garamond",var(--serif);height:500px;overflow:hidden;white-space:pre-wrap;color:#B9B0A0}
 .poem .L{transition:color .15s}
 .poem .L.v{color:var(--clay-d)}
 .poem .L.c{color:var(--ink)}
@@ -364,6 +364,12 @@ table.why td,table.why th{padding:8px 14px;font-size:20px}
 table.why td:nth-child(2){font-variant-numeric:tabular-nums}
 .refs{font-size:18px!important;gap:7px!important}
 
+.source{position:absolute!important;left:96px;right:96px;bottom:54px;font:500 13px/1.3 var(--sans);color:var(--muted);margin:0}
+.refs.abnt{list-style:none;padding:0;font-size:16.5px!important;line-height:1.38!important;gap:7px!important}
+.refs.abnt li{padding-left:0;text-indent:0}
+.solve.compact .sv{font-size:23px;padding:12px 18px;grid-template-columns:46px 1fr;gap:14px}
+.solve.compact .sv i{width:38px;height:38px}
+
 #chrome .nav{pointer-events:auto;display:flex;gap:6px}
 #chrome .nav button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(120,110,95,.35);background:transparent;cursor:pointer;color:inherit;font:600 16px/1 var(--sans);display:grid;place-items:center}
 #chrome .nav button:hover{background:rgba(120,110,95,.15)}
@@ -374,6 +380,11 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
 </head>
 <body>
 <div id="viewport"><div id="stage">
+<!-- slides.html · conteúdo dos 47 slides
+     Cada <section class="slide"> tem: id (vira o #endereço), data-act (0 = abertura ... 7 = encerramento),
+     data-title (visão geral) e, se tiver simulação, data-demo (ver src/demos*.js).
+     <aside class="notes"> = notas do apresentador (tecla N), começando pelo tempo previsto [x min].
+     Elementos com data-step aparecem um a um com a seta →. Fórmulas entre $...$ são renderizadas pelo KaTeX. -->
 <!-- ============================== ABERTURA ============================== -->
 <section class="slide dark bleed" id="abertura" data-act="0" data-title="Filme de abertura" data-demo="film">
   <video id="film" playsinline preload="auto" poster="media/poster.jpg" src="media/abertura.mp4"></video>
@@ -520,6 +531,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
     <div class="card" data-step="2"><div class="year">1906</div><span class="label">Ação</span><p>Andrei Markov decidiu provar o contrário: construiu cadeias de eventos <b>dependentes</b> e mostrou que suas médias também convergem.</p></div>
     <div class="card" data-step="3"><div class="year">1913</div><span class="label">Resultado</span><p>Contou à mão <b>20.000 letras</b> de <em>Eugênio Oniéguin</em>: após vogal vinha vogal só <b>12,8%</b> das vezes; após consoante, <b>66,3%</b>. Dependência fortíssima, proporção global estável em <b>43%</b>.</p></div>
   </div>
+    <p class="source">Fontes: MARKOV (1913, trad. 2006); HAYES (2013).</p>
   <aside class="notes">[1,5 min] Avance passo a passo. Narre como uma disputa acadêmica criou uma ferramenta que hoje está em todo lugar. Destaque: dependência forte entre letras vizinhas, e mesmo assim a proporção de vogais estabiliza.</aside>
 </section>
 
@@ -543,7 +555,8 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
       <div class="ctl"><button class="btn primary" id="poemPlay">Ler</button><button class="btn" id="poemAll">Contar tudo</button><button class="btn" id="poemReset">Recomeçar</button></div>
     </div>
   </div>
-  <aside class="notes">[3,0 min] Clique em “Ler”: cada letra acende (vogal em argila, consoante em grafite) e toca uma nota; você ouve a cadeia. Mostre que após vogal quase sempre vem consoante. Depois “Contar tudo” e compare com os números de Markov. Troque para Camões: em português a dependência também aparece. Nosso trecho é pequeno (cerca de 400 letras), por isso os números oscilam mais que os de Markov.</aside>
+    <p class="source">Fonte dos valores de 1913: MARKOV (1913, trad. 2006). Textos: Púchkin (1833) e Camões (séc. XVI), domínio público.</p>
+  <aside class="notes">[3,0 min] Clique em “Ler”: cada letra acende (vogal em argila, consoante em grafite) e toca uma nota; você ouve a cadeia. Mostre que após vogal quase sempre vem consoante. Depois “Contar tudo” e compare com os números de Markov. Troque para Camões: em português a dependência também aparece. Nossos trechos são pequenos (282 letras em Púchkin, 380 em Camões), por isso os números oscilam mais que os de Markov, que contou 20.000.</aside>
 </section>
 
 <section class="slide" id="simbolos" data-act="1" data-title="A propriedade de Markov" data-demo="vcdiagram">
@@ -770,7 +783,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
   <div class="kicker">Ato 3 · Complemento · Por que funciona</div>
   <h2>Por que todo começo chega ao mesmo $\pi$?</h2>
   <div class="grid2" style="grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);margin-top:6px">
-    <div class="solve" style="margin-top:6px;gap:12px">
+    <div class="solve compact" style="margin-top:6px;gap:10px">
       <div class="sv" data-step="1"><i>1</i><div><b>O autovalor 1 sempre existe.</b> Cada coluna de $P$ soma 1, ou seja, $\mathbf 1^{T}P=\mathbf 1^{T}$. Então 1 é autovalor de $P^{T}$, e uma matriz e sua transposta têm os mesmos autovalores.</div></div>
       <div class="sv" data-step="2"><i>2</i><div><b>O erro é feito dos outros autovetores.</b> Escrevendo $x^{(0)}=\pi+c_2v_2+\dots$, cada dia multiplica cada parte pelo seu autovalor: $x^{(k)}-\pi=c_2\lambda_2^{k}v_2+\dots$</div></div>
       <div class="sv" data-step="3"><i>3</i><div><b>Perron–Frobenius:</b> se $P$ é regular, todos os outros autovalores têm $|\lambda|<1$. Então o erro some, e a velocidade é ditada pelo maior deles, $|\lambda_2|$.</div></div>
@@ -791,6 +804,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
       <p class="small" style="margin-top:12px">Com 2 estados existe só $\lambda_2$, por isso a razão é exatamente 0,4 em todo dia.</p>
     </div>
   </div>
+    <p class="source">Teorema de Perron–Frobenius: NORRIS (1997), cap. 1; ANTON; RORRES (2012), seção 10.5.</p>
   <aside class="notes">[1,5 min] Complemento: o porquê do Perron–Frobenius, sem a prova completa. Passo 1: as colunas somam 1, então o vetor de uns é autovetor de P transposta com autovalor 1, e P tem os mesmos autovalores. Passo 2: decomponha o começo em π mais os outros autovetores; cada dia multiplica cada parte pelo seu autovalor. Passo 3: o teorema garante que, sendo P regular, os outros autovalores têm módulo menor que 1, então essas partes somem. A tabela confere: a distância até 5/6 é multiplicada por 0,4 todo dia. A prova completa do teorema está em Norris, Markov Chains, capítulo 1.</aside>
 </section>
 
@@ -864,6 +878,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
       <div class="bars" id="mwR"></div>
     </div>
   </div>
+    <p class="source">Exemplo da mini web: ANTON; RORRES (2012), seção 10.6.</p>
   <aside class="notes">[2,0 min] Leia em voz alta: a coluna 1 de $H$ tem 1/3 nas linhas 2, 3 e 4, porque a Página 1 tem 3 links. Depois deixe alguém da turma sugerir um link novo e clique: as matrizes e as notas mudam na hora. Volte ao exemplo do Anton antes de seguir.</aside>
 </section>
 
@@ -931,6 +946,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
       <div class="ctl"><button class="btn primary" id="ggGo">Caminhar</button></div>
     </div>
   </div>
+    <p class="source">Fontes: PAGE et al. (1999); ANTON; RORRES (2012), seção 10.6.</p>
   <aside class="notes">[2,0 min] 85% das vezes o mensageiro segue um link; 15% ele digita um endereço qualquer e salta (traço pontilhado). Mesma web com ilha do slide anterior: agora ninguém fica preso. Arraste α para 1: a ilha volta a sugar tudo. Para 0: todas as páginas empatam. O Google escolheu 0,85.</aside>
 </section>
 
@@ -962,6 +978,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
       <div class="ctl" style="justify-content:space-between"><div class="range"><label for="pwA">$\alpha$</label><input type="range" id="pwA" min="0.5" max="0.99" step="0.01" value="0.85"><output id="pwAO"></output></div><button class="btn primary" id="pwGo">Iterar</button></div>
     </div>
   </div>
+    <p class="source">Fontes: ANTON; RORRES (2012), seção 9.3; BRYAN; LEISE (2006).</p>
   <aside class="notes">[1,5 min] Clique em “Iterar”: o erro cai em linha reta no gráfico log, colado na reta $\alpha^k$. Suba α para 0,99: muito mais rodadas. É o $|\lambda_2| \le \alpha$ do Ato 3 trabalhando a nosso favor.</aside>
 </section>
 
@@ -969,7 +986,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
   <div class="kicker">Ato 5 · Complemento · Uma prova que cabe num slide</div>
   <h2>Por que o erro encolhe pelo menos $\alpha$ por rodada?</h2>
   <div class="grid2" style="grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);margin-top:6px">
-    <div class="solve" style="margin-top:6px;gap:12px">
+    <div class="solve compact" style="margin-top:6px;gap:10px">
       <div class="sv" data-step="1"><i>1</i><div>O erro $e^{(k)}=x^{(k)}-\pi$ <b>soma zero</b>, porque $x^{(k)}$ e $\pi$ somam 1. Por isso o teletransporte não o afeta: $E\,e^{(k)}=\mathbf 1\,(\mathbf 1^{T}e^{(k)})=0$.</div></div>
       <div class="sv" data-step="2"><i>2</i><div>Como $G\pi=\pi$: $\;e^{(k+1)}=G\,e^{(k)}=\alpha S\,e^{(k)}+\tfrac{1-\alpha}{n}E\,e^{(k)}=\alpha S\,e^{(k)}$.</div></div>
       <div class="sv" data-step="3"><i>3</i><div>$S$ é estocástica: só redistribui valores, nunca aumenta a soma dos módulos. Logo $\|S\,e\|_1\le\|e\|_1$.</div></div>
@@ -987,6 +1004,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
       <p class="small" style="margin-top:12px">Por isso o Google precisa de poucas dezenas de rodadas, seja a web de 4 páginas ou de bilhões. Resultado de Haveliwala e Kamvar (2003).</p>
     </div>
   </div>
+    <p class="source">Fonte: HAVELIWALA; KAMVAR (2003).</p>
   <aside class="notes">[1,5 min] A prova inteira em três linhas. Passo 1: o erro soma zero, então a parte de teletransporte (matriz de uns) zera ele. Passo 2: sobra alfa vezes S vezes o erro. Passo 3: uma matriz estocástica não aumenta a norma 1. Conclusão: o erro cai pelo menos pelo fator alfa, sem depender de n. É exatamente a reta tracejada do gráfico do slide anterior, e o teste do repositório confere isso a cada rodada.</aside>
 </section>
 
@@ -1019,7 +1037,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
   <div class="kicker">Ato 6 · Lema de Kac: $m_i = 1/\pi_i$</div>
   <h2>De quantas em quantas lutas volta o chefe?</h2>
   <div class="grid2" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);margin-top:0">
-    <div class="fig" id="twFig" style="height:610px"></div>
+    <div class="fig" id="twFig" style="height:570px"></div>
     <div class="col" style="gap:12px;padding-top:6px">
       <p class="small" style="margin:0">Cada lutador é um estado. A matriz sorteia o próximo oponente: 45% mesma categoria, 35% acima, 15% abaixo, 5% o chefe; nunca o mesmo duas vezes; depois do chefe, um leve.</p>
       <div class="card" style="padding:16px 20px"><span class="label">Chefe Ibaneis no equilíbrio</span><div class="row" style="gap:28px;align-items:baseline"><div class="bignum num" id="twPi">—</div><div class="small" id="twM">—</div></div></div>
@@ -1028,6 +1046,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
       <div class="ctl"><button class="btn primary" id="twDraw">Sortear próxima luta</button><button class="btn" id="tw1k">Simular 1.000 lutas</button></div>
     </div>
   </div>
+    <p class="source">Matriz da torre: regras do jogo UnDFight, autoria do grupo. Lema de Kac: NORRIS (1997).</p>
   <aside class="notes">[3,0 min] Clique num lutador: as chances do próximo oponente aparecem sobre os outros. “Sortear” algumas vezes, depois “Simular 1.000”: a frequência do chefe bate em 8,02%, ou seja, retorno a cada 12,47 lutas pelo Lema de Kac. Arraste a agressividade até o fim: a torre encurta para 9,09 lutas, previsto na hora pela Álgebra Linear.</aside>
 </section>
 
@@ -1066,6 +1085,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
       <div class="range"><label for="tmA">$\alpha$</label><input type="range" id="tmA" min="0.5" max="0.99" step="0.01" value="0.85"><output id="tmAO"></output></div>
     </div>
   </div>
+    <p class="source">Fonte dos placares: CBF, Série A 2024 (30 confrontos diretos entre os 6 clubes).</p>
   <aside class="notes">[3,0 min] Mostre o grafo: setas saem do perdedor para o vencedor. Clique no Vasco: as vitórias de peso sobre São Paulo (4×1) e Internacional (2×1) o levam de 4º nos pontos para 2º no PageRank, enquanto o Flamengo cai de 2º para 4º. Ganhar de quem é forte vale mais, como receber link de página importante.</aside>
 </section>
 
@@ -1129,19 +1149,20 @@ print(x.round(<span class="n">3</span>))  <span class="c"># [0.368 0.142 0.288 0
 </section>
 
 <section class="slide" id="refs" data-act="7" data-title="Referências e créditos">
-  <div class="kicker">Encerramento · Bibliografia</div>
+  <div class="kicker">Encerramento · Bibliografia (ABNT NBR 6023)</div>
   <h2>Referências</h2>
   <div class="grid2" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);margin-top:6px">
-    <ol class="refs">
-      <li><b>H. Anton e C. Rorres.</b> <em>Álgebra Linear com Aplicações</em>, seções 9.3, 10.5 e 10.6.</li>
-      <li><b>L. Page, S. Brin, R. Motwani e T. Winograd.</b> <em>The PageRank Citation Ranking: Bringing Order to the Web.</em> Stanford InfoLab, 1999 (original de 1998).</li>
-      <li><b>S. Brin e L. Page.</b> <em>The Anatomy of a Large-Scale Hypertextual Web Search Engine.</em> Computer Networks 30, 1998.</li>
-      <li class="no-tex"><b>K. Bryan e T. Leise.</b> <em>The $25,000,000,000 Eigenvector.</em> SIAM Review 48(3), 2006.</li>
-      <li><b>A. N. Langville e C. D. Meyer.</b> <em>Google's PageRank and Beyond.</em> Princeton, 2006.</li>
-      <li><b>T. Haveliwala e S. Kamvar.</b> <em>The Second Eigenvalue of the Google Matrix.</em> Stanford, 2003.</li>
-      <li><b>A. A. Markov.</b> <em>Exemplo de investigação estatística do texto de Eugênio Oniéguin.</em> Boletim da Academia Imperial de Ciências, São Petersburgo, 1913. Trad. inglesa: Science in Context 19(4), 2006.</li>
-      <li><b>J. R. Norris.</b> <em>Markov Chains.</em> Cambridge, 1997.</li>
-      <li><b>B. Hayes.</b> <em>First Links in the Markov Chain.</em> American Scientist 101(2), 2013.</li>
+    <ol class="refs abnt">
+      <li>ANTON, Howard; RORRES, Chris. <b>Álgebra linear com aplicações</b>. 10. ed. Porto Alegre: Bookman, 2012. Seções 9.3, 10.5 e 10.6.</li>
+      <li>BRIN, Sergey; PAGE, Lawrence. The anatomy of a large-scale hypertextual Web search engine. <b>Computer Networks and ISDN Systems</b>, v. 30, n. 1-7, p. 107-117, 1998.</li>
+      <li class="no-tex">BRYAN, Kurt; LEISE, Tanya. The $25,000,000,000 eigenvector: the linear algebra behind Google. <b>SIAM Review</b>, v. 48, n. 3, p. 569-581, 2006.</li>
+      <li>HAVELIWALA, Taher H.; KAMVAR, Sepandar D. <b>The second eigenvalue of the Google matrix</b>. Stanford: Stanford University, 2003. Relatório técnico.</li>
+      <li>HAYES, Brian. First links in the Markov chain. <b>American Scientist</b>, v. 101, n. 2, p. 92-97, 2013.</li>
+      <li>LANGVILLE, Amy N.; MEYER, Carl D. <b>Google's PageRank and beyond</b>: the science of search engine rankings. Princeton: Princeton University Press, 2006.</li>
+      <li>MARKOV, Andrei A. An example of statistical investigation of the text Eugene Onegin concerning the connection of samples in chains. <b>Science in Context</b>, v. 19, n. 4, p. 591-600, 2006. Original publicado em 1913.</li>
+      <li>NORRIS, James R. <b>Markov chains</b>. Cambridge: Cambridge University Press, 1997.</li>
+      <li>PAGE, Lawrence; BRIN, Sergey; MOTWANI, Rajeev; WINOGRAD, Terry. <b>The PageRank citation ranking</b>: bringing order to the Web. Stanford: Stanford InfoLab, 1999. Relatório técnico.</li>
+      <li>CONFEDERAÇÃO BRASILEIRA DE FUTEBOL. <b>Campeonato Brasileiro Série A 2024</b>: tabela de jogos. Rio de Janeiro: CBF, 2024. Disponível em: https://www.cbf.com.br. Acesso em: 30 nov. 2026.</li>
     </ol>
     <div class="card tint credits"><span class="label">Créditos de mídia</span>
       <p>Trilha do filme: composição original; a melodia é sorteada por uma cadeia de Markov. Piano: Salamander Grand Piano, Alexander Holm (CC BY 3.0). Cordas: amostras de <em>tonejs-instruments</em>. Pads e coro: FluidR3 GM (MIT).</p>
@@ -1178,6 +1199,7 @@ print(x.round(<span class="n">3</span>))  <span class="c"># [0.368 0.142 0.288 0
 </div></div>
 <script src="lib/katex.min.js"></script>
 <script src="lib/auto-render.min.js"></script>
+<script src="audio/notas.js"></script>
 <script>
 {
 const ASCII_GODS = {"zeus": {"c": 59, "r": 44, "rows": ["                                                           ", "                                                           ", "                     mikps  osnjk                          ", "                    lqjhedmlkehkjfhj                       ", "                jkhhgkcgeie8klhlmifd                       ", "              mjkopnjjhodehkecc869ceknnl                   ", "            mhijlhcngeh87db9ahc6786chgnneae                ", "            ilmnjkmhba88cffgghdccecejlgfgkc8e              ", "            fgkebdb9868chnpoorpmhcaabdihbac98              ", "            hie89age768eosrqqqrqofaba7afidfa9              ", "           nmf87bhc68efjrssrqrsrpkhic6769e898d             ", "          knjcbdjl86ciknpqttssrppnpnf546eg67gh             ", "          mikejgmd66enqpljjnonkkilttj6579a5cm              ", "          mcaffa8569mmfb76akroa77bdff9aab76dkj             ", "          f9fha9d57bfaab978jus637cb89a8da769ej             ", "         la68eba8bbgjgffefflusa6hkhbcb9febeinmg            ", "          ghfg8aiccjnnnmmkjmtrebhmmoqg8gigjmorl            ", "          fedcfid7bhloturjstvvplkrpmlc7egiiddee            ", "          dillfd77jjhgloolcegf99imkfbca9bfiaghg            ", "          efjkff4bjmljpqpfkcca9mruslee8bgfefbebg           ", "          egkogb4dnqropjf55acca57fmoulkf9dgjib8k           ", "          hgkmjb9oignnghb3dmnnlc55jejjpk9aadiie            ", "          igljd4gggrhfieejnolhlpnmimtrrke87klgg            ", "          gigib5jbhlrqrkpttsplqrrtsmhmidc859dfd            ", "           hkh856jqmglifdcfgegqrpoplcg89de8begf            ", "            jg939uoigcadoqoeaqgfhgid977bc76fiif            ", "            ged55ifgikkhhjom9ipokdbddb9ch95ahdl            ", "           kddcc99bhicbfmjg97edemhhjababc66979d            ", "           ib8665agdcab9b8976afhb9a97c52498569cj           ", "          jiggb55cgefa989bda58ffbabb99228ce88acfhk         ", "         jk9dgc7cfihgebaafea56bdb977741458eca77hmnlq       ", "      pqnpmhda9befikhggebbb9a9bb9a985415heefmjaapprto      ", "     rrrpokifecdejijihikhc99a99888885434jpmpjoqfgtorq      ", "     qstpnnmkigfggfgghiklhb89aee975568a9brqrqkilimopp      ", "     opqomlmlmnpolihghhhgfc89bfgfefghhhhgjuppkprkgqnp      ", "     mponmopppprqpomllmlmlieilmllklkihhjfmsoonlpnjloo      ", "     nqqrqssqpppoooomlklmmkhlpponmlliijmilnrmkpmqkgqi      ", "      rrrrtssqpooopomlkjjjjhkmnnmlkjjlnoolgunkmnmmiofn     ", "      nsssssrrpoppoonnnnljijlmnmlkklmoorqnerojorrpjmgl     ", "      iprsrrqqrqpqqqqrssqnmpqrspnnopqrqrpnenqjimonimng     ", "       prsrrpqqrsqqqqrsrqpoorrrrrrqqqqqqmofjrngikpkql      ", "       ipqppoqrqqprrqqqpommmonooopppponnloihqmefjnjlg      ", "        lpqrrqpqpqrrrrrqonnprpqrrrrrqqominifpkeeimjj       ", "         nppppooqqrqqqpqqpopqrtsrsrqqrqqimhdpjjlmnm        "]}, "atena": {"c": 59, "r": 44, "rows": ["                                                           ", "                                                           ", "                        affhhlrpnoolc                      ", "                       hjjhhgfda9999                       ", "                      glljklkjfabba                        ", "                     glhknlmmlhdcb                         ", "                     hhlkllmnokgga                         ", "                    bhgjlklmnpolj8                         ", "                    ghhjjjmpqrrqnoj8                       ", "                    fgghinqsssrppommh                      ", "                    fedgmqqqrrsrrpnkhg                     ", "                   7fcelloqqrunefjohaef                    ", "                   9ddjkmnlpqpnrqlmnhigd                   ", "                    ifjmjknorqrprkonhjji                   ", "                    kfjfimnpopsrqprqmllkc                  ", "                    khdehlnnooqrpvvusmljia                 ", "                    ljagjnppqonjhedb867adi                 ", "                    kmdgpppjda999865568a99b                ", "                    dokgmgcbbjstonigddfjgbd                ", "                     lljjd99knjgc9dlja8cg7c                ", "                     hibc99jrolhdforn78dfb6                ", "                     dg8548moqsrrutrqihkj6                 ", "                      oc6ggijlmopprrqhiib                  ", "                      hi78agjjkmnqqhdgfh                   ", "                      fh97gegijlmlmiedgd                   ", "                      de66midehjlqnhegh                    ", "                      he78mojcachmmgfh                     ", "                      hjhjooomd86679e                      ", "                    bjjprrnmnmje856af6                     ", "               cfklqqkkqqqspomhfc768f7674                  ", "             emmlmmlljmnqqrrolkgc989fe459a9                ", "            lprrqqonnolmoppsrpnjfefefc797bbe9              ", "           komrtqonopojnmmpqqstspoqomghddafffe             ", "           dnorrkijpnliijnlnninssrsromihkeckikb            ", "            jmmkhegknkfnkmpmliikppooknllnlghogk            ", "             kkgedilokelnnmmojjiebbeipkmqnphikh            ", "              geddkkkfjmpnnnolmhjedinnmkrooohlf            ", "               bcelnfmjoqpnqnmnohhpglhpjporpnih9           ", "                9hlgkmkpsqqpponnnijmfcjmomrqqjha           ", "                 cfejkloqsspmnlkkihghnepnmpnpodd           ", "                  5klhillmmihiihihghhkeqjlmjjfb8           ", "                    achlihf9bcddggehlafpfhffbc7            ", "                     3cfhfc78ba9hfdhcaliaada75             ", "                        589688b8dbbb99e734                 "]}, "apolo": {"c": 59, "r": 44, "rows": ["                                                           ", "                                                           ", "                           m                               ", "                  e        na        jb                    ", "                  kj       ng       jj                     ", "                   mm      oh8     gpb                     ", "                    mnb    pie     sg7                     ", "            lh      bnnf   rki    ukd       hnb            ", "             cqof    fkoj ftpoifhupf9     lrg              ", "               enrlc  prstpprsrqrsnhca  nsj9               ", "                 ejprpqqpmorookloljnjitslc7                ", "                  7knlnnljrmokhjeggohklib6         d       ", "          bipqpnjgdnmhlifhheifeglegpegkgie  fjmookf7       ", "              9flnoikdegiorniefhchihejqadeqrnje9           ", "                 7ojifnttsttqnjfeafimmabhgda6              ", "                  ikfnrtututqnnnjdjgbfglfhka               ", "           eilnqpngdcrpqqqomkmopmea9bc9ahgfcmqrqmkjgfc     ", "                 5gebgfcjrf67fgdbca7ed8ff9b99baa9987       ", "                   ddjiinr99gnidfhhdde689bih               ", "                 aiicqqrtmbgqtsrqnlmgn4469ecage            ", "                hc63 jpqsjeemqrokhhlhg8848a579cfie         ", "                     8lmh868knmjfdglmdc77d       6ac       ", "                      hlib8bgmkebdhknc48fb                 ", "                      7jlkiefkebadhlmg47d                  ", "                       corqolicabfkjli7a                   ", "                        ieeda99cefdenj5                    ", "                    abfkngb76666679hqh                     ", "                cbkkkrtpokhc854577blpl68a6                 ", "           dhkpoongnstrommjgc9788adlnm56dhd9               ", "         hopooonnolotrrqnmihgdbabbdile59ejkjhfe            ", "       lrrrqooplopnopsttrnliecdgebcdda9eihomilkib          ", "      opqrssporlopoorprssrqlgfjlecefgfhknfpnmjlnkmj        ", "     mnnprqmnqnooqlopoorsrqonjqoklnnnohjphnqngonhmno9      ", "     mmlnlihlpiqmpollomponponnrrqqppmehlokmlpilpfklpm      ", "     flmjgfhmogqnnqmnmnllkkmnmrspmlhclhpolmjojjnejiknf     ", "      jiheghmkirolrnnolmljkkkkhddlhdoijqonkilogmcfghjc     ", "       hfffenfmpolronpmlllffhedjmehrhljrnnkjkpejabhge      ", "        cebdlennolqpnpnmkknkfjnhblqflnjtjijhopdh88ed       ", "         7cgldmqpmnmoonomkkmmibdqmdjqgltfligqofe777        ", "           hkcmoqpqonnmmkhjonmppddkrihmqfpifpicc7          ", "           9edlmppmlomliiiedggdafjqlgkoqhqgfrgba           ", "             cighklkklljjllhcabigqncikonhrffmbf6           ", "              6ceffijikkhhghikgeql9fegpjhqffea             ", "                 8acefffeceeb9epj79aacjagh85               "]}, "poseidon": {"c": 59, "r": 44, "rows": ["                                                           ", "                                                           ", "                                                           ", "                       fjnhikhflmmi                        ", "                      cjghhlprplpqqspg                     ", "                   ckhfdkrhjrsooqnsmotsj                   ", "                  fkkoodanjjnkjlnoqnlospk                  ", "                 bfhhkkc7jegoldiejhhoonqqn                 ", "                efgcionf99eeflhkihgb9jprmks                ", "               8griinkcadhlqpqrtuuricbchmrml               ", "               efpeirjccfhlooppqsssrofdfdmjj               ", "               deobdpfdhijprtsrruttqsqdjaflo               ", "              jjdiee87jonkinpponpopstrf97chnm              ", "              fca8664bcaa869ekohdadfhlg8bcemo              ", "              79d9c65b67ae726otjbacfdflbchklkd             ", "              ffa8caaihgehe7aotrpjjkrtoidceil              ", "               a7769chinnnicdlsqssqppplqe66a6              ", "                 79dffadloibfouropqnjikqe7                 ", "                  agggcceig86bgjpnlljjopfa                 ", "                   ehkkegmlb5bgoqsrlmppqa                  ", "                   olqkikka6cgikcbkponqog                  ", "                   ednngkqgcdfgknbfpmnlng                  ", "                 26aedkmkspoqrtttpfnonqii                  ", "              97436gicjkjsnlmmnprsqkmpqmgjqh               ", "         9diic8899ahidnodmspoiijnqmrlqnllghqpmjfc          ", "       gjhgedeffb89hcbfl9bfksngjnpppegiorepdorppmn         ", "    8fhjlllkkjhec98aa6bmg4blindfgiima7dsremjeqqppmrjc      ", "   aimoopppnmklkgb65678ih55khe8hdbjnbairpgsojgrmqooqopf    ", "  8lnnopopqqojkkifb76cb8bccfka677klhlkqrohrogojrjspqoppj   ", "  mlkmmnoqqsqjkkhgeb9537fimlg58daccdenstjjpnirlojqpqopoog  ", " gkiiiimnoppmklkjkieb858868c77a78a7dmrsphpnpjjsknjmomnpnm  ", " efffehiknnkkklnmnljhd77e9e8488agjonortjomnsggppngnmkmplke ", "  ddcegiijijllnnoomlkhdbgfiid9dbenpqprojpnpnkepklhmnkmnkna ", "   babeffdgjlllnnmmmlkgkiilqsoiikoqpqqjnnmqikbnkkfkmnliji  ", "    addccafhjkllkmmlkjkllmoqqojjmoppqjlmqmkjoagikijkhlhf   ", "     8dfdjmkjiijllkhkkmmnorsssonoppplkkilkklmdijlnljlf8    ", "       fmoprnhhjkkijkmmnnprrrrppqtqsqlhiimknmfnmqrrqi      ", "       aahoprjlpqolmnljnlqrokiklnqrtpomkmlprqnmmlgfkj      ", "       a9ainpiklrsqpkcdgijorpbljlmqsokkkghonqprnjfnjh      ", "        68elfedhkopmha6a9bfga48cb9fglllf9agegglkka89       ", "          6fbbcgqoqpmlec768cg7bbfeimoqoh9668djgif          ", "            9886cknoonmliinqk99jeeipttrpmmnkdged           ", "             354668accgkpokllk77dabcekmnnkhgf94            ", "                458bdffddehjg9323599baaabdb6               "]}, "hermes": {"c": 36, "r": 30, "rows": ["                                    ", "              chedgie               ", "                fklmof              ", "                9cjrslikm           ", "                7ijnqafie           ", "              imqste  ajifikpsstu   ", "            fphgjnqqsspqoomg9       ", "           fofhhbadhe88ec           ", "          elh8ejkeflp  bd           ", "         hmja8elppoll   d           ", "        kljf76dkoqqqd   c           ", "       gokfb55istrqmge bi           ", "      hllgb87fkostsg58bdg           ", "     hilhec8chqsoon     c           ", "    jpomhc9chmsomli                 ", "    plpmfdadlotnrtpf                ", "    dophaa9iorsihmru                ", "          8korj cjoqf               ", "          dlol  6flqj               ", "         ehnn    9inn               ", "      enniil      ill               ", "   e7ged9        cik                ", "  bfc7          7lqm                ", " amo            8io9                ", " oqd            blj                 ", " gp           fghn                  ", "               fln                  ", "               jjs                  ", "                7mi                 ", "                  lf                "]}};
@@ -1256,7 +1278,10 @@ const SND = {
       const len = this.ctx.sampleRate * 2.2, ir = this.ctx.createBuffer(2, len, this.ctx.sampleRate);
       for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
       this.rev = this.ctx.createConvolver(); this.rev.buffer = ir; const rg = this.ctx.createGain(); rg.gain.value = 0.28; this.rev.connect(rg); rg.connect(this.master);
-      await Promise.all(this.NAMES.map(async n => { try { const r = await fetch(`audio/${n}.mp3`); const ab = await r.arrayBuffer(); this.buf[this.midiOf(n)] = await this.ctx.decodeAudioData(ab); } catch (e) { } }));
+      const bytes = n => { const b = atob(window.PIANO_NOTAS[n]); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; };
+      await Promise.all(this.NAMES.map(async n => {
+        try { const ab = window.PIANO_NOTAS && window.PIANO_NOTAS[n] ? bytes(n) : await (await fetch(`audio/${n}.mp3`)).arrayBuffer(); this.buf[this.midiOf(n)] = await this.ctx.decodeAudioData(ab); } catch (e) { }
+      }));
       this.ready = Object.keys(this.buf).length > 0;
     } catch (e) { this.ctx = null; }
   },

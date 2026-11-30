@@ -15,7 +15,8 @@ markov/
 ├── apresentacao/          Os 47 slides interativos (abra index.html no navegador)
 │   ├── index.html         Gerado por build.py; tudo num arquivo, com os assets ao lado
 │   ├── media/             abertura.mp4 (filme de 72 s com trilha) e pôster
-│   ├── img/ audio/ lib/   fotos, escudos, lutadores, notas de piano, KaTeX
+│   ├── img/ lib/          fotos, escudos dos clubes, lutadores, KaTeX
+│   ├── audio/             notas de piano; notas.js tem as mesmas em base64 (som funciona sem servidor)
 │   ├── src/               fontes: slides.html, style.css, core.js, demos1.js, demos2.js, olympus.js
 │   ├── ascii/             gerar_ascii.py + estátuas de origem do slide final em ASCII
 │   ├── build.py           junta src/ em index.html
@@ -32,12 +33,12 @@ markov/
     ├── film.html          renderizador (Canvas + three.js): Hermes, São Petersburgo, Oniéguin, Terra 3D…
     ├── capturar.py        captura os quadros no Chrome headless
     ├── renderizar.sh      faz tudo: amostras → trilha → quadros → vídeo final
-    └── a/                 fontes, fotos, mapas de profundidade e texturas da Terra
+    └── recursos/          fontes, fotos, mapas de profundidade e texturas da Terra
 ```
 
 ## Como usar
 
-**Apresentar.** Abra `apresentacao/index.html` no Chrome (de preferência servindo a pasta: `cd apresentacao && python -m http.server` e acesse `http://localhost:8000`). As fontes vêm do Google Fonts, então é bom ter internet; sem ela o deck funciona com fontes do sistema.
+**Apresentar.** Online: https://claude.ai/artifact/96VC6Gttc96YkgpZV2xM6Z. Offline: abra `apresentacao/index.html` direto no Chrome (duplo clique). Filme, simulações e som funcionam sem internet; só as fontes de texto viram as do sistema, porque vêm do Google Fonts.
 
 | Tecla | Ação |
 |---|---|
@@ -96,17 +97,27 @@ Cada número exibido nos slides é recalculado em `codigo/markov.py` e conferido
 | Torre: chefe | π = 8,02%, volta a cada 12,47 lutas (9,09 com agressividade máxima) |
 | Brasileirão 2024 | Vasco 4º nos pontos → 2º no PageRank; Flamengo 2º → 4º |
 
-## Referências
+## Referências (ABNT NBR 6023)
 
-1. H. Anton e C. Rorres. *Álgebra Linear com Aplicações*, seções 9.3, 10.5 e 10.6.
-2. L. Page, S. Brin, R. Motwani e T. Winograd. *The PageRank Citation Ranking: Bringing Order to the Web.* Stanford InfoLab, 1999.
-3. S. Brin e L. Page. *The Anatomy of a Large-Scale Hypertextual Web Search Engine.* Computer Networks 30, 1998.
-4. K. Bryan e T. Leise. *The $25,000,000,000 Eigenvector.* SIAM Review 48(3), 2006.
-5. A. N. Langville e C. D. Meyer. *Google's PageRank and Beyond.* Princeton, 2006.
-6. T. Haveliwala e S. Kamvar. *The Second Eigenvalue of the Google Matrix.* Stanford, 2003.
-7. A. A. Markov. *Exemplo de investigação estatística do texto de Eugênio Oniéguin* (1913). Trad. inglesa: Science in Context 19(4), 2006.
-8. J. R. Norris. *Markov Chains.* Cambridge, 1997.
-9. B. Hayes. *First Links in the Markov Chain.* American Scientist 101(2), 2013.
+ANTON, Howard; RORRES, Chris. **Álgebra linear com aplicações**. 10. ed. Porto Alegre: Bookman, 2012. Seções 9.3, 10.5 e 10.6.
+
+BRIN, Sergey; PAGE, Lawrence. The anatomy of a large-scale hypertextual Web search engine. **Computer Networks and ISDN Systems**, v. 30, n. 1-7, p. 107-117, 1998.
+
+BRYAN, Kurt; LEISE, Tanya. The $25,000,000,000 eigenvector: the linear algebra behind Google. **SIAM Review**, v. 48, n. 3, p. 569-581, 2006.
+
+HAVELIWALA, Taher H.; KAMVAR, Sepandar D. **The second eigenvalue of the Google matrix**. Stanford: Stanford University, 2003. Relatório técnico.
+
+HAYES, Brian. First links in the Markov chain. **American Scientist**, v. 101, n. 2, p. 92-97, 2013.
+
+LANGVILLE, Amy N.; MEYER, Carl D. **Google's PageRank and beyond**: the science of search engine rankings. Princeton: Princeton University Press, 2006.
+
+MARKOV, Andrei A. An example of statistical investigation of the text Eugene Onegin concerning the connection of samples in chains. **Science in Context**, v. 19, n. 4, p. 591-600, 2006. Original publicado em 1913.
+
+NORRIS, James R. **Markov chains**. Cambridge: Cambridge University Press, 1997.
+
+PAGE, Lawrence; BRIN, Sergey; MOTWANI, Rajeev; WINOGRAD, Terry. **The PageRank citation ranking**: bringing order to the Web. Stanford: Stanford InfoLab, 1999. Relatório técnico.
+
+CONFEDERAÇÃO BRASILEIRA DE FUTEBOL. **Campeonato Brasileiro Série A 2024**: tabela de jogos. Rio de Janeiro: CBF, 2024. Disponível em: https://www.cbf.com.br. Acesso em: 30 nov. 2026.
 
 ## Créditos de mídia
 
