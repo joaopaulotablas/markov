@@ -1,0 +1,710 @@
+<!-- ============================== ABERTURA ============================== -->
+<section class="slide dark bleed" id="abertura" data-act="0" data-title="Filme de abertura" data-demo="film">
+  <video id="film" playsinline preload="auto" poster="media/poster.jpg" src="media/abertura.mp4"></video>
+  <div class="gate" id="gate">
+    <div class="gate-in">
+      <div class="kicker">Seminário de Álgebra Linear</div>
+      <h1>Cadeias de Markov<br>e o PageRank</h1>
+      <button class="playbig" id="playFilm" aria-label="Assistir à abertura com som">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M16 12 L29 20 L16 28 Z" fill="currentColor"/></svg>
+        <span>Assistir à abertura<small>72 segundos · com som</small></span>
+      </button>
+      <p class="small gate-hint">Ou avance com → para ir direto à capa.</p>
+    </div>
+  </div>
+  <div class="filmbar"><i id="filmProg"></i></div>
+  <button class="btn skip" id="skipFilm">Pular abertura →</button>
+  <aside class="notes">[1,0 min] Clique em “Assistir à abertura” com o som do projetor ligado. O filme dura 72 segundos e termina sozinho na capa. A trilha foi composta por uma cadeia de Markov: cada salto do ponto argila é uma nota sorteada pela matriz de transição, e a música repousa na tônica quando o vídeo chega ao equilíbrio.</aside>
+</section>
+
+<section class="slide" id="capa" data-act="0" data-title="Capa" data-demo="capa">
+  <canvas class="full" id="capaCv"></canvas>
+  <div class="kicker">Seminário de Álgebra Linear · Anton e Rorres, seções 9.3, 10.5 e 10.6</div>
+  <h1 class="cover-title">Cadeias de Markov<br>e o PageRank<span class="cover-dot"></span></h1>
+  <p class="lead cover-lead">Como a matemática decide qual página da internet aparece primeiro.</p>
+  <div class="who sans">João Paulo · Lucas Vinícius · Ricardo Daniel · Gabriel de Menezes</div>
+  <aside class="notes">[0,5 min] Deixe a capa aberta enquanto a turma se acomoda. O ponto argila ao fundo continua saltando como no filme: é uma cadeia de Markov rodando ao vivo. Apresente os quatro integrantes e diga que hoje vamos responder a uma pergunta concreta: como a Álgebra Linear decide qual página aparece em 1º lugar numa busca.</aside>
+</section>
+
+<section class="slide" id="pergunta" data-act="0" data-title="Por que ordenar páginas?" data-demo="search">
+  <div class="kicker">Abertura · Como o problema nasceu</div>
+  <h2>Por que ordenar páginas virou um problema?</h2>
+  <div class="grid2" style="margin-top:26px;align-items:start">
+    <div class="col">
+      <p class="lead">Nos anos 90 a web saltou de poucos milhares para dezenas de milhões de páginas, <b>sem nenhum catálogo central</b>.</p>
+      <p class="lead">Achar as páginas que contêm a palavra era fácil. O gargalo era outro: devolver milhares de resultados <b>sem ordem</b> não ajuda ninguém.</p>
+      <div class="note" style="margin-top:16px">A pergunta de 1998: entre milhões de páginas com a palavra buscada, <b>qual merece aparecer primeiro?</b></div>
+    </div>
+    <div class="search card">
+      <div class="sbar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="sq"></span><i class="caret"></i></div>
+      <div class="label" id="scount" style="margin:14px 0 10px">≈ 30.000.000 resultados · ordem: sorteio</div>
+      <div class="results" id="sres"></div>
+      <div class="ctl" style="margin-top:14px"><button class="btn" id="sshuffle">Buscar de novo</button><span class="small">Sem um critério, cada busca devolve uma ordem diferente.</span></div>
+    </div>
+  </div>
+  <aside class="notes">[1,0 min] Clique em “Buscar de novo” duas ou três vezes: a ordem muda a cada vez. É exatamente o problema de 1998. Pergunte à turma qual dos quatro resultados deveria vir primeiro e por quê. Guarde as respostas: elas vão aparecer como “quem é citado por quem”.</aside>
+</section>
+
+<section class="slide" id="palavras" data-act="0" data-title="Contar palavras falhou" data-demo="spam">
+  <div class="kicker">Abertura · Do primeiro método à virada de 1998</div>
+  <h2>Contar palavras funcionou, até a web virar negócio</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);margin-top:18px">
+    <div class="col" style="gap:12px">
+      <div class="card"><span class="label">1 · Por que fazia sentido</span><p>Se um texto repete muito um assunto, provavelmente trata dele. Barato e bom numa web pequena e acadêmica.</p></div>
+      <div class="card"><span class="label">2 · Por que quebrou</span><p>Bastava esconder a palavra 800 vezes no rodapé para roubar o 1º lugar. O dono da página controla o próprio texto.</p></div>
+      <div class="card tint"><span class="label">3 · A virada de Stanford, 1998</span><p>Larry Page e Sergey Brin olharam para <b>fora</b> do texto: cada link de outra página funciona como um <b>voto</b>.</p></div>
+    </div>
+    <div class="card" style="padding:26px 28px">
+      <div class="ctl" style="justify-content:space-between"><div class="seg" id="spamMode"><button class="on" data-m="words">Ranking por palavras</button><button data-m="links">Ranking por links</button></div></div>
+      <div class="range" style="margin:22px 0 8px"><label for="spamN">“markov” escondido no rodapé da loja</label><input type="range" id="spamN" min="0" max="800" step="10" value="0"><output id="spamOut">0×</output></div>
+      <div class="bars" id="spamBars" style="margin-top:18px"></div>
+      <p class="small" id="spamMsg" style="margin-top:16px"></p>
+    </div>
+  </div>
+  <aside class="notes">[1,5 min] Arraste o controle: com umas 60 repetições escondidas a loja já passa a enciclopédia. Depois troque para “Ranking por links”: a loja despenca, porque ninguém aponta para ela, e repetir palavras não muda isso. Essa é a virada de 1998.</aside>
+</section>
+
+<section class="slide" id="mensageiro" data-act="0" data-title="O mensageiro aleatório" data-demo="messenger">
+  <div class="kicker">Abertura · Intuição antes das equações</div>
+  <div class="grid2" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);height:100%">
+    <div class="col" style="justify-content:center;padding-bottom:60px">
+      <h2>A ideia central: o mensageiro aleatório</h2>
+      <p class="lead">Imagine Hermes saltando de página em página, clicando em links <b>ao acaso</b>, sem parar.</p>
+      <p class="lead">A importância de uma página é a <mark>fração do tempo</mark> que ele passa nela depois de milhares de saltos.</p>
+      <div class="ctl" style="margin-top:12px"><button class="btn primary" id="msgToggle">Pausar</button><button class="btn" id="msgFast">Acelerar</button><span class="label num" id="msgCount">0 saltos</span></div>
+    </div>
+    <div class="fig" id="msgFig" style="height:640px"><canvas></canvas></div>
+  </div>
+  <aside class="notes">[1,0 min] Nenhum termo técnico ainda. Deixe a turma ouvir: cada salto toca uma nota; páginas muito citadas soam mais vezes. Clique em “Acelerar”: os percentuais sob cada página param de mudar. Esse número estável é a importância.</aside>
+</section>
+
+<section class="slide" id="roteiro" data-act="0" data-title="O caminho de hoje" data-demo="roadmap">
+  <div class="kicker">Abertura · Roteiro</div>
+  <h2>O caminho que vamos construir</h2>
+  <div class="timeline">
+    <svg viewBox="0 0 1408 80" aria-hidden="true"><path d="M20 40 H1388" stroke="#C6BCA9" stroke-width="2" stroke-dasharray="4 8"/></svg>
+    <div class="tl-years"><span>1906</span><span>1913</span><span>1998</span><span>hoje</span></div>
+  </div>
+  <div class="grid4 road">
+    <button class="card" data-go="ato1"><span class="label">Ato 1 · 1906 a 1913</span><h3>O que é uma cadeia de Markov?</h3><p>Um sistema que pula entre estados olhando só para o presente.</p></button>
+    <button class="card" data-go="ato2"><span class="label">Atos 2 e 3 · matrizes</span><h3>Como prever o futuro e achar o equilíbrio?</h3><p>Multiplicar matrizes e encontrar o destino final único.</p></button>
+    <button class="card" data-go="ato4"><span class="label">Atos 4 e 5 · Stanford</span><h3>O que é o PageRank e como calculá-lo?</h3><p>Transformar a web numa cadeia e escalar para bilhões.</p></button>
+    <button class="card" data-go="ato6"><span class="label">Ato 6 · além da web</span><h3>Onde mais isso funciona?</h3><p>A torre de um jogo de luta e o Brasileirão 2024.</p></button>
+  </div>
+  <p class="note" style="margin-top:28px;max-width:1150px">Por que voltar a 1906? Para transformar a caminhada do mensageiro em contas exatas, precisamos da matemática que Markov criou por causa de uma briga.</p>
+  <aside class="notes">[0,5 min] Mostre o mapa. Cada cartão é clicável e leva direto ao ato, útil se precisar pular. Feche com a pergunta: por que voltar a 1906?</aside>
+</section>
+
+<!-- ============================== ATO 1 ============================== -->
+<section class="slide dark bleed act-open" id="ato1" data-act="1" data-title="Ato 1 · O processo que esquece" data-demo="act1">
+  <canvas class="full" id="a1Cv"></canvas>
+  <div class="act-text rise">
+    <div class="kicker">Ato 1 de 6 · São Petersburgo, 1906 a 1913</div>
+    <h1><span>O</span> <span>processo</span><br><span>que</span> <span>esquece</span></h1>
+    <p class="lead">O que é uma cadeia de Markov, e por que ela nasceu de uma disputa matemática?</p>
+    <div class="chips"><span>Memória curta</span><span>Eugênio Oniéguin</span><span>Cadeia de Markov</span></div>
+  </div>
+  <div class="credit">Margem do Neva · fotocromo de Branson DeCou (domínio público) · versos de Púchkin, 1833</div>
+  <aside class="notes">[0,5 min] Abertura do Ato 1. À direita, um “leitor” percorre os versos de Púchkin letra por letra: vogal ganha um círculo argila, consoante um traço. As marcas somem em seguida, porque o processo só lembra da letra atual. O quadro embaixo mostra a única coisa que importa para o próximo passo: a letra de agora. Diga: “guardem essa imagem; é a definição inteira de cadeia de Markov”.</aside>
+</section>
+
+<section class="slide" id="definicao" data-act="1" data-title="O que é uma cadeia de Markov?" data-demo="memory">
+  <div class="kicker">Ato 1 · Definição em português simples</div>
+  <h2>O que é uma cadeia de Markov?</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:10px">
+    <div class="col">
+      <p class="lead">Um sistema que <b>pula entre estados</b>, um passo de cada vez, seguindo <b>chances fixas</b>.</p>
+      <p class="lead">A regra central é a <mark>memória curta</mark>: a chance do próximo passo depende só de onde você está <em>agora</em>, nunca do caminho que fez antes.</p>
+      <div class="keep" style="margin-top:12px">Guarde: cadeia de Markov = <b>estados</b> + <b>chances fixas de transição</b> + <b>memória só do presente</b>.</div>
+      <div class="grid3 three" style="margin-top:6px">
+        <div><b>Estados</b><span>os lugares possíveis: Sol ou Chuva, as casas, as páginas</span></div>
+        <div><b>Chances fixas</b><span>as setas: não mudam com o tempo</span></div>
+        <div><b>Memória curta</b><span>só o estado de agora escolhe a seta</span></div>
+      </div>
+    </div>
+    <div class="card memo">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <div class="seg" id="memEx"><button class="on" data-e="clima">Clima</button><button data-e="tab">Tabuleiro</button><button data-e="web">Web</button></div>
+        <span class="label num" id="memDay">passo 0</span>
+      </div>
+      <div class="fig" id="memFig" style="height:350px;margin-top:4px"><canvas></canvas></div>
+      <div class="memo-strip"><span class="label">o passado</span><div class="memo-hist" id="memHist"></div><span class="label">agora</span><span class="memo-now" id="memNow"></span></div>
+      <p class="small" style="margin:10px 0 12px">Setas argila: as únicas chances que valem para o próximo passo. Elas saem do estado de agora; o caminho percorrido não entra na conta.</p>
+      <div class="ctl"><button class="btn primary" id="memStep">Dar um passo</button><button class="btn" id="memAuto">Automático</button><button class="btn" id="memReset">Recomeçar</button></div>
+    </div>
+  </div>
+  <aside class="notes">[1,5 min] Leia a definição devagar. Na direita, clique em “Dar um passo”: o ponto argila salta seguindo uma das setas acesas, e as pegadas do caminho se apagam. A faixa de baixo mostra o passado (apagado) e o agora (destacado). As setas acesas só mudam quando muda o estado de agora, nunca por causa do histórico. Troque entre Clima, Tabuleiro (dado de 1 a 3) e Web: a mesma regra serve para os três.</aside>
+</section>
+
+<section class="slide" id="disputa" data-act="1" data-title="A disputa com Nekrasov" data-demo="steps">
+  <div class="kicker">Ato 1 · Por que Markov inventou isso? (1902 a 1913)</div>
+  <h2>Uma briga sobre a Lei dos Grandes Números</h2>
+  <div class="grid3 story" style="margin-top:34px">
+    <div class="card" data-step="1"><div class="year">1902</div><span class="label">Causa</span><p>Pavel Nekrasov afirmava que a Lei dos Grandes Números (médias que estabilizam) só valia para eventos <b>independentes</b>, como jogar moedas.</p></div>
+    <div class="card" data-step="2"><div class="year">1906</div><span class="label">Ação</span><p>Andrei Markov decidiu provar o contrário: construiu cadeias de eventos <b>dependentes</b> e mostrou que suas médias também convergem.</p></div>
+    <div class="card" data-step="3"><div class="year">1913</div><span class="label">Resultado</span><p>Contou à mão <b>20.000 letras</b> de <em>Eugênio Oniéguin</em>: após vogal vinha vogal só <b>12,8%</b> das vezes; após consoante, <b>66,3%</b>. Dependência fortíssima, proporção global estável em <b>43%</b>.</p></div>
+  </div>
+  <aside class="notes">[1,5 min] Avance passo a passo. Narre como uma disputa acadêmica criou uma ferramenta que hoje está em todo lugar. Destaque: dependência forte entre letras vizinhas, e mesmo assim a proporção de vogais estabiliza.</aside>
+</section>
+
+<section class="slide" id="onegin" data-act="1" data-title="Simulação 1 · Oniéguin" data-demo="onegin">
+  <div class="kicker">Ato 1 · Simulação 1 de 6</div>
+  <h2>Refazendo a conta de Markov, letra por letra</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);margin-top:6px">
+    <div class="card poem-card">
+      <div class="ctl" style="justify-content:space-between;margin-bottom:12px">
+        <div class="seg" id="poemLang"><button class="on" data-l="ru">Púchkin (russo)</button><button data-l="pt">Camões (português)</button></div>
+        <span class="label" id="poemSrc">Eugênio Oniéguin, cap. 1, estrofe I · 1833</span>
+      </div>
+      <div class="poem" id="poem"></div>
+    </div>
+    <div class="col">
+      <div class="vc-grid" id="vcGrid"></div>
+      <div class="card" style="padding:16px 20px">
+        <div class="row" style="justify-content:space-between;align-items:baseline"><span class="label">Vogais no total</span><span class="bignum num" id="vcShare">—</span></div>
+        <p class="small" id="vcCmp" style="margin:6px 0 0">Markov, 1913: 43,2% em 20.000 letras.</p>
+      </div>
+      <div class="ctl"><button class="btn primary" id="poemPlay">Ler</button><button class="btn" id="poemAll">Contar tudo</button><button class="btn" id="poemReset">Recomeçar</button></div>
+    </div>
+  </div>
+  <aside class="notes">[3,0 min] Clique em “Ler”: cada letra acende (vogal em argila, consoante em grafite) e toca uma nota; você ouve a cadeia. Mostre que após vogal quase sempre vem consoante. Depois “Contar tudo” e compare com os números de Markov. Troque para Camões: em português a dependência também aparece. Nosso trecho é pequeno (cerca de 400 letras), por isso os números oscilam mais que os de Markov.</aside>
+</section>
+
+<section class="slide" id="simbolos" data-act="1" data-title="A propriedade de Markov" data-demo="vcdiagram">
+  <div class="kicker">Ato 1 · Traduzindo a ideia em símbolos e desenho</div>
+  <h2>A propriedade de Markov</h2>
+  <div class="eq-hover" id="eqMarkov">$$P(X_{t+1}=i \mid X_t=j,\ X_{t-1},\ \dots,\ X_0) \;=\; P(X_{t+1}=i \mid X_t=j) \;=\; p_{ij}$$</div>
+  <div class="grid2" style="grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);margin-top:6px">
+    <div class="col sym">
+      <div><b>$X_t$</b><span class="d">estado no instante $t$ (passo 0, 1, 2…)</span></div>
+      <div><b>$j \to i$</b><span class="d">$j$ = origem, $i$ = destino</span></div>
+      <div><b>$\mid$</b><span class="d">lê-se “dado que”</span></div>
+      <div><b>$p_{ij}$</b><span class="d">chance fixa de ir de $j$ para $i$ em 1 passo</span></div>
+      <p class="note" style="margin-top:6px">Saber toda a história dá a <b>mesma</b> previsão que saber só o presente.</p>
+    </div>
+    <div class="card" style="padding:20px 24px">
+      <div class="fig" id="vcFig" style="height:330px"><svg></svg></div>
+      <div class="range"><label for="pvv">Depois de vogal, chance de vogal</label><input type="range" id="pvv" min="0" max="1" step="0.001" value="0.128"><output id="pvvO"></output></div>
+      <div class="range"><label for="pvc">Depois de consoante, chance de vogal</label><input type="range" id="pvc" min="0" max="1" step="0.001" value="0.663"><output id="pvcO"></output></div>
+      <div class="row" style="justify-content:space-between;align-items:center;margin-top:8px"><span class="small" id="vcLong"></span><button class="btn" id="vcMarkov">Valores de 1913</button></div>
+    </div>
+  </div>
+  <aside class="notes">[2,0 min] Passe o mouse sobre a equação: cada parte acende. Na direita, as setas engrossam conforme as chances; tudo que sai de cada círculo soma 1. A proporção de vogais a longo prazo sai de uma conta simples, que vamos justificar no Ato 3.</aside>
+</section>
+
+<section class="slide" id="gancho1" data-act="1" data-title="Do desenho para a conta" data-demo="explode">
+  <div class="kicker">Ato 1 · Próxima pergunta</div>
+  <h2>E quando há dezenas, ou milhões, de estados?</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);margin-top:14px">
+    <div class="col">
+      <p class="lead">Com 2 estados, um desenho com setas basta. Com 12, vira um novelo. Com um bilhão, nem dá para desenhar.</p>
+      <div class="keep">O desafio do Ato 2: guardar <b>todas as setas</b> numa <b>matriz</b> e transformar cada dia que passa em <b>uma multiplicação</b>.</div>
+      <div class="ctl" style="margin-top:10px"><div class="seg" id="explN"><button class="on" data-n="2">2 estados</button><button data-n="12">12 estados</button><button data-n="m">Matriz</button></div></div>
+    </div>
+    <div class="fig" id="explFig" style="height:560px"><svg></svg></div>
+  </div>
+  <aside class="notes">[0,5 min] Clique em 12 estados: o desenho vira novelo. Depois em Matriz: as mesmas setas viram uma tabela organizada. É a ponte para o Ato 2.</aside>
+</section>
+
+<!-- ============================== ATO 2 ============================== -->
+<section class="slide dark bleed act-open" id="ato2" data-act="2" data-title="Ato 2 · A conta de um dia" data-demo="weatherbg">
+  <canvas class="full" id="wxCv"></canvas>
+  <div class="act-text">
+    <div class="kicker">Ato 2 de 6 · Anton, seção 10.5</div>
+    <h1>A conta de um dia</h1>
+    <p class="lead">Como prever as chances de amanhã, e de <em>k</em> dias adiante, multiplicando matrizes?</p>
+    <div class="chips"><span>Estados do clima</span><span>Matriz estocástica $P$</span><span>Passo $x^{(k+1)} = P\,x^{(k)}$</span></div>
+  </div>
+  <div class="wx-day sans" id="wxDay"></div>
+  <aside class="notes">[0,5 min] O céu ao fundo é uma cadeia de Markov de verdade: a cada poucos segundos sorteia Sol ou Chuva com a matriz do clima. Abertura do Ato 2: revisão rápida das ferramentas que vamos usar.</aside>
+</section>
+
+<section class="slide" id="ferramentas" data-act="2" data-title="Quatro ferramentas" data-demo="eigen">
+  <div class="kicker">Ato 2 · Pré-requisitos de Álgebra Linear</div>
+  <h2>Quatro ferramentas que vamos usar</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:8px">
+    <div class="grid2 tools" style="gap:14px">
+      <div class="card"><span class="label">1 · Vetor</span><p>Lista vertical de números: as chances de cada estado num dia.</p><div class="mt">$x=\begin{bmatrix}0{,}9\\0{,}1\end{bmatrix}$</div></div>
+      <div class="card"><span class="label">2 · Matriz</span><p>Tabela de linhas e colunas.</p><div class="mt">$P=\begin{bmatrix}0{,}9&0{,}5\\0{,}1&0{,}5\end{bmatrix}$</div></div>
+      <div class="card"><span class="label">3 · Produto linha × coluna</span><p>Cada linha vezes o vetor, termo a termo, e soma.</p><div class="mt">$P\begin{bmatrix}1\\0\end{bmatrix}=\begin{bmatrix}0{,}9\\0{,}1\end{bmatrix}$</div></div>
+      <div class="card tint"><span class="label">4 · Autovetor</span><p>Vetor que a matriz não tira da direção, só estica por $\lambda$.</p><div class="mt">$Pv=\lambda v$</div></div>
+    </div>
+    <div class="card" style="padding:18px 20px">
+      <div class="row" style="justify-content:space-between;align-items:center"><span class="label">Arraste a ponta do vetor $v$ (grafite). Argila: $Pv$.</span><span class="pill" id="eigRead">—</span></div>
+      <div class="fig" id="eigFig" style="height:520px"><canvas></canvas></div>
+    </div>
+  </div>
+  <aside class="notes">[1,0 min] Revisão de um minuto. Na direita, arraste o vetor: em geral $Pv$ aponta para outro lado. Ao encostar na reta tracejada (5, 1), $Pv$ fica exatamente sobre $v$: autovalor 1. Na outra reta (1, −1), $Pv$ encolhe para 0,4 de $v$. Esses dois números voltam no Ato 3.</aside>
+</section>
+
+<section class="slide" id="matrizp" data-act="2" data-title="O clima em matriz" data-demo="readP">
+  <div class="kicker">Ato 2 · Anton 10.5 · Lendo a matriz $P$</div>
+  <h2>O clima em matriz: $x^{(k+1)} = P\,x^{(k)}$</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);margin-top:10px">
+    <div class="col">
+      <p class="lead">Cada <b>coluna</b> é o tempo de hoje (origem); cada <b>linha</b>, o de amanhã (destino). Passe o mouse nas células.</p>
+      <table class="t ptable" id="ptab">
+        <tr><th>amanhã \ hoje</th><th>☀ Sol ($j=1$)</th><th>☂ Chuva ($j=2$)</th></tr>
+        <tr><td class="sans">☀ Sol ($i=1$)</td><td data-c="0,0">0,9</td><td data-c="0,1">0,5</td></tr>
+        <tr><td class="sans">☂ Chuva ($i=2$)</td><td data-c="1,0">0,1</td><td data-c="1,1">0,5</td></tr>
+        <tr class="sum"><td class="sans">soma da coluna</td><td>1,0</td><td>1,0</td></tr>
+      </table>
+      <div class="readout" id="pread">Leia em voz alta: escolha uma célula.</div>
+      <div class="note">Matriz <b>estocástica</b>: quadrada, entradas ≥ 0 e cada coluna somando 1.</div>
+    </div>
+    <div class="fig" id="pdiag" style="height:560px"><svg></svg></div>
+  </div>
+  <aside class="notes">[1,5 min] Passe o mouse nas quatro células e leia a frase que aparece. A seta correspondente acende no diagrama. Insista na convenção: coluna = origem, linha = destino (é a do Anton).</aside>
+</section>
+
+<section class="slide" id="passo" data-act="2" data-title="Simulação 2 · P vezes x" data-demo="matvec">
+  <div class="kicker">Ato 2 · Simulação 2 de 6 · Cálculo passo a passo</div>
+  <h2>Como a matriz calcula o clima de amanhã</h2>
+  <div class="mv-stage" id="mvStage"></div>
+  <div class="row" style="justify-content:space-between;align-items:flex-end;margin-top:12px">
+    <div class="col" style="gap:10px">
+      <div class="ctl"><span class="label">Hoje</span><div class="seg" id="mvStart"><button class="on" data-s="sol">☀ Sol</button><button data-s="chuva">☂ Chuva</button></div></div>
+      <div class="ctl"><button class="btn primary" id="mvNext">Próximo passo</button><button class="btn" id="mvReset">Recomeçar</button></div>
+    </div>
+    <div class="days" id="mvDays"></div>
+  </div>
+  <aside class="notes">[4,5 min] Vá devagar, como no quadro. Cada clique destaca uma linha de $P$ multiplicando o vetor, termo a termo. No Dia 2 leia por extenso: 0,9 × 0,90 + 0,5 × 0,10 = 0,86. Depois troque para “Chuva” e repita: a mesma matriz, só o vetor inicial muda.</aside>
+</section>
+
+<section class="slide" id="potencias" data-act="2" data-title="Potências de P" data-demo="powers">
+  <div class="kicker">Ato 2 · Repetindo a multiplicação</div>
+  <h2>$k$ dias adiante: o passado desaparece em $P^k$</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);margin-top:8px">
+    <div class="col">
+      <p class="lead">Coluna 1 de $P^k$: começando com Sol. Coluna 2: começando com Chuva. Arraste $k$ e veja as colunas ficarem iguais.</p>
+      <div class="range" style="margin:8px 0"><label for="kpow">dias $k$</label><input type="range" id="kpow" min="1" max="20" step="1" value="1"><output id="kpowO">1</output></div>
+      <div class="eq-big" id="pkMat"></div>
+      <p class="small" id="pkDiff"></p>
+    </div>
+    <div class="fig" id="pkFig" style="height:560px"><svg></svg></div>
+  </div>
+  <aside class="notes">[1,0 min] Arraste $k$ de 1 a 10. Em $P^2$, o 0,700 da linha 1, coluna 2 diz: saindo de Chuva hoje, 70% de chance de Sol em 2 dias. A diferença entre as colunas é multiplicada por 0,4 a cada dia. Gancho para o Ato 3: para onde as colunas vão?</aside>
+</section>
+
+<!-- ============================== ATO 3 ============================== -->
+<section class="slide dark bleed act-open" id="ato3" data-act="3" data-title="Ato 3 · O equilíbrio" data-demo="settle">
+  <canvas class="full" id="settleCv"></canvas>
+  <div class="act-text">
+    <div class="kicker">Ato 3 de 6 · Anton, seção 10.5</div>
+    <h1>O equilíbrio</h1>
+    <p class="lead">Como achar o destino de longo prazo direto, quão rápido chegamos lá e quando ele é único?</p>
+    <div class="chips"><span>Ponto fixo $P\pi=\pi$</span><span>Autovalor $\lambda=1$</span><span>Regularidade</span></div>
+  </div>
+  <aside class="notes">[0,5 min] Ao fundo, 600 pontos jogam a cadeia do clima ao mesmo tempo: eles se agitam e assentam em 5 para 1. Vamos transformar “as chances pararam de mudar” numa equação linear.</aside>
+</section>
+
+<section class="slide" id="praca" data-act="3" data-title="Pπ = π em português simples" data-demo="plaza">
+  <div class="kicker">Ato 3 · Antes da fórmula, a intuição</div>
+  <h2>O que quer dizer $P\pi=\pi$? Uma praça que nunca esvazia</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);margin-top:6px">
+    <div class="col" style="gap:12px">
+      <div class="card tr3"><span class="label">$\pi$ · a fotografia</span><p>Quantas pessoas estão em cada lugar <b>hoje</b>. Aqui: quantas na praça do Sol, quantas na da Chuva.</p></div>
+      <div class="card tr3"><span class="label">$P$ · a regra de um dia</span><p>Todo dia, 10% de quem está no Sol vai para a Chuva, e 50% de quem está na Chuva volta para o Sol.</p></div>
+      <div class="card tr3" style="background:var(--ink);color:var(--cream);border-color:var(--ink)"><span class="label" style="color:#F2B9A2">$P\pi=\pi$ · aplicar a regra e nada mudar</span><p style="color:#E9E1D3">Gente continua indo e vindo, mas <b>quantos saem = quantos entram</b>. A fotografia de amanhã é igual à de hoje.</p></div>
+      <p class="small" style="margin-top:4px">Equilíbrio não é ninguém parado: é o <b>fluxo</b> que se cancela.</p>
+    </div>
+    <div class="card" style="padding:16px 20px">
+      <div class="fig" id="plFig" style="height:470px"><canvas></canvas></div>
+      <div class="ctl" style="justify-content:space-between;margin-top:6px">
+        <div class="ctl"><button class="btn primary" id="plStep">Passar um dia</button><button class="btn" id="plRun">Passar 8 dias</button></div>
+        <div class="seg" id="plStart"><button class="on" data-s="600">Todos no Sol</button><button data-s="300">Metade</button><button data-s="500">500 e 100</button></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">[2,0 min] Explique sem fórmula. São 600 pessoas e duas praças. A regra de um dia é a matriz P: 10% do Sol migram para a Chuva, 50% da Chuva voltam. Comece com todos no Sol e passe alguns dias: no início saem 60 e entram 0, a praça do Sol encolhe. Em poucos dias chega a 500 e 100: saem 50 (10% de 500) e entram 50 (50% de 100). As pessoas continuam circulando, mas a fotografia não muda mais. Isso é Pπ = π: aplicar a regra de um dia devolve a mesma distribuição. Clique em “500 e 100” para mostrar que, começando no equilíbrio, nada muda desde o dia 1. No próximo slide vem a versão com símbolos; 500/600 = 5/6 é o mesmo número.</aside>
+</section>
+
+<section class="slide" id="estacionaria" data-act="3" data-title="Distribuição estacionária">
+  <div class="kicker">Ato 3 · Conceito antes da conta</div>
+  <h2>A distribuição estacionária: $P\pi=\pi$</h2>
+  <p class="lead">Agora em símbolos: a fotografia $\pi$ que a regra $P$ não altera.</p>
+  <div class="eq-big" style="margin:8px 0 18px">$$P\pi = 1\cdot\pi \iff (I-P)\,\pi = 0,\qquad \pi_i \ge 0,\qquad \textstyle\sum_i \pi_i = 1$$</div>
+  <div class="grid4">
+    <div class="card"><span class="label">$\pi$ (ou $q$)</span><p>vetor de equilíbrio; no livro do Anton aparece como $q$</p></div>
+    <div class="card"><span class="label">$I$</span><p>identidade: 1 na diagonal, 0 fora; faz $I\pi=\pi$</p></div>
+    <div class="card"><span class="label">$\lambda = 1$</span><p>autovalor garantido: toda coluna de $P$ soma 1</p></div>
+    <div class="card"><span class="label">$\sum_i \pi_i = 1$</span><p>as probabilidades somam 100%</p></div>
+  </div>
+  <div class="keep" style="margin-top:22px">Achar o equilíbrio de uma cadeia de Markov <b>é</b> achar o autovetor de autovalor 1 da matriz $P$.</div>
+  <aside class="notes">[1,0 min] Conecte com a ferramenta 4: autovetor. O autovalor 1 sempre existe porque as colunas somam 1. A condição de soma 1 escolhe, entre todos os múltiplos, o vetor de probabilidades.</aside>
+</section>
+
+<section class="slide dim-past" id="resolvendo" data-act="3" data-title="Resolvendo Pπ = π" data-demo="steps">
+  <div class="kicker">Ato 3 · No quadro</div>
+  <h2>Resolvendo $P\pi=\pi$ no exemplo do clima</h2>
+  <div class="solve">
+    <div class="sv" data-step="1"><i>1</i><div>Chamamos $\pi=\begin{bmatrix}a\\b\end{bmatrix}$ ($a$ = Sol, $b$ = Chuva) e montamos $\begin{cases}0{,}9a+0{,}5b=a\\0{,}1a+0{,}5b=b\end{cases}$</div></div>
+    <div class="sv" data-step="2"><i>2</i><div>As duas linhas dizem a mesma coisa: $0{,}1a = 0{,}5b \implies \mathbf{a=5b}$</div></div>
+    <div class="sv" data-step="3"><i>3</i><div>Usamos $a+b=1$: $\;5b+b=1 \implies b=\tfrac16,\ a=\tfrac56$</div></div>
+    <div class="sv final" data-step="4"><i>✓</i><div>$\pi=\begin{bmatrix}5/6\\1/6\end{bmatrix}\approx\begin{bmatrix}0{,}833\\0{,}167\end{bmatrix}$: a longo prazo faz Sol em <b>5 de cada 6 dias</b>.</div></div>
+  </div>
+  <aside class="notes">[1,5 min] Avance passo a passo. No passo 2 mostre que $(I-P)$ tem linhas proporcionais: o sistema sozinho tem infinitas soluções, e a soma 1 escolhe uma.</aside>
+</section>
+
+<section class="slide" id="tres" data-act="3" data-title="Simulação 3 · Três começos" data-demo="threestarts">
+  <div class="kicker">Ato 3 · Simulação 3 de 6 · Independência do ponto de partida</div>
+  <h2>Três começos diferentes, o mesmo equilíbrio</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);margin-top:4px">
+    <div class="fig" id="tsFig" style="height:560px"><svg></svg></div>
+    <div class="col" style="gap:16px;padding-top:10px">
+      <div class="range"><label for="tsA">Sol → Chuva</label><input type="range" id="tsA" min="0.02" max="0.9" step="0.01" value="0.1"><output id="tsAO"></output></div>
+      <div class="range"><label for="tsB">Chuva → Sol</label><input type="range" id="tsB" min="0.02" max="0.9" step="0.01" value="0.5"><output id="tsBO"></output></div>
+      <div class="card" style="padding:16px 20px"><span class="label">Equilíbrio de Sol</span><div class="bignum num" id="tsPi">83,3%</div><p class="small" id="tsL2" style="margin:6px 0 0"></p></div>
+      <div class="ctl"><button class="btn primary" id="tsPlay">Animar dias 0 → 15</button><button class="btn" id="tsReset">Clima do Anton</button></div>
+    </div>
+  </div>
+  <aside class="notes">[3,0 min] Clique em “Animar”: as três curvas fecham juntas no tracejado de 83,3%. O segundo autovalor é $\lambda_2 = 1 - a - b = 0{,}4$, então o erro encolhe 60% por dia. Mexa nos controles: com chances pequenas, $\lambda_2$ chega perto de 1 e a convergência fica lenta. Guarde o papel de $|\lambda_2|$: ele explica por que o Google converge rápido.</aside>
+</section>
+
+<section class="slide" id="vasos" data-act="3" data-title="Simulação 4 · Vasos e Gauss" data-demo="vessels">
+  <div class="kicker">Ato 3 · Simulação 4 de 6 · Três estados</div>
+  <h2>Com mais estados: vasos que se equilibram, Gauss que confirma</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);margin-top:4px">
+    <div class="card" style="padding:18px 22px">
+      <div class="fig" id="vsFig" style="height:420px"><svg></svg></div>
+      <div class="ctl" style="justify-content:space-between"><div class="ctl"><button class="btn primary" id="vsStep">Passar um dia</button><button class="btn" id="vsRun">Passar 20 dias</button><button class="btn" id="vsReset">Recomeçar</button></div><span class="label num" id="vsDay">Dia 0</span></div>
+    </div>
+    <div class="col" style="gap:12px">
+      <div class="eq-big small-eq" id="vsP"></div><p class="small" style="margin:-6px 0 0">Colunas: de Sol, de Nublado, de Chuva (origem). Linhas: destino.</p>
+      <div class="gauss" id="vsGauss"></div>
+    </div>
+  </div>
+  <aside class="notes">[1,5 min] Sol, Nublado e Chuva. Os vasos começam todos em Sol; cada dia a água se redistribui pela matriz. Em ~10 dias os níveis param. À direita, a eliminação de Gauss resolve $(I-P)\pi=0$ com soma 1 e dá exatamente as alturas finais.</aside>
+</section>
+
+<section class="slide" id="perron" data-act="3" data-title="Quando o equilíbrio é único" data-demo="perron">
+  <div class="kicker">Ato 3 · Anton 10.5 · Teorema de Perron–Frobenius</div>
+  <h2>Quando existe um único equilíbrio?</h2>
+  <p class="lead" style="max-width:1350px">Se $P$ é <b>regular</b> (alguma potência $P^k$ só tem números $>0$), existe um único $\pi>0$ e <b>qualquer</b> começo converge para ele.</p>
+  <div class="grid3" style="margin-top:14px">
+    <div class="card pf"><span class="label">Regular</span><div class="fig pfFig" data-k="reg" style="height:300px"><svg></svg></div><p>Clima: converge para 5/6 e 1/6. $|\lambda_2| = 0{,}4$</p></div>
+    <div class="card pf"><span class="label">Falha 1 · ciclo travado</span><div class="fig pfFig" data-k="per" style="height:300px"><svg></svg></div><p>$\begin{bmatrix}0&1\\1&0\end{bmatrix}$: vai e vem para sempre. $|\lambda_2| = 1$</p></div>
+    <div class="card pf"><span class="label">Falha 2 · ilha que prende</span><div class="fig pfFig" data-k="red" style="height:300px"><svg></svg></div><p>Quem entra no estado 3 não sai: o equilíbrio depende do começo.</p></div>
+  </div>
+  <div class="ctl" style="margin-top:14px"><button class="btn primary" id="pfPlay">Rodar as três cadeias</button></div>
+  <aside class="notes">[1,5 min] Rode as três. Na regular, as barras assentam. Na periódica, trocam de lugar a cada passo e nunca param. Na redutível, tudo escoa para a ilha. Essas duas falhas são exatamente o que a web real tem, e o Google precisou consertar.</aside>
+</section>
+
+<section class="slide" id="gancho3" data-act="3" data-title="E a internet?">
+  <div class="kicker">Ato 3 · De 1906 de volta a 1998</div>
+  <h2>A matemática está pronta. E a internet?</h2>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card"><span class="label">Resumo em uma linha</span><p style="font-size:26px">O equilíbrio é o autovetor $P\pi=\pi$; quando $P$ é regular, ele é único e todo começo converge para ele.</p></div>
+    <div class="card tint"><span class="label">O desafio do Ato 4</span><p style="font-size:26px">A web real tem milhões de links, becos sem saída e ilhas. Como transformá-la numa cadeia <b>regular</b> cujo $\pi$ ranqueie cada página?</p></div>
+  </div>
+  <p class="lead" style="margin-top:30px">Chegamos a Stanford, 1998. É exatamente assim que nasce o <b>PageRank</b>.</p>
+  <aside class="notes">[0,5 min] Resuma o Ato 3 em uma linha e puxe o Ato 4.</aside>
+</section>
+
+<!-- ============================== ATO 4 ============================== -->
+<section class="slide dark bleed act-open" id="ato4" data-act="4" data-title="Ato 4 · A web vira cadeia">
+  <div class="plate kb" style="background-image:url(img/stanford.jpg)"></div>
+  <div class="plate-shade"></div>
+  <div class="act-text">
+    <div class="kicker">Ato 4 de 6 · Stanford, 1996 a 1998 · Anton 10.6</div>
+    <h1>A web vira cadeia</h1>
+    <p class="lead">O que é o PageRank, e como transformar links entre páginas numa cadeia de Markov?</p>
+    <div class="chips"><span>Grafo de links</span><span>Mensageiro aleatório</span><span>Matriz Google $G$</span></div>
+  </div>
+  <div class="credit">Stanford Main Quad · King of Hearts, CC BY-SA 3.0</div>
+  <aside class="notes">[0,5 min] Chegamos a Stanford. Vamos começar com a definição direta do PageRank.</aside>
+</section>
+
+<section class="slide" id="prdef" data-act="4" data-title="O que é o PageRank?">
+  <div class="kicker">Ato 4 · Definição em português simples</div>
+  <h2>O que é o PageRank?</h2>
+  <p class="lead">Uma <b>nota de importância entre 0 e 1</b> para cada página da web. A soma de todas as notas vale sempre 1; quanto maior, mais relevante.</p>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card"><span class="label">Leitura 1 · Reputação</span><h3>Recomendado por quem é recomendado</h3><p>Uma página ganha nota alta quando é apontada por páginas que também têm nota alta.</p></div>
+    <div class="card"><span class="label">Leitura 2 · Caminhada</span><h3>Tempo do mensageiro</h3><p>A nota é exatamente a porcentagem do tempo que o mensageiro aleatório passa naquela página.</p></div>
+  </div>
+  <div class="keep" style="margin-top:22px">Guarde: PageRank é a <b>distribuição estacionária $\pi$</b> da cadeia de Markov formada pelos links da internet.</div>
+  <aside class="notes">[1,0 min] As duas leituras são a mesma conta. A primeira é recursiva (reputação); a segunda é a caminhada. O Ato 3 garante que coincidem.</aside>
+</section>
+
+<section class="slide" id="votos" data-act="4" data-title="Voto de peso e voto dividido" data-demo="votes">
+  <div class="kicker">Ato 4 · Intuição antes das matrizes</div>
+  <h2>Como a reputação se forma</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);margin-top:6px">
+    <div class="col">
+      <div class="card"><span class="label">Regra 1 · Quem recomenda importa</span><p>Um link de uma enciclopédia muito citada vale muito mais que um link de um blog isolado.</p></div>
+      <div class="card"><span class="label">Regra 2 · Quem cita muitos divide o voto</span><p>Se uma página tem importância $r_j$ e aponta para 3 sites, cada um recebe só $r_j/3$.</p></div>
+      <p class="note">Minha nota depende da nota de quem aponta para mim, que depende de quem aponta para eles… Em matriz, esse ciclo vira $r = Hr$.</p>
+    </div>
+    <div class="card" style="padding:18px 22px">
+      <div class="ctl" style="justify-content:space-between"><div class="seg" id="vtSrc"><button class="on" data-r="0.30">Fonte: enciclopédia (r = 0,30)</button><button data-r="0.02">Fonte: blog isolado (r = 0,02)</button></div></div>
+      <div class="fig" id="vtFig" style="height:440px"><canvas></canvas></div>
+      <div class="range"><label for="vtK">links saindo da fonte</label><input type="range" id="vtK" min="1" max="6" step="1" value="1"><output id="vtKO">1</output></div>
+    </div>
+  </div>
+  <aside class="notes">[1,0 min] Com 1 link, o alvo recebe 100% do voto. Suba para 3: cada alvo recebe um terço. Troque a fonte para o blog: o mesmo link quase não pesa. As duas regras juntas são a equação $r = Hr$.</aside>
+</section>
+
+<section class="slide" id="miniweb" data-act="4" data-title="Monte a mini web" data-demo="miniweb">
+  <div class="kicker">Ato 4 · Traduzindo links em probabilidades</div>
+  <h2>Da mini web às matrizes $A$ e $H$</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);margin-top:0">
+    <div class="col" style="gap:6px">
+      <div class="fig" id="mwFig" style="height:470px"><svg></svg></div>
+      <p class="small">Clique numa página e depois noutra para criar ou apagar o link. Coluna = origem, linha = destino.</p>
+      <div class="ctl"><button class="btn" id="mwReset">Exemplo do Anton</button><span class="small" id="mwMsg"></span></div>
+    </div>
+    <div class="col" style="gap:10px">
+      <div class="row" style="gap:24px;align-items:flex-start"><div><span class="label">Adjacência $A$</span><div id="mwA"></div></div><div><span class="label">Hiperlinks $H$</span><div id="mwH"></div></div></div>
+      <span class="label" style="margin-top:6px">Solução de $r = Hr$ (soma 1)</span>
+      <div class="bars" id="mwR"></div>
+    </div>
+  </div>
+  <aside class="notes">[2,0 min] Leia em voz alta: a coluna 1 de $H$ tem 1/3 nas linhas 2, 3 e 4, porque a Página 1 tem 3 links. Depois deixe alguém da turma sugerir um link novo e clique: as matrizes e as notas mudam na hora. Volte ao exemplo do Anton antes de seguir.</aside>
+</section>
+
+<section class="slide" id="rhr" data-act="4" data-title="r = Hr e a surpresa" data-demo="steps">
+  <div class="kicker">Ato 4 · Equação da importância</div>
+  <h2>Um link é um voto dividido: $r = Hr$</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);margin-top:6px">
+    <div class="col">
+      <div class="eq-big">$$r_i=\sum_{j\to i}\frac{r_j}{\text{saída}(j)} \;\Longrightarrow\; \mathbf{r = H\,r}$$</div>
+      <p class="lead">É a mesma equação de equilíbrio $P\pi=\pi$ do Ato 3.</p>
+      <div class="note" data-step="1"><b>Surpresa:</b> a Página 3 recebe mais links (3) e fica em 2º. A Página 1 recebe só 2 e fica em 1º, porque a Página 3 entrega a ela <b>todo</b> o seu voto.</div>
+    </div>
+    <table class="t rank">
+      <tr><th>posição</th><th>página</th><th>links recebidos</th><th>nota exata $r$</th></tr>
+      <tr><td>1º</td><td class="sans">Página 1</td><td>2</td><td><b>38,7%</b> <span class="small">(12/31)</span></td></tr>
+      <tr><td>2º</td><td class="sans">Página 3</td><td>3</td><td>29,0% <span class="small">(9/31)</span></td></tr>
+      <tr><td>3º</td><td class="sans">Página 4</td><td>2</td><td>19,4% <span class="small">(6/31)</span></td></tr>
+      <tr><td>4º</td><td class="sans">Página 2</td><td>1</td><td>12,9% <span class="small">(4/31)</span></td></tr>
+    </table>
+  </div>
+  <aside class="notes">[1,5 min] Mostre a tabela e então revele a surpresa: contar links não basta, importa de quem vêm. Guarde estes quatro números: 38,7, 29,0, 19,4 e 12,9. Eles voltam na caminhada e no último slide.</aside>
+</section>
+
+<section class="slide" id="caminhada" data-act="4" data-title="Simulação 5 · A caminhada" data-demo="surfer">
+  <div class="kicker">Ato 4 · Simulação 5 de 6 · Caminhada na mini web</div>
+  <h2>O mensageiro anda, e as visitas viram o PageRank</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);margin-top:0">
+    <div class="fig" id="sfFig" style="height:600px"><canvas></canvas></div>
+    <div class="col" style="gap:14px;padding-top:16px">
+      <div class="bars" id="sfBars"></div>
+      <p class="small">Traço argila: a solução exata de $r = Hr$.</p>
+      <div class="card" style="padding:14px 18px"><div class="row" style="justify-content:space-between"><span class="label">Cliques</span><span class="bignum num" id="sfN">0</span></div></div>
+      <div class="ctl"><button class="btn primary" id="sfGo">Iniciar caminhada</button><button class="btn" id="sf1k">+1.000 cliques</button><button class="btn" id="sfReset">Zerar</button></div>
+    </div>
+  </div>
+  <aside class="notes">[3,0 min] Inicie a caminhada e deixe a turma ouvir: cada página tem sua nota musical; a Página 1 toca muito mais. Depois “+1.000 cliques” duas ou três vezes: as barras encostam nos traços de 38,7, 12,9, 29,0 e 19,4. Ponte: essa web era comportada. E a internet real?</aside>
+</section>
+
+<section class="slide" id="armadilhas" data-act="4" data-title="Armadilhas da web real" data-demo="traps">
+  <div class="kicker">Ato 4 · Por que $H$ falha na web real</div>
+  <h2>Becos sem saída e ilhas</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);margin-top:0">
+    <div class="fig" id="trFig" style="height:600px"><canvas></canvas></div>
+    <div class="col" style="gap:14px;padding-top:8px">
+      <div class="seg" id="trMode"><button class="on" data-m="dead">Beco sem saída</button><button data-m="island">Ilha</button></div>
+      <p class="lead" id="trTxt"></p>
+      <div class="bars" id="trBars"></div>
+      <div class="ctl"><button class="btn primary" id="trGo">Soltar o mensageiro</button></div>
+    </div>
+  </div>
+  <aside class="notes">[1,0 min] No beco sem saída (um PDF sem links) o mensageiro para: a coluna de $H$ é toda zero. Na ilha, ele entra e nunca mais sai; o som repete as mesmas duas notas. As duas situações quebram Perron–Frobenius.</aside>
+</section>
+
+<section class="slide" id="google" data-act="4" data-title="Simulação 6 · Matriz Google" data-demo="google">
+  <div class="kicker">Ato 4 · Anton 10.6 · O conserto</div>
+  <h2>A matriz Google: teletransporte com $\alpha = 0{,}85$</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);margin-top:0">
+    <div class="fig" id="ggFig" style="height:560px"><canvas></canvas></div>
+    <div class="col" style="gap:12px">
+      <div class="eq-big">$$G=\alpha\,S+\frac{1-\alpha}{n}\,E$$</div>
+      <p class="small" style="margin:0">$S$: $H$ com becos trocados por “qualquer página” · $E$: matriz de 1s</p>
+      <div class="range"><label for="ggA">$\alpha$ (seguir link)</label><input type="range" id="ggA" min="0" max="1" step="0.01" value="0.85"><output id="ggAO"></output></div>
+      <div class="bars" id="ggBars"></div>
+      <p class="small" id="ggTxt"></p>
+      <div class="ctl"><button class="btn primary" id="ggGo">Caminhar</button></div>
+    </div>
+  </div>
+  <aside class="notes">[2,0 min] 85% das vezes o mensageiro segue um link; 15% ele digita um endereço qualquer e salta (traço pontilhado). Mesma web com ilha do slide anterior: agora ninguém fica preso. Arraste α para 1: a ilha volta a sugar tudo. Para 0: todas as páginas empatam. O Google escolheu 0,85.</aside>
+</section>
+
+<!-- ============================== ATO 5 ============================== -->
+<section class="slide dark bleed act-open" id="ato5" data-act="5" data-title="Ato 5 · Bilhões de páginas" data-demo="scale">
+  <div class="plate" style="background-image:url(img/earth.jpg);background-position:center"></div>
+  <div class="plate-shade"></div>
+  <div class="act-text">
+    <div class="kicker">Ato 5 de 6 · A web em escala real · Anton 9.3</div>
+    <h1>Bilhões de páginas</h1>
+    <p class="lead">Com 4 páginas resolvemos à mão. Com $n = 10^9$, por que Gauss trava?</p>
+    <div class="scale-nums"><div><b class="num" id="sc1">0</b><span>números para guardar $G$ ($n^2$)</span></div><div><b class="num" id="sc2">0</b><span>contas para escalonar por Gauss ($n^3$)</span></div></div>
+  </div>
+  <aside class="notes">[0,5 min] Os dois contadores sobem até $10^{18}$ e $10^{27}$. Mesmo a 10 bilhões de contas por segundo, $10^{27}$ levaria mais de 3 bilhões de anos. Por isso o Ato 5.</aside>
+</section>
+
+<section class="slide" id="metodo" data-act="5" data-title="Método das potências" data-demo="power">
+  <div class="kicker">Ato 5 · Anton 9.3 · Método das potências</div>
+  <h2>Como o Google calcula sem nunca montar $G$</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);margin-top:4px">
+    <div class="col" style="gap:12px">
+      <div class="card"><span class="label">1 · Iterar</span><p>Começa igual, $x^{(0)}=\tfrac1n\mathbf 1$, e repete $x^{(k+1)}=Gx^{(k)}$ até a mudança ficar menor que $\varepsilon$.</p></div>
+      <div class="card"><span class="label">2 · Nunca guardar zeros</span><p>Percorre só a lista de links reais e soma uma cota igual de teletransporte: $Gx=\alpha Hx+\frac{\alpha(a^Tx)+1-\alpha}{n}\mathbf 1$</p></div>
+      <div class="card tint"><span class="label">3 · Por que é rápido</span><p>O erro cai pelo menos o fator $\alpha$ por rodada, <b>sem depender de $n$</b>: $0{,}85^{50}\approx 0{,}0003$.</p></div>
+    </div>
+    <div class="card" style="padding:18px 22px">
+      <div class="row" style="justify-content:space-between;align-items:center"><span class="label">Web sintética com <b id="pwN">2.000</b> páginas · erro $\|x^{(k+1)}-x^{(k)}\|_1$ (escala log)</span><span class="pill" id="pwIt">—</span></div>
+      <div class="fig" id="pwFig" style="height:430px"><svg></svg></div>
+      <div class="ctl" style="justify-content:space-between"><div class="range"><label for="pwA">$\alpha$</label><input type="range" id="pwA" min="0.5" max="0.99" step="0.01" value="0.85"><output id="pwAO"></output></div><button class="btn primary" id="pwGo">Iterar</button></div>
+    </div>
+  </div>
+  <aside class="notes">[1,5 min] Clique em “Iterar”: o erro cai em linha reta no gráfico log, colado na reta $\alpha^k$. Suba α para 0,99: muito mais rodadas. É o $|\lambda_2| \le \alpha$ do Ato 3 trabalhando a nosso favor.</aside>
+</section>
+
+<section class="slide" id="buscador" data-act="5" data-title="Simulação · Mini buscador" data-demo="engine">
+  <div class="kicker">Ato 5 · Respondendo à pergunta de 1998</div>
+  <h2>Na busca real: contar palavras perde para o PageRank</h2>
+  <div class="ctl" style="margin:6px 0 16px"><span class="label">Buscar</span><div class="seg" id="enQ"><button class="on" data-q="markov">markov</button><button data-q="matriz">matriz</button><button data-q="grafo">grafo</button></div>
+    <label class="pill" style="cursor:pointer"><input type="checkbox" id="enFarm" style="accent-color:var(--clay)"> a loja cria 20 páginas falsas apontando para si</label></div>
+  <div class="grid2">
+    <div><span class="label">Só contando palavras</span><ol class="serp" id="enWords"></ol></div>
+    <div><span class="label">Texto + PageRank</span><ol class="serp" id="enPR"></ol></div>
+  </div>
+  <aside class="notes">[2,0 min] À esquerda, a loja vence repetindo a palavra. À direita, combinando texto com PageRank, as páginas citadas assumem o topo. Ligue a fazenda de links: a loja sobe um pouco, mas o teletransporte limita o estrago, porque 20 páginas que ninguém cita têm nota mínima. Ponte para o Ato 6.</aside>
+</section>
+
+<!-- ============================== ATO 6 ============================== -->
+<section class="slide dark bleed act-open" id="ato6" data-act="6" data-title="Ato 6 · Além do buscador" data-demo="fstrip">
+  <div class="fighters-strip" id="fstrip"></div>
+  <div class="plate-shade light"></div>
+  <div class="act-text">
+    <div class="kicker">Ato 6 de 6 · Outras aplicações</div>
+    <h1>Além do buscador</h1>
+    <p class="lead">O mesmo equilíbrio $\pi$ calibra a torre de um jogo de luta e ranqueia clubes do Brasileirão.</p>
+    <div class="chips"><span>Tempo de retorno</span><span>Torre UnDFight</span><span>Ranking de times</span></div>
+  </div>
+  <aside class="notes">[0,5 min] Último ato: duas aplicações fora da web. Primeiro os 8 lutadores do UnDFight no modo torre; depois o Brasileirão 2024.</aside>
+</section>
+
+<section class="slide" id="torre" data-act="6" data-title="Simulação · Torre UnDFight" data-demo="tower">
+  <div class="kicker">Ato 6 · Lema de Kac: $m_i = 1/\pi_i$</div>
+  <h2>De quantas em quantas lutas volta o chefe?</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);margin-top:0">
+    <div class="fig" id="twFig" style="height:610px"></div>
+    <div class="col" style="gap:12px;padding-top:6px">
+      <p class="small" style="margin:0">Cada lutador é um estado. A matriz sorteia o próximo oponente: 45% mesma categoria, 35% acima, 15% abaixo, 5% o chefe; nunca o mesmo duas vezes; depois do chefe, um leve.</p>
+      <div class="card" style="padding:16px 20px"><span class="label">Chefe Ibaneis no equilíbrio</span><div class="row" style="gap:28px;align-items:baseline"><div class="bignum num" id="twPi">—</div><div class="small" id="twM">—</div></div></div>
+      <div class="range"><label for="twAg">Agressividade</label><input type="range" id="twAg" min="0" max="1" step="0.01" value="0"><output id="twAgO">0%</output></div>
+      <div class="card" style="padding:14px 18px"><span class="label">Simulação</span><div class="small num" id="twSim">Clique num lutador e sorteie.</div></div>
+      <div class="ctl"><button class="btn primary" id="twDraw">Sortear próxima luta</button><button class="btn" id="tw1k">Simular 1.000 lutas</button></div>
+    </div>
+  </div>
+  <aside class="notes">[3,0 min] Clique num lutador: as chances do próximo oponente aparecem sobre os outros. “Sortear” algumas vezes, depois “Simular 1.000”: a frequência do chefe bate em 8,02%, ou seja, retorno a cada 12,47 lutas pelo Lema de Kac. Arraste a agressividade até o fim: a torre encurta para 9,09 lutas, previsto na hora pela Álgebra Linear.</aside>
+</section>
+
+<section class="slide" id="times" data-act="6" data-title="Simulação · Brasileirão 2024" data-demo="teams">
+  <div class="kicker">Ato 6 · Brasileirão Série A 2024 · 30 confrontos diretos</div>
+  <h2>Cada derrota é um voto no vencedor</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:0">
+    <div class="col" style="gap:6px">
+      <div class="fig" id="tmFig" style="height:520px"><svg></svg></div>
+      <p class="small">Seta do perdedor para o vencedor, peso = saldo de gols; empate dá meio voto para cada lado. Clique num clube para filtrar.</p>
+    </div>
+    <div class="col" style="gap:10px">
+      <table class="t tm" id="tmTab"></table>
+      <p class="note" id="tmTxt"></p>
+      <div class="range"><label for="tmA">$\alpha$</label><input type="range" id="tmA" min="0.5" max="0.99" step="0.01" value="0.85"><output id="tmAO"></output></div>
+    </div>
+  </div>
+  <aside class="notes">[3,0 min] Mostre o grafo: setas saem do perdedor para o vencedor. Clique no Vasco: as vitórias de peso sobre São Paulo (4×1) e Internacional (2×1) o levam de 4º nos pontos para 2º no PageRank, enquanto o Flamengo cai de 2º para 4º. Ganhar de quem é forte vale mais, como receber link de página importante.</aside>
+</section>
+
+<!-- ============================== ENCERRAMENTO ============================== -->
+<section class="slide" id="sintese" data-act="7" data-title="A aula em duas definições">
+  <div class="kicker">Encerramento · O que levamos desta aula</div>
+  <h2>A aula em duas definições</h2>
+  <div class="grid2" style="margin-top:20px">
+    <div class="card"><span class="label">1 · Cadeia de Markov</span><p style="font-size:24px">Sistema que pula entre estados seguindo chances fixas ($P$), onde o próximo passo depende só de onde se está agora: $x^{(k+1)}=Px^{(k)}$. Se $P$ é regular, todo começo chega a um único equilíbrio $P\pi=\pi$.</p></div>
+    <div class="card"><span class="label">2 · PageRank</span><p style="font-size:24px">Nota de importância entre 0 e 1 (soma 1) para cada página: a porcentagem do tempo que o mensageiro aleatório passa nela, calculada como o único equilíbrio da matriz Google, $G\pi=\pi$.</p></div>
+  </div>
+  <div class="keep" style="margin-top:26px;font-size:26px">Em uma linha: <b>PageRank</b> = tempo do mensageiro na página = <b>autovetor de autovalor 1</b> da matriz Google.</div>
+  <aside class="notes">[1,0 min] Releia as duas definições olhando para a turma.</aside>
+</section>
+
+<section class="slide" id="glossario" data-act="7" data-title="Glossário de símbolos">
+  <div class="kicker">Encerramento · Consulta rápida</div>
+  <h2>Glossário de símbolos</h2>
+  <div class="grid4 gloss" style="margin-top:14px">
+    <div class="card"><b>$t,\ k$</b><p>passo ou dia (0, 1, 2…)</p></div>
+    <div class="card"><b>$X_t$</b><p>estado no instante $t$</p></div>
+    <div class="card"><b>$p_{ij}$</b><p>chance de ir de $j$ (origem) para $i$ (destino)</p></div>
+    <div class="card"><b>$P$</b><p>matriz de transição, colunas somam 1</p></div>
+    <div class="card"><b>$x^{(k)}$</b><p>vetor de chances no passo $k$</p></div>
+    <div class="card"><b>$\pi$ (ou $q$)</b><p>equilíbrio: $P\pi=\pi$, soma 1</p></div>
+    <div class="card"><b>$\lambda,\ v$</b><p>autovalor e autovetor; $|\lambda_2|$ mede a velocidade</p></div>
+    <div class="card"><b>$m_i$</b><p>tempo médio de retorno: $m_i=1/\pi_i$ (Kac)</p></div>
+    <div class="card"><b>$A$</b><p>adjacência: 1 se há link $j\to i$</p></div>
+    <div class="card"><b>$H$</b><p>hiperlinks: $A$ dividida pelas saídas</p></div>
+    <div class="card"><b>$S$</b><p>$H$ com becos trocados por $\tfrac1n$</p></div>
+    <div class="card"><b>$G,\ \alpha$</b><p>$G=\alpha S+\tfrac{1-\alpha}{n}E$, com $\alpha=0{,}85$</p></div>
+  </div>
+  <aside class="notes">[0,5 min, pulável] Deixe aberto se surgirem perguntas sobre notação.</aside>
+</section>
+
+<section class="slide" id="codigo" data-act="7" data-title="Código e repositório">
+  <div class="kicker">Encerramento · Tudo o que mostramos está no repositório</div>
+  <h2>O código por trás dos slides</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:6px">
+    <div class="col" style="gap:12px">
+      <a class="repo" href="https://github.com/joaopaulotablas/markov" target="_blank" rel="noopener"><span class="label">Repositório</span><b>github.com/joaopaulotablas/markov</b></a>
+      <div class="card"><span class="label">codigo/markov.py</span><p>Toda a matemática em Python + NumPy: Gauss, $P^k$, equilíbrio, matrizes $H$, $S$ e $G$, método das potências, torre (Kac e matriz fundamental) e Brasileirão.</p></div>
+      <div class="card"><span class="label">codigo/markov.ipynb</span><p>Notebook executado, ato por ato, com gráficos e cada número dos slides recalculado.</p></div>
+      <div class="card"><span class="label">codigo/tests · 17 testes</span><p>Conferem os números exibidos e rodam o JavaScript dos slides para checar que ele bate com o Python.</p></div>
+    </div>
+    <div class="col" style="gap:10px">
+      <span class="label">PageRank da mini web, do zero</span>
+<pre class="code"><span class="k">import</span> numpy <span class="k">as</span> np
+A = np.array([[<span class="n">0</span>,<span class="n">0</span>,<span class="n">1</span>,<span class="n">1</span>],[<span class="n">1</span>,<span class="n">0</span>,<span class="n">0</span>,<span class="n">0</span>],
+              [<span class="n">1</span>,<span class="n">1</span>,<span class="n">0</span>,<span class="n">1</span>],[<span class="n">1</span>,<span class="n">1</span>,<span class="n">0</span>,<span class="n">0</span>]])  <span class="c"># coluna = origem</span>
+H = A / A.sum(axis=<span class="n">0</span>)                 <span class="c"># divide o voto</span>
+n, a = <span class="n">4</span>, <span class="n">0.85</span>
+G = a*H + (<span class="n">1</span>-a)/n                     <span class="c"># teletransporte</span>
+x = np.ones(n) / n
+<span class="k">for</span> k <span class="k">in</span> range(<span class="n">100</span>): x = G @ x       <span class="c"># método das potências</span>
+print(x.round(<span class="n">3</span>))  <span class="c"># [0.368 0.142 0.288 0.202]</span></pre>
+      <p class="small">Com $\alpha = 1$ (sem teletransporte) sai o resultado exato do Anton: 12/31, 4/31, 9/31 e 6/31.</p>
+    </div>
+  </div>
+  <aside class="notes">[1,0 min] Mostre o repositório: o mesmo cálculo dos slides em Python, um notebook executado e 17 testes que conferem os números e até rodam o JavaScript da apresentação. Leia o código da direita em voz alta: são exatamente as matrizes A, H e G do Ato 4 e o método das potências do Ato 5.</aside>
+</section>
+
+<section class="slide" id="refs" data-act="7" data-title="Referências e créditos">
+  <div class="kicker">Encerramento · Bibliografia</div>
+  <h2>Referências</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);margin-top:6px">
+    <ol class="refs">
+      <li><b>H. Anton e C. Rorres.</b> <em>Álgebra Linear com Aplicações</em>, seções 9.3, 10.5 e 10.6.</li>
+      <li><b>L. Page, S. Brin, R. Motwani e T. Winograd.</b> <em>The PageRank Citation Ranking: Bringing Order to the Web.</em> Stanford InfoLab, 1999 (original de 1998).</li>
+      <li><b>S. Brin e L. Page.</b> <em>The Anatomy of a Large-Scale Hypertextual Web Search Engine.</em> Computer Networks 30, 1998.</li>
+      <li><b>K. Bryan e T. Leise.</b> <em>The $25,000,000,000 Eigenvector.</em> SIAM Review 48(3), 2006.</li>
+      <li><b>A. N. Langville e C. D. Meyer.</b> <em>Google's PageRank and Beyond.</em> Princeton, 2006.</li>
+      <li><b>T. Haveliwala e S. Kamvar.</b> <em>The Second Eigenvalue of the Google Matrix.</em> Stanford, 2003.</li>
+      <li><b>J. R. Norris.</b> <em>Markov Chains.</em> Cambridge, 1997.</li>
+      <li><b>B. Hayes.</b> <em>First Links in the Markov Chain.</em> American Scientist 101(2), 2013.</li>
+    </ol>
+    <div class="card tint credits"><span class="label">Créditos de mídia</span>
+      <p>Trilha do filme: composição original; a melodia é sorteada por uma cadeia de Markov. Piano: Salamander Grand Piano, Alexander Holm (CC BY 3.0). Cordas: amostras de <em>tonejs-instruments</em>. Pads e coro: FluidR3 GM (MIT).</p>
+      <p>Fotos: Wikimedia Commons. São Petersburgo, Branson DeCou (domínio público); Stanford, King of Hearts (CC BY-SA 3.0); Sounion, Oleksandr Troitskyi (CC BY-SA 4.0); busto de Zeus de Otricoli, Museus Vaticanos.</p>
+      <p>Terra: texturas do repositório three.js (dados NASA). Placar do Brasileirão: CBF, Série A 2024.</p>
+    </div>
+  </div>
+  <aside class="notes">[0,5 min] Referências e créditos das mídias usadas no filme e nos slides.</aside>
+</section>
+
+<section class="slide dark bleed" id="olimpo" data-act="7" data-title="Obrigado · o Olimpo em equilíbrio" data-demo="olympus">
+  <canvas class="full" id="olyCv"></canvas>
+  <div class="oly-ui">
+    <div class="oly-ctl"><button class="btn" id="olyPause">Pausar</button><button class="btn" id="olyFast">Acelerar</button><span class="small num" id="olyN"></span></div>
+  </div>
+  <aside class="notes">[livre] Deixe esta tela aberta para perguntas. É a mesma mini web do Ato 4, agora no Olimpo: Zeus = Página 1, Apolo = Página 2, Atena = Página 3, Poseidon = Página 4. Hermes leva o recado seguindo os links; as barras de visitas convergem para 38,7%, 12,9%, 29,0% e 19,4%. Clique num deus para mandar Hermes até ele; passe o mouse sobre os retratos para espalhar as letras. Perguntas prováveis: por que α = 0,85; página nova sem links (recebe ao menos (1−α)/n); o Google ainda usa PageRank (sim, como um entre centenas de sinais); colunas vs linhas (basta transpor $P$).</aside>
+</section>

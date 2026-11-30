@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+apresentacao/capturas/
+filme/amostras/
+filme/trechos/
+filme/stills/
+filme/*.wav
+filme/stems.npz
+filme/abertura.mp4
+*.part.mp4
+.DS_Store

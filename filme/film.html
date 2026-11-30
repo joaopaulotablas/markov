@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>film</title>
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="out" width="1920" height="1080"></canvas>
+<script type="module">
+import * as THREE from './a/three.module.min.js';
+
+const W = 1920, H = 1080;
+const TL = await (await fetch('timeline.json')).json();
+const out = document.getElementById('out');
+const ctx = out.getContext('2d');
+
+// ------------------------------------------------------------ paleta
+const IVORY = '#F0EBE1', SLATE = '#1F1E1B', MUTED = '#6E685E', CLAY = '#D97757', CREAM = '#F3EDE3';
+
+// ------------------------------------------------------------ util
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const ss = (a, b, x) => { const k = clamp((x - a) / (b - a)); return k * k * (3 - 2 * k); };
+const eio = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const eout = k => 1 - Math.pow(1 - k, 3);
+const eback = k => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function mk(w = W, h = H) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+// ------------------------------------------------------------ fontes
+const fonts = [
+  ['News', 'a/newsreader-latin-wght-normal.woff2', {}],
+  ['News', 'a/newsreader-latin-ext-wght-normal.woff2', { unicodeRange: 'U+0100-024F' }],
+  ['NewsI', 'a/newsreader-latin-wght-italic.woff2', { style: 'normal' }],
+  ['Jak', 'a/plus-jakarta-sans-latin-wght-normal.woff2', {}],
+  ['Ebg', 'a/ebg-lat.woff2', {}],
+  ['Ebg', 'a/ebg-cyr.woff2', { unicodeRange: 'U+0400-045F,U+0490-0491' }],
+  ['KMath', 'a/katex-math-i.woff2', {}],
+  ['KMain', 'a/katex-main.woff2', {}],
+];
+for (const [fam, url, d] of fonts) {
+  const f = new FontFace(fam, `url(${url})`, Object.assign({ weight: '100 900' }, d));
+  await f.load(); document.fonts.add(f);
+}
+const img = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+const IM = {};
+for (const k of ['sounion_bg.jpg', 'hermes.png', 'hermes_n.png', 'spb.jpg', 'spb_d.png', 'stanford.jpg', 'stanford_d.png']) IM[k] = await img('a/' + k);
+
+// ------------------------------------------------------------ texto palavra a palavra
+function words(c, text, x, y, o) {
+  const { size = 64, font = 'News', weight = 400, color = SLATE, align = 'left', t0 = 0, t1 = 1e9, now = 0, stagger = 0.09, rise = 14, shadow = null, alpha = 1 } = o;
+  c.save();
+  c.font = `${weight} ${size}px ${font}`;
+  c.textBaseline = 'alphabetic';
+  const ws = text.split(' ');
+  const sp = c.measureText(' ').width;
+  const wd = ws.map(w => c.measureText(w).width);
+  const total = wd.reduce((a, b) => a + b, 0) + sp * (ws.length - 1);
+  let cx = align === 'center' ? x - total / 2 : align === 'right' ? x - total : x;
+  const fadeOut = 1 - ss(t1 - 0.55, t1, now);
+  if (shadow) { c.shadowColor = shadow; c.shadowBlur = 18; c.shadowOffsetY = 2; }
+  c.fillStyle = color;
+  ws.forEach((w, i) => {
+    const k = clamp((now - (t0 + i * stagger)) / 0.6);
+    if (k > 0) {
+      const e = eout(k);
+      c.globalAlpha = e * fadeOut * alpha;
+      c.fillText(w, cx, y + (1 - e) * rise);
+    }
+    cx += wd[i] + sp;
+  });
+  c.restore();
+  return total;
+}
+const STY = {
+  'ivory-l1': { x: 960, y: 405, size: 74, align: 'center', color: SLATE },
+  'ivory-l2': { x: 960, y: 500, size: 74, align: 'center', color: SLATE },
+  'dark-l1': { x: 150, y: 905, size: 58, color: CREAM, shadow: 'rgba(0,0,0,.55)' },
+  'dark-l2': { x: 150, y: 970, size: 42, font: 'NewsI', color: '#E8DAC4', shadow: 'rgba(0,0,0,.55)' },
+  'photo-l1': { x: 150, y: 905, size: 62, color: CREAM, shadow: 'rgba(0,0,0,.6)' },
+  'photo-l2': { x: 150, y: 970, size: 42, font: 'NewsI', color: '#F1E6D4', shadow: 'rgba(0,0,0,.6)' },
+  'page': { x: 140, y: 150, size: 60, color: SLATE, shadow: 'rgba(240,232,215,.9)' },
+  'ink': { x: 960, y: 900, size: 54, align: 'center', color: SLATE },
+  'web-l1': { x: 120, y: 132, size: 58, color: SLATE },
+  'web-l2': { x: 120, y: 196, size: 42, font: 'NewsI', color: MUTED },
+  'night': { x: 960, y: 985, size: 56, align: 'center', color: CREAM, shadow: 'rgba(0,0,0,.8)' },
+  'ivory-top': { x: 960, y: 172, size: 58, align: 'center', color: SLATE },
+  'ivory-under': { x: 960, y: 440, size: 44, font: 'NewsI', align: 'center', color: MUTED },
+};
+function captions(c, t, styles) {
+  if (window.NOCAP) return;
+  for (const cp of TL.captions) {
+    if (!styles.includes(cp.style)) continue;
+    if (t < cp.t0 - 0.05 || t > cp.t1 + 0.05) continue;
+    const s = STY[cp.style];
+    words(c, cp.text, s.x, s.y, Object.assign({}, s, { t0: cp.t0, t1: cp.t1, now: t }));
+  }
+}
+
+// ------------------------------------------------------------ grão, vinheta, papel
+const grain = [];
+{ const r = mulberry(5);
+  for (let k = 0; k < 6; k++) {
+    const g = mk(960, 540), gc = g.getContext('2d'), id = gc.createImageData(960, 540);
+    for (let i = 0; i < id.data.length; i += 4) { const v = 128 + (r() + r() + r() - 1.5) * 120; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+    gc.putImageData(id, 0, 0); grain.push(g);
+  } }
+function addGrain(c, t, a) {
+  if (a <= 0) return;
+  c.save(); c.globalCompositeOperation = 'overlay'; c.globalAlpha = a;
+  c.drawImage(grain[Math.floor(t * 30) % 6], 0, 0, W, H); c.restore();
+}
+const vig = mk(); { const g = vig.getContext('2d'); const rg = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 1.05);
+  rg.addColorStop(0, 'rgba(0,0,0,0)'); rg.addColorStop(1, 'rgba(0,0,0,1)'); g.fillStyle = rg; g.fillRect(0, 0, W, H); }
+function vignette(c, a) { c.save(); c.globalAlpha = a; c.drawImage(vig, 0, 0); c.restore(); }
+const paper = mk(); { const g = paper.getContext('2d'); g.fillStyle = IVORY; g.fillRect(0, 0, W, H);
+  const rg = g.createRadialGradient(W * 0.5, H * 0.42, 50, W * 0.5, H * 0.5, W * 0.75);
+  rg.addColorStop(0, 'rgba(255,253,248,.75)'); rg.addColorStop(1, 'rgba(214,204,186,.55)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+  const r = mulberry(11); g.globalAlpha = 0.05; g.strokeStyle = '#8a7e6a';
+  for (let i = 0; i < 900; i++) { const x = r() * W, y = r() * H, a = r() * 6.28, l = 6 + r() * 26; g.lineWidth = 0.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } }
+function ivoryBg(c) { c.drawImage(paper, 0, 0); }
+function dot(c, x, y, r, color = CLAY, a = 1) { c.save(); c.globalAlpha = a; c.fillStyle = color; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); c.restore(); }
+function glow(c, x, y, r, col, a) {
+  c.save(); c.globalCompositeOperation = 'lighter'; c.globalAlpha = a;
+  const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.restore();
+}
+function quadPt(a, b, ctrl, k) { const u = 1 - k; return [u * u * a[0] + 2 * u * k * ctrl[0] + k * k * b[0], u * u * a[1] + 2 * u * k * ctrl[1] + k * k * b[1]]; }
+
+// ------------------------------------------------------------ WebGL (three)
+const glc = mk();
+const R = new THREE.WebGLRenderer({ canvas: glc, antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(1); R.setSize(W, H, false); R.setClearColor(0x000000, 0);
+R.outputColorSpace = THREE.SRGBColorSpace;
+const loader = new THREE.TextureLoader();
+const tex = url => new Promise(res => loader.load(url, t => { t.anisotropy = 8; res(t); }));
+
+// --- placa fotográfica com profundidade (parallax 2,5D) e gradação
+const plateMat = new THREE.ShaderMaterial({
+  uniforms: { map: { value: null }, dep: { value: null }, zoom: { value: 1 }, focus: { value: new THREE.Vector2(.5, .5) },
+    par: { value: new THREE.Vector2() }, aspect: { value: 16 / 9 }, warm: { value: 0 }, expo: { value: 1 }, sat: { value: 1 },
+    sweep: { value: -1 }, weave: { value: new THREE.Vector2() } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+  fragmentShader: `uniform sampler2D map, dep; uniform float zoom, aspect, warm, expo, sat, sweep; uniform vec2 focus, par, weave; varying vec2 vUv;
+  void main(){
+    vec2 uv = vUv;
+    float ia = aspect/(16./9.);
+    vec2 base = (uv-0.5)/zoom; base.y *= ia>1.? 1.: 1.;
+    vec2 cov = vec2(1., 1.); if(ia<1.){ cov.y = ia; } else { cov.x = 1./ia; }
+    vec2 p = focus + base*cov + weave;
+    float d = texture2D(dep, p).r;
+    p += par*(d-0.45);
+    vec3 c = texture2D(map, p).rgb;
+    float l = dot(c, vec3(.299,.587,.114));
+    c = mix(vec3(l), c, sat);
+    c *= expo;
+    c = mix(c, c*vec3(1.08,1.0,0.88), warm);
+    float sw = exp(-pow((uv.x+uv.y*0.35 - sweep)*3.2, 2.));
+    c += vec3(1.0,.78,.5)*sw*0.10;
+    c = c/(1.+c*0.06);
+    gl_FragColor = vec4(c,1.);
+  }` });
+const plateScene = new THREE.Scene(); plateScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), plateMat));
+const orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const T_spb = await tex('a/spb.jpg'), T_spbD = await tex('a/spb_d.png'), T_st = await tex('a/stanford.jpg'), T_stD = await tex('a/stanford_d.png');
+for (const t of [T_spb, T_st]) t.colorSpace = THREE.SRGBColorSpace;
+function renderPlate(m, d, aspect, u) {
+  plateMat.uniforms.map.value = m; plateMat.uniforms.dep.value = d; plateMat.uniforms.aspect.value = aspect;
+  for (const k in u) { const v = plateMat.uniforms[k].value; if (v && v.set && Array.isArray(u[k])) v.set(...u[k]); else plateMat.uniforms[k].value = u[k]; }
+  R.render(plateScene, orthoCam);
+}
+
+// --- Hermes reiluminado
+const T_her = await tex('a/hermes.png'), T_herN = await tex('a/hermes_n.png');
+T_her.colorSpace = THREE.SRGBColorSpace;
+const herMat = new THREE.ShaderMaterial({ transparent: true,
+  uniforms: { map: { value: T_her }, nmap: { value: T_herN }, L1: { value: new THREE.Vector3(.9, .15, -.45) }, L2: { value: new THREE.Vector3(-.6, .35, .7) }, k2: { value: .5 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D map, nmap; uniform vec3 L1, L2; uniform float k2; varying vec2 vUv;
+  void main(){
+    vec4 a = texture2D(map, vUv); if(a.a<0.01) discard;
+    vec3 n = texture2D(nmap, vUv).rgb*2.-1.; n.y = -n.y; n = normalize(n);
+    vec3 alb = a.rgb;
+    float d1 = max(dot(n, normalize(L1)), 0.);
+    float rim = pow(1.-n.z, 1.6) * max(dot(normalize(n.xy+1e-4), normalize(L1.xy)), 0.);
+    float d2 = max(dot(n, normalize(L2)), 0.);
+    vec3 col = alb*vec3(.20,.15,.12)                       // ambiente quente baixo
+             + alb*vec3(1.0,.72,.42)*d1*0.55 + vec3(1.0,.74,.45)*rim*0.95  // sol por trás
+             + alb*vec3(.95,.88,.80)*d2*k2;                 // luz de preenchimento que varre
+    gl_FragColor = vec4(col*a.a, a.a);
+  }` });
+const herScene = new THREE.Scene();
+const herMesh = new THREE.Mesh(new THREE.PlaneGeometry(726, 1008), herMat); herScene.add(herMesh);
+const pxCam = new THREE.OrthographicCamera(0, W, 0, -H, -10, 10);  // pixels, y para baixo negativo
+herMat.premultipliedAlpha = true;
+
+// --- página de Onegin
+const PAGE_W = 1536, PAGE_H = 2048;
+const pageBase = mk(PAGE_W, PAGE_H), pageCv = mk(PAGE_W, PAGE_H);
+const lineInfo = [];
+{
+  const g = pageBase.getContext('2d'), r = mulberry(3);
+  g.fillStyle = '#EDE3CC'; g.fillRect(0, 0, PAGE_W, PAGE_H);
+  const id = g.getImageData(0, 0, PAGE_W, PAGE_H);
+  for (let i = 0; i < id.data.length; i += 4) { const n = (r() - .5) * 10; id.data[i] += n; id.data[i + 1] += n; id.data[i + 2] += n * .8; }
+  g.putImageData(id, 0, 0);
+  g.globalAlpha = .07; g.strokeStyle = '#7a6a50';
+  for (let i = 0; i < 2600; i++) { const x = r() * PAGE_W, y = r() * PAGE_H, a = r() * 6.28, l = 4 + r() * 22; g.lineWidth = .5 + r() * .6; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 5, y + 3, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  g.globalAlpha = 1;
+  const lg = g.createLinearGradient(0, 0, PAGE_W, 0); lg.addColorStop(0, 'rgba(90,70,40,.22)'); lg.addColorStop(.08, 'rgba(90,70,40,0)'); lg.addColorStop(.93, 'rgba(90,70,40,0)'); lg.addColorStop(1, 'rgba(90,70,40,.12)');
+  g.fillStyle = lg; g.fillRect(0, 0, PAGE_W, PAGE_H);
+  g.fillStyle = '#2a231c'; g.textBaseline = 'alphabetic';
+  g.font = '400 34px Ebg'; g.textAlign = 'center';
+  g.save(); g.globalAlpha = .85; g.fillText('Г Л А В А   П Е Р В А Я', PAGE_W / 2, 210); g.restore();
+  g.font = '400 64px Ebg'; g.fillText('I', PAGE_W / 2, 300);
+  g.textAlign = 'left'; g.font = '400 58px Ebg';
+  g.shadowColor = 'rgba(40,30,20,.35)'; g.shadowBlur = 1.2;
+  const lines = TL.onegin.text.split('\n');
+  lines.forEach((ln, i) => {
+    const x = (i % 4 === 3 || i === 13 || i === 12) ? 236 : 200; // recuo das rimas, como nas edições
+    const y = 420 + i * 100;
+    g.fillText(ln, x, y);
+    const pos = []; for (let k = 0; k <= ln.length; k++) pos.push(x + g.measureText(ln.slice(0, k)).width);
+    lineInfo.push({ x, y, pos });
+  });
+  g.shadowBlur = 0; g.font = '400 36px Ebg'; g.textAlign = 'center'; g.globalAlpha = .7; g.fillText('5', PAGE_W / 2, 1930);
+}
+const pageTex = new THREE.CanvasTexture(pageCv); pageTex.colorSpace = THREE.SRGBColorSpace; pageTex.anisotropy = 8;
+const pageScene = new THREE.Scene(); pageScene.background = new THREE.Color('#1b140e');
+const pageMat = new THREE.ShaderMaterial({ uniforms: { map: { value: pageTex }, lp: { value: new THREE.Vector2(.3, .75) } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D map; uniform vec2 lp; varying vec2 vUv;
+  void main(){ vec3 c = texture2D(map, vUv).rgb; float l = 1.0 - 0.55*length((vUv-lp)*vec2(1.,1.2));
+    float curl = smoothstep(0.0,0.06,vUv.x)*0.25+0.75; c *= clamp(l,0.35,1.08)*curl; c = mix(c, c*vec3(1.06,1.0,.9), .5); gl_FragColor=vec4(c,1.); }` });
+const pageMesh = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.0, 1, 1), pageMat);
+pageMesh.rotation.x = -1.0; pageScene.add(pageMesh);
+const pageCam = new THREE.PerspectiveCamera(30, W / H, 0.01, 20);
+function pageWorld(px, py) { // coordenadas da textura -> mundo
+  const v = new THREE.Vector3(px / PAGE_W * 1.5 - .75, (1 - py / PAGE_H) * 2.0 - 1.0, 0);
+  pageMesh.updateMatrixWorld(); return v.applyMatrix4(pageMesh.matrixWorld);
+}
+
+// --- Terra
+const [T_day, T_night, T_cl] = await Promise.all([tex('a/earth_day_4096.jpg'), tex('a/earth_night_4096.jpg'), tex('a/earth_bump_roughness_clouds_4096.jpg')]);
+T_day.colorSpace = THREE.SRGBColorSpace; T_night.colorSpace = THREE.SRGBColorSpace;
+const sunDir = new THREE.Vector3(1.0, 0.22, -0.62).normalize();
+const earthMat = new THREE.ShaderMaterial({
+  uniforms: { dayT: { value: T_day }, nightT: { value: T_night }, cloudT: { value: T_cl }, sunDir: { value: sunDir }, boost: { value: 1 } },
+  vertexShader: `varying vec2 vUv; varying vec3 vN; varying vec3 vP; void main(){ vUv=uv; vN=normalize(mat3(modelMatrix)*normal); vec4 wp=modelMatrix*vec4(position,1.); vP=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
+  fragmentShader: `uniform sampler2D dayT, nightT, cloudT; uniform vec3 sunDir; uniform float boost; varying vec2 vUv; varying vec3 vN; varying vec3 vP;
+  void main(){
+    vec3 n=normalize(vN); vec3 v=normalize(cameraPosition-vP);
+    float d=dot(n,sunDir); float dm=smoothstep(-0.10,0.30,d);
+    vec3 day=texture2D(dayT,vUv).rgb; vec4 cl=texture2D(cloudT,vUv); float cloud=smoothstep(0.12,0.85,cl.b); float rough=cl.g;
+    vec3 nl=texture2D(nightT,vUv).rgb; nl=pow(nl,vec3(1.25))*vec3(2.3,1.55,0.85)*boost*(1.0-cloud*0.55);
+    vec3 dc=day*(0.10+1.0*max(d,0.)); dc=mix(dc, vec3(1.)*(0.12+0.95*max(d,0.)), cloud*0.9);
+    vec3 h=normalize(sunDir+v); float sp=pow(max(dot(n,h),0.),70.)*(1.0-rough)*(1.0-cloud); dc+=vec3(1.,.82,.55)*sp*0.8;
+    vec3 nc=nl+vec3(.015,.022,.04)*cloud+day*0.010;
+    vec3 col=mix(nc,dc,dm);
+    float term=exp(-pow(d*5.5,2.)); col+=vec3(.95,.38,.10)*term*0.10*(0.5+cloud);
+    float fr=pow(1.-max(dot(n,v),0.),3.); vec3 atm=mix(vec3(.04,.07,.18),vec3(.35,.62,1.),smoothstep(-.25,.5,d));
+    col+=atm*fr*(0.35+0.9*smoothstep(-.3,.4,d));
+    gl_FragColor=vec4(col,1.);
+  }` });
+const atmMat = new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+  uniforms: { sunDir: { value: sunDir } },
+  vertexShader: `varying vec3 vN; varying vec3 vP; void main(){ vN=normalize(mat3(modelMatrix)*normal); vec4 wp=modelMatrix*vec4(position,1.); vP=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
+  fragmentShader: `uniform vec3 sunDir; varying vec3 vN; varying vec3 vP;
+  void main(){ vec3 n=normalize(vN); vec3 v=normalize(cameraPosition-vP); float i=pow(clamp(0.72+dot(n,v),0.,1.),5.0);
+    float d=dot(-n,sunDir); vec3 c=mix(vec3(.05,.10,.30),vec3(.30,.58,1.),smoothstep(-.3,.6,d)); c=mix(c,vec3(1.,.5,.2),exp(-pow(d*4.,2.))*.4);
+    gl_FragColor=vec4(c*i*(0.35+1.3*smoothstep(-.4,.6,d)),1.); }` });
+const earthScene = new THREE.Scene();
+const globe = new THREE.Group(); earthScene.add(globe);
+globe.add(new THREE.Mesh(new THREE.SphereGeometry(1, 200, 120), earthMat));
+earthScene.add(new THREE.Mesh(new THREE.SphereGeometry(1.07, 96, 64), atmMat));
+const earthCam = new THREE.PerspectiveCamera(26, W / H, 0.05, 50);
+function lonlat(lat, lon, r = 1) {
+  const phi = (lon + 180) / 360 * Math.PI * 2, th = (90 - lat) * Math.PI / 180;
+  return new THREE.Vector3(-Math.cos(phi) * Math.sin(th) * r, Math.cos(th) * r, Math.sin(phi) * Math.sin(th) * r);
+}
+const CITY = TL.earth.cities.map(c => lonlat(c[1], c[2]));
+function slerp(a, b, k) { const o = Math.acos(clamp(a.dot(b), -1, 1)); if (o < 1e-5) return a.clone(); const s = Math.sin(o); return a.clone().multiplyScalar(Math.sin((1 - k) * o) / s).add(b.clone().multiplyScalar(Math.sin(k * o) / s)); }
+const stars = []; { const r = mulberry(99); for (let i = 0; i < 900; i++) stars.push([r() * W, r() * H, r() * r() * 1.6 + .2, r()]); }
+
+// ------------------------------------------------------------ cena 1: o passo
+const M1 = TL.m1, P1 = M1.points;
+const SUN = [1150, 600];
+function arcCtrl(a, b, lift = 80) { return [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - lift]; }
+function m1State(t) {
+  let pos = P1[M1.start], cur = M1.start, moving = null;
+  for (const h of M1.hops) {
+    const t0 = h.t - 0.32;
+    if (t >= h.t) { pos = P1[h.to]; cur = h.to; }
+    else if (t >= t0) { const k = eio((t - t0) / 0.32); const a = P1[h.from], b = P1[h.to]; pos = quadPt(a, b, arcCtrl(a, b), k); moving = { h, k }; break; }
+    else break;
+  }
+  return { pos, cur, moving };
+}
+function scenePasso(c, t) {
+  ivoryBg(c);
+  // constelação
+  for (let i = 0; i < P1.length; i++) {
+    const a = ss(0.3 + i * 0.08, 1.0 + i * 0.08, t) * (1 - ss(8.2, 8.7, t));
+    for (const j of M1.edges[i]) if (j > i) { c.save(); c.globalAlpha = a * .16; c.strokeStyle = SLATE; c.setLineDash([2, 7]); c.lineWidth = 1.3; c.beginPath(); c.moveTo(...P1[i]); c.lineTo(...P1[j]); c.stroke(); c.restore(); }
+  }
+  // brilho do estado ao pousar
+  for (const h of M1.hops) {
+    const age = t - h.t; if (age < 0 || age > 1.2) continue;
+    const p = P1[h.to];
+    c.save(); c.globalAlpha = (1 - age / 1.2) * .35 * (1 - ss(8.2, 8.7, t)); c.strokeStyle = CLAY; c.lineWidth = 2;
+    c.beginPath(); c.arc(p[0], p[1], 14 + eout(clamp(age / .7)) * 34, 0, 7); c.stroke(); c.restore();
+  }
+  for (let i = 0; i < P1.length; i++) {
+    const a = ss(0.3 + i * 0.08, 1.0 + i * 0.08, t) * (1 - ss(8.2, 8.7, t));
+    dot(c, P1[i][0], P1[i][1], 6, SLATE, a * .35);
+  }
+  // rastro que se apaga (memória curta)
+  for (const h of M1.hops) {
+    const age = t - h.t; if (age < -0.32 || age > 0.75) continue;
+    const a = P1[h.from], b = P1[h.to], ct = arcCtrl(a, b);
+    const kEnd = age < 0 ? eio((age + .32) / .32) : 1;
+    const fade = age < 0 ? 1 : 1 - age / .75;
+    c.save(); c.strokeStyle = CLAY; c.lineWidth = 2.2; c.globalAlpha = .55 * fade; c.lineCap = 'round';
+    c.beginPath(); for (let s = 0; s <= 24; s++) { const p = quadPt(a, b, ct, kEnd * s / 24); s ? c.lineTo(...p) : c.moveTo(...p); } c.stroke(); c.restore();
+  }
+  captions(c, t, ['ivory-l1', 'ivory-l2']);
+  // escurece e o ponto vira o sol
+  const dk = ss(8.35, 9.0, t);
+  if (dk > 0) { c.save(); c.globalAlpha = dk; c.fillStyle = '#0d0a07'; c.fillRect(0, 0, W, H); c.restore(); }
+  let { pos } = m1State(t);
+  const go = eio(clamp((t - 8.4) / 0.6));
+  if (t > 8.4) pos = [lerp(P1[M1.hops[9].to][0], SUN[0], go), lerp(P1[M1.hops[9].to][1], SUN[1], go) - Math.sin(go * Math.PI) * 120];
+  const appear = eback(clamp((t - 0.75) / 0.45));
+  if (t > 0.75) {
+    const r = 13 * appear * (1 + go * 0.6);
+    if (go > 0) glow(c, pos[0], pos[1], 40 + go * 340, 'rgba(255,190,120,1)', go * .9);
+    dot(c, pos[0], pos[1], r, go > .5 ? '#FFE2C2' : CLAY);
+  }
+  const fi = 1 - ss(0, 0.7, t); if (fi > 0) { c.save(); c.globalAlpha = fi; c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.restore(); }
+}
+
+// ------------------------------------------------------------ cena 2: Hermes
+const motes = []; { const r = mulberry(21); for (let i = 0; i < 160; i++) motes.push([r() * W, r() * H, .6 + r() * 2.2, r() * 6.28, .2 + r() * .8]); }
+function sceneHermes(c, t) {
+  const p = clamp((t - 9) / 6);
+  const s = 1.0 + 0.05 * p;
+  const sx = SUN[0] - 30 * p, sy = SUN[1] + 8 * p;
+  c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+  c.drawImage(IM['sounion_bg.jpg'], sx - 1258.75 * s, sy - 819.85 * s, 2280 * s, 1520 * s);
+  // gradação: céu mais escuro em cima, quente no horizonte
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(10,6,4,.55)'); g.addColorStop(.55, 'rgba(10,6,4,0)'); g.addColorStop(1, 'rgba(6,4,3,.6)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // raios
+  c.save(); c.globalCompositeOperation = 'lighter';
+  const rr = mulberry(8);
+  for (let i = 0; i < 26; i++) {
+    const a0 = rr() * Math.PI * 2 + t * 0.03 * (rr() - .5), wdt = 0.015 + rr() * 0.05, len = 900 + rr() * 900;
+    const gr = c.createRadialGradient(sx, sy, 0, sx, sy, len); gr.addColorStop(0, `rgba(255,190,120,${0.05 + rr() * 0.05})`); gr.addColorStop(1, 'rgba(255,160,90,0)');
+    c.fillStyle = gr; c.beginPath(); c.moveTo(sx, sy); c.arc(sx, sy, len, a0, a0 + wdt); c.closePath(); c.fill();
+  }
+  c.restore();
+  glow(c, sx, sy, 520, 'rgba(255,170,90,1)', .35);
+  glow(c, sx, sy, 140, 'rgba(255,230,190,1)', .55);
+  // Hermes
+  const hs = 1.0 + 0.045 * p, hx = 560 + 26 * p, hy = 572;
+  herMesh.position.set(hx, -hy, 0); herMesh.scale.set(hs, hs, 1);
+  herMat.uniforms.L2.value.set(-0.9 + 1.2 * eio(p), 0.45 - 0.2 * p, 0.75);
+  herMat.uniforms.k2.value = 0.32 + 0.25 * Math.sin(p * Math.PI);
+  R.setClearColor(0, 0); R.clear(); R.render(herScene, pxCam);
+  // sombra de contato/atmosfera atrás da estátua
+  c.drawImage(glc, 0, 0);
+  // poeira
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const m of motes) {
+    const x = (m[0] + Math.sin(t * .4 + m[3]) * 30 + t * 12 * m[4]) % W, y = (m[1] - t * 9 * m[4] + H * 3) % H;
+    const dl = Math.hypot(x - sx, y - sy), lit = Math.exp(-dl / 700);
+    c.globalAlpha = (0.15 + 0.85 * lit) * 0.55; c.fillStyle = '#ffd9a8';
+    c.beginPath(); c.arc(x, y, m[2], 0, 7); c.fill();
+  }
+  c.restore();
+  // fantasmas de lente
+  for (let i = 1; i <= 3; i++) { const k = i * 0.32; glow(c, lerp(sx, W - sx, k), lerp(sy, H - sy, k), 40 + i * 30, 'rgba(255,190,140,1)', 0.05); }
+  captions(c, t, ['dark-l1', 'dark-l2']);
+  vignette(c, .55);
+  const f0 = 1 - ss(9.0, 9.8, t); if (f0 > 0) glow(c, SUN[0], SUN[1], 420, 'rgba(255,225,190,1)', f0);
+  const f1 = ss(14.3, 15.0, t); if (f1 > 0) { glow(c, sx, sy, 1400 * f1 + 200, 'rgba(255,236,210,1)', f1 * 1.2); c.save(); c.globalAlpha = f1 * f1 * .9; c.fillStyle = '#FFF4E6'; c.fillRect(0, 0, W, H); c.restore(); }
+}
+
+// ------------------------------------------------------------ cena 3: São Petersburgo
+function sceneSPB(c, t) {
+  const p = clamp((t - 15) / 6);
+  const e = eio(p);
+  const wr = mulberry(Math.floor(t * 30));
+  R.setClearColor(0, 1);
+  renderPlate(T_spb, T_spbD, 2400 / 1350, { zoom: 1.0 + 0.11 * e, focus: [0.5 + 0.08 * e, 0.5 + 0.06 * e], par: [-0.022 * e, -0.008 * e],
+    warm: .35, expo: 1.0 + 0.03 * Math.sin(t * 23) * 0.3, sat: 1.02, sweep: -2, weave: [(wr() - .5) * .0005, (wr() - .5) * .0005] });
+  c.drawImage(glc, 0, 0);
+  const g = c.createLinearGradient(0, H * .55, 0, H); g.addColorStop(0, 'rgba(10,8,6,0)'); g.addColorStop(1, 'rgba(10,8,6,.6)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  captions(c, t, ['photo-l1', 'photo-l2']);
+  vignette(c, .45);
+  const f = 1 - ss(15.0, 15.7, t); if (f > 0) { c.save(); c.globalAlpha = f; c.fillStyle = '#FFF4E6'; c.fillRect(0, 0, W, H); c.restore(); }
+}
+
+// ------------------------------------------------------------ cena 4: a página de Onegin
+const MARKS = TL.onegin.marks;
+function drawPage(t) {
+  const g = pageCv.getContext('2d');
+  g.drawImage(pageBase, 0, 0);
+  g.lineCap = 'round';
+  for (const m of MARKS) {
+    const age = t - m.t; if (age < 0) break;
+    const L = lineInfo[m.line]; const x0 = L.pos[m.col], x1 = L.pos[m.col + 1], y = L.y;
+    const k = eout(clamp(age / 0.14));
+    const r = mulberry(m.line * 97 + m.col);
+    if (m.v) {
+      g.strokeStyle = 'rgba(205,98,62,.92)'; g.lineWidth = 3.4;
+      const cx = (x0 + x1) / 2, cy = y - 19, rx = (x1 - x0) / 2 + 9, ry = 30;
+      g.beginPath(); g.ellipse(cx, cy, rx, ry, -0.18 + (r() - .5) * .2, -1.2, -1.2 + k * Math.PI * 2.15); g.stroke();
+    } else {
+      g.strokeStyle = 'rgba(40,36,32,.75)'; g.lineWidth = 3;
+      const yy = y + 12 + (r() - .5) * 3;
+      g.beginPath(); g.moveTo(x0 + 2, yy); g.lineTo(lerp(x0 + 2, x1 - 2, k), yy + (r() - .5) * 3); g.stroke();
+    }
+  }
+  pageTex.needsUpdate = true;
+}
+const blurC = mk(960, 540), blurX = blurC.getContext('2d'), maskC = mk(), maskX = maskC.getContext('2d');
+function fmt(n) { return Math.round(n).toLocaleString('pt-BR'); }
+function scenePage(c, t) {
+  drawPage(t);
+  // câmera acompanha a marca atual
+  let cur = MARKS[0];
+  for (const m of MARKS) { if (m.t <= t) cur = m; else break; }
+  const L = lineInfo[cur.line];
+  const tx = lerp(L.pos[0], L.pos[cur.col] ?? L.pos[0], 1), ty = L.y - 20;
+  const p = clamp((t - 21) / 6.5);
+  const target = pageWorld(lerp(420, Math.min(tx, 1150), ss(21.5, 27.5, t)), lerp(380, ty + 40, ss(21.5, 27.5, t)));
+  pageCam.position.set(target.x - 0.18 + 0.1 * p, target.y + 0.48, target.z + 0.72);
+  pageCam.up.set(0.12, 1, 0); pageCam.lookAt(target);
+  pageMat.uniforms.lp.value.set(0.28 + 0.1 * p, 0.8);
+  R.setClearColor(0x1b140e, 1); R.render(pageScene, pageCam);
+  c.drawImage(glc, 0, 0);
+  // profundidade de campo (tilt-shift)
+  blurX.filter = 'blur(5px)'; blurX.drawImage(glc, 0, 0, 960, 540); blurX.filter = 'none';
+  maskX.clearRect(0, 0, W, H); maskX.globalCompositeOperation = 'source-over'; maskX.drawImage(blurC, 0, 0, W, H);
+  const mg = maskX.createLinearGradient(0, 0, 0, H);
+  mg.addColorStop(0, 'rgba(0,0,0,1)'); mg.addColorStop(.36, 'rgba(0,0,0,0)'); mg.addColorStop(.62, 'rgba(0,0,0,0)'); mg.addColorStop(1, 'rgba(0,0,0,1)');
+  maskX.globalCompositeOperation = 'destination-in'; maskX.fillStyle = mg; maskX.fillRect(0, 0, W, H); maskX.globalCompositeOperation = 'source-over';
+  c.drawImage(maskC, 0, 0);
+  // luz quente
+  const lg = c.createRadialGradient(W * .3, H * .1, 100, W * .4, H * .4, W * .9); lg.addColorStop(0, 'rgba(255,210,150,.16)'); lg.addColorStop(1, 'rgba(40,20,0,.25)');
+  c.fillStyle = lg; c.fillRect(0, 0, W, H);
+  vignette(c, .5);
+  // contador
+  const q = Math.pow(clamp((t - 21.75) / 6), 1.8);
+  const ca = ss(21.6, 22.2, t) * (1 - ss(26.8, 27.4, t));
+  if (ca > 0) {
+    c.save(); c.globalAlpha = ca;
+    const bg = c.createRadialGradient(1640, 190, 10, 1640, 190, 380); bg.addColorStop(0, 'rgba(236,226,206,.92)'); bg.addColorStop(1, 'rgba(236,226,206,0)');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    c.textAlign = 'right'; c.fillStyle = MUTED; c.font = '500 24px Jak';
+    c.fillText('vogais', 1780, 118); c.fillText('consoantes', 1780, 258);
+    c.font = '400 76px News'; c.fillStyle = '#C4603E'; c.fillText(fmt(8638 * q), 1780, 196);
+    c.fillStyle = SLATE; c.fillText(fmt(11362 * q), 1780, 336);
+    c.restore();
+  }
+  captions(c, t, ['page']);
+}
+// diagrama de tinta V ⇄ C
+const VC = { V: [770, 540], C: [1150, 540] };
+const VC_HOPS = [[27.0, 'V'], [27.375, 'C'], [27.75, 'V'], [28.5, 'C'], [29.25, 'C']];
+function inkStroke(c, pts, k, w = 2.6, col = SLATE) {
+  const n = Math.max(2, Math.floor(pts.length * k)); c.save(); c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); for (let i = 0; i < n; i++) i ? c.lineTo(...pts[i]) : c.moveTo(...pts[i]); c.stroke(); c.restore(); return pts[n - 1];
+}
+function circlePts(cx, cy, r, wob = 2, seed = 1) { const rr = mulberry(seed), ph = rr() * 6; const pts = []; for (let i = 0; i <= 80; i++) { const a = -1.4 + i / 80 * Math.PI * 2.06; const q = r + Math.sin(a * 3 + ph) * wob; pts.push([cx + Math.cos(a) * q, cy + Math.sin(a) * q]); } return pts; }
+function curvePts(a, b, bend, n = 50) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(...d); const ct = [m[0] - d[1] / L * bend, m[1] + d[0] / L * bend]; const pts = []; for (let i = 0; i <= n; i++) pts.push(quadPt(a, b, ct, i / n)); return pts; }
+function loopPts(cx, cy, dir) { const pts = []; for (let i = 0; i <= 50; i++) { const a = (i / 50) * Math.PI * 1.5 - Math.PI * .75; pts.push([cx + dir * (100 + 70 * Math.cos(a)) , cy + 70 * Math.sin(a)]); } return pts; }
+function arrowHead(c, p, q, col = SLATE, s = 14) { const a = Math.atan2(q[1] - p[1], q[0] - p[0]); c.save(); c.fillStyle = col; c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(q[0] - s * Math.cos(a - .4), q[1] - s * Math.sin(a - .4)); c.lineTo(q[0] - s * Math.cos(a + .4), q[1] - s * Math.sin(a + .4)); c.closePath(); c.fill(); c.restore(); }
+function sceneInk(c, t) {
+  ivoryBg(c);
+  const k = x => ss(x, x + 0.7, t);
+  const V = VC.V, C = VC.C;
+  inkStroke(c, circlePts(V[0], V[1], 78, 2, 3), k(27.25), 3, '#C4603E');
+  inkStroke(c, circlePts(C[0], C[1], 78, 2, 5), k(27.4), 3, SLATE);
+  const top = curvePts([V[0] + 50, V[1] - 62], [C[0] - 50, C[1] - 62], -70), bot = curvePts([C[0] - 50, C[1] + 62], [V[0] + 50, V[1] + 62], -70);
+  const lv = loopPts(V[0] - 40, V[1], -1), lc = loopPts(C[0] + 40, C[1], 1);
+  const segs = [[top, 27.6], [bot, 27.75], [lv, 27.9], [lc, 28.05]];
+  for (const [pts, t0] of segs) { const kk = k(t0); if (kk > 0) { const e = inkStroke(c, pts, kk, 2.4); if (kk > .98) arrowHead(c, pts[pts.length - 3], pts[pts.length - 1]); } }
+  c.save(); c.textAlign = 'center'; c.font = '400 92px News';
+  c.globalAlpha = k(27.3); c.fillStyle = '#C4603E'; c.fillText('V', V[0], V[1] + 32);
+  c.globalAlpha = k(27.45); c.fillStyle = SLATE; c.fillText('C', C[0], C[1] + 32);
+  c.font = '400 40px News'; c.fillStyle = SLATE;
+  const lab = [['0,872', 960, 400, 27.8], ['0,663', 960, 715, 27.95], ['0,128', V[0] - 300, V[1] + 14, 28.1], ['0,337', C[0] + 300, C[1] + 14, 28.25]];
+  for (const [s, x, y, t0] of lab) { c.globalAlpha = k(t0); c.fillText(s, x, y); }
+  c.font = '500 24px Jak'; c.fillStyle = MUTED;
+  c.globalAlpha = k(27.5); c.fillText('vogal', V[0], V[1] + 130); c.fillText('consoante', C[0], C[1] + 130);
+  c.restore();
+  // ponto que salta conforme a música
+  let pos = null;
+  for (let i = 0; i < VC_HOPS.length; i++) {
+    const [th, s] = VC_HOPS[i]; const prev = i ? VC_HOPS[i - 1][1] : 'V';
+    if (t >= th - .25 && t < th) { const a = VC[prev], b = VC[s]; const kk = eio((t - th + .25) / .25); pos = prev === s ? [a[0], a[1] - Math.sin(kk * Math.PI) * 70] : quadPt(a, b, [(a[0] + b[0]) / 2, a[1] - 150], kk); }
+    else if (t >= th) pos = VC[s];
+  }
+  if (pos && t > 26.9) dot(c, pos[0], pos[1] - 112, 14, CLAY, ss(26.9, 27.1, t));
+  captions(c, t, ['ink']);
+}
+
+// ------------------------------------------------------------ cena 5: Stanford
+function sceneStanford(c, t) {
+  const p = clamp((t - 29.8) / 4.3), e = eio(p);
+  R.setClearColor(0, 1);
+  renderPlate(T_st, T_stD, 2400 / 1500, { zoom: 1.02 + 0.09 * e, focus: [0.42 - 0.03 * e, 0.44 + 0.02 * e], par: [0.02 * e, -0.006 * e], warm: .45, expo: 1.0, sat: .98, sweep: lerp(-0.4, 1.6, p), weave: [0, 0] });
+  c.drawImage(glc, 0, 0);
+  const g = c.createLinearGradient(0, H * .55, 0, H); g.addColorStop(0, 'rgba(10,8,6,0)'); g.addColorStop(1, 'rgba(10,8,6,.62)');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  captions(c, t, ['photo-l1', 'photo-l2']);
+  vignette(c, .4);
+}
+
+// ------------------------------------------------------------ cena 6: a teia
+const WEB = TL.web, PG = WEB.pages;
+const webR = mulberry(4);
+const cardLines = PG.map(() => [0, 1, 2, 3].map(() => 0.45 + webR() * 0.5));
+function linkCurve(i, j) { const a = [PG[i].x, PG[i].y], b = [PG[j].x, PG[j].y]; const d = [b[0] - a[0], b[1] - a[1]], L = Math.hypot(...d); const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return { a, b, ct: [m[0] - d[1] / L * L * .14, m[1] + d[0] / L * L * .14], L }; }
+const LINKLIST = []; for (const [j, outs] of Object.entries(WEB.links)) for (const i of outs) LINKLIST.push([+j, i]);
+function webScale(i, t) {
+  const pmax = Math.max(...WEB.pi);
+  const conv = ss(35.0, 39.0, t);
+  let s = lerp(0.82, 0.62 + 0.75 * WEB.pi[i] / pmax, conv);
+  for (const h of WEB.hops) { const age = t - h.t; if (h.to === i && age >= 0 && age < .5) s += 0.12 * Math.sin(Math.PI * age / .5); }
+  return s * eback(clamp((t - 33.8 - i * 0.07) / 0.5));
+}
+function drawCard(c, x, y, s, i, a) {
+  if (s <= 0.01) return;
+  const w = 150 * s, h = 104 * s;
+  c.save(); c.globalAlpha = a;
+  c.fillStyle = 'rgba(60,45,30,.08)'; roundRect(c, x - w / 2 + 4, y - h / 2 + 6, w, h, 10 * s); c.fill();
+  c.fillStyle = '#FBF8F2'; c.strokeStyle = 'rgba(31,30,27,.75)'; c.lineWidth = 1.6;
+  roundRect(c, x - w / 2, y - h / 2, w, h, 10 * s); c.fill(); c.stroke();
+  c.fillStyle = 'rgba(31,30,27,.18)';
+  cardLines[i].forEach((l, k) => { roundRect(c, x - w / 2 + 16 * s, y - h / 2 + (18 + k * 20) * s, (w - 32 * s) * l, 8 * s, 4 * s); c.fill(); });
+  c.fillStyle = MUTED; c.font = '500 22px Jak'; c.textAlign = 'center'; c.fillText(PG[i].name, x, y + h / 2 + 32);
+  c.restore();
+}
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function sceneWeb(c, t) {
+  ivoryBg(c);
+  const zo = eio(clamp((t - 38.25) / 1.1));
+  const dark = ss(38.3, 39.2, t);
+  if (dark > 0) { c.save(); c.globalAlpha = dark; c.fillStyle = '#04060a'; c.fillRect(0, 0, W, H); c.restore(); }
+  c.save();
+  c.translate(W / 2, H / 2); c.scale(1 - 0.7 * zo, 1 - 0.7 * zo); c.translate(-W / 2, -H / 2 - 20 * zo);
+  // links
+  LINKLIST.forEach(([j, i], n) => {
+    const k = ss(34.0 + n * 0.055, 34.6 + n * 0.055, t); if (k <= 0) return;
+    const { a, b, ct } = linkCurve(j, i);
+    const pts = []; for (let s = 0; s <= 40; s++) pts.push(quadPt(a, b, ct, s / 40));
+    // corta nas bordas dos cartões
+    const cut = pts.filter(p => Math.hypot(p[0] - a[0], p[1] - a[1]) > 70 && Math.hypot(p[0] - b[0], p[1] - b[1]) > 74);
+    if (cut.length < 3) return;
+    const col = dark > .3 ? `rgba(255,200,140,${.5 * (1 - dark) + .2})` : 'rgba(31,30,27,.5)';
+    inkStroke(c, cut, k, 2, col);
+    if (k > .98) arrowHead(c, cut[cut.length - 3], cut[cut.length - 1], col, 12);
+  });
+  for (let i = 0; i < PG.length; i++) {
+    const s = webScale(i, t);
+    drawCard(c, PG[i].x, PG[i].y, s, i, 1 - dark);
+    if (dark > 0) glow(c, PG[i].x, PG[i].y, 60 + 120 * s * dark, 'rgba(255,190,120,1)', dark * .9);
+  }
+  // mensageiro
+  let pos = null;
+  for (const h of WEB.hops) {
+    const t0 = h.t - 0.25;
+    if (t >= t0 && t < h.t) { const { a, b, ct } = linkCurve(h.from, h.to); pos = quadPt(a, b, ct, eio((t - t0) / .25)); }
+    else if (t >= h.t) pos = [PG[h.to].x, PG[h.to].y];
+  }
+  if (!pos && t > 34.9) pos = [PG[WEB.start].x, PG[WEB.start].y];
+  if (pos) { const a = ss(34.9, 35.2, t); glow(c, pos[0], pos[1], 46, 'rgba(217,119,87,1)', .35 * a); dot(c, pos[0], pos[1], 13, CLAY, a); }
+  c.restore();
+  captions(c, t, ['web-l1', 'web-l2']);
+}
+
+// ------------------------------------------------------------ cena 7: Terra
+const EA = TL.earth;
+function setupEarth(t) {
+  const p = clamp((t - 39) / 12);
+  const lon0 = -36 + 14 * p, lat0 = 6 + 3 * p;
+  globe.rotation.set(0, 0, 0);
+  const v = lonlat(0, lon0); const ry = Math.atan2(-v.x, v.z);
+  globe.rotation.order = 'YXZ'; globe.rotation.y = ry; globe.rotation.x = lat0 * Math.PI / 180;
+  globe.updateMatrixWorld(true);
+  const dist = lerp(5.3, 4.35, eio(p));
+  earthCam.position.set(0.05, 0.02, dist); earthCam.lookAt(0, 0.0, 0);
+  earthCam.updateMatrixWorld(); earthCam.updateProjectionMatrix();
+  earthMat.uniforms.boost.value = 0.9 + 0.5 * ss(39, 50, t);
+}
+function proj(v) { const w = v.clone().applyMatrix4(globe.matrixWorld); const s = w.clone().project(earthCam); return { x: (s.x + 1) / 2 * W, y: (1 - s.y) / 2 * H, w }; }
+function visibleW(w) { const C = earthCam.position; const d = w.clone().sub(C); const L = d.length(); d.normalize();
+  const b = C.dot(d), cc = C.lengthSq() - 1, disc = b * b - cc; if (disc < 0) return true; const t1 = -b - Math.sqrt(disc); return !(t1 > 0 && t1 < L - 1e-3); }
+function arcPts(i, j, n = 28) {
+  const A = CITY[i], B = CITY[j]; const ang = Math.acos(clamp(A.dot(B), -1, 1)); const hgt = 0.012 + ang * 0.075;
+  const pts = []; for (let s = 0; s <= n; s++) { const k = s / n; const v = slerp(A, B, k).multiplyScalar(1 + Math.sin(Math.PI * k) * hgt); const pr = proj(v); pr.vis = visibleW(pr.w); pts.push(pr); }
+  return pts;
+}
+function strokeArc(c, pts, k0, k1, col, w) {
+  c.strokeStyle = col; c.lineWidth = w; c.beginPath(); let on = false;
+  const n = pts.length - 1;
+  for (let s = Math.floor(k0 * n); s <= Math.ceil(k1 * n); s++) { const p = pts[s]; if (!p) continue; if (p.vis) { on ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y); on = true; } else on = false; }
+  c.stroke();
+}
+function sceneEarth(c, t) {
+  setupEarth(t);
+  R.setClearColor(0x020308, 1); R.clear(); R.render(earthScene, earthCam);
+  c.drawImage(glc, 0, 0);
+  const gc = new THREE.Vector3(0, 0, 0).project(earthCam), gr = new THREE.Vector3(0, 1, 0).applyMatrix4(earthCam.matrixWorld.clone().invert().invert()).length();
+  const ctr = [(gc.x + 1) / 2 * W, (1 - gc.y) / 2 * H], rad = (H / 2) * Math.tan(Math.asin(1 / earthCam.position.length())) / Math.tan(earthCam.fov * Math.PI / 360) * 1.02;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  for (const s of stars) { if (Math.hypot(s[0] - ctr[0], s[1] - ctr[1]) < rad) continue; c.globalAlpha = .25 + .55 * s[3] * (0.8 + 0.2 * Math.sin(t * 2 + s[0])); c.fillStyle = '#dfe6ff'; c.fillRect(s[0], s[1], s[2], s[2]); }
+  c.restore();
+  // arcos
+  c.save(); c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
+  const nArc = EA.arcs.length;
+  for (const ev of EA.arcs) {
+    const k = clamp((t - ev.t) / 0.7); if (k <= 0) continue;
+    const pts = arcPts(ev.a, ev.b);
+    const fade = 1 - 0.55 * ss(44, 50, t);
+    strokeArc(c, pts, 0, eout(k), `rgba(255,196,128,${0.035 * fade})`, 5);
+    strokeArc(c, pts, 0, eout(k), `rgba(255,214,160,${0.2 * fade})`, 1.1);
+  }
+  // cidades
+  const pmax = Math.max(...EA.pi);
+  const conv = ss(43.5, 51, t);
+  EA.cities.forEach((cy, i) => {
+    const pr = proj(CITY[i]); if (!visibleW(pr.w)) return;
+    const sh = lerp(1 / EA.cities.length, EA.pi[i], conv) / pmax;
+    const ap = ss(39.4, 40.4, t);
+    let pulse = 0; for (const h of EA.hops) { const age = t - h.t; if (h.to === i && age >= 0 && age < .6) pulse = Math.max(pulse, 1 - age / .6); }
+    glow(c, pr.x, pr.y, 10 + 34 * Math.pow(sh, .8) + 30 * pulse, 'rgba(255,190,120,1)', ap * (.35 + .3 * pulse));
+    c.globalAlpha = ap; c.fillStyle = '#FFE9CF'; c.beginPath(); c.arc(pr.x, pr.y, 1.6 + 2.6 * Math.pow(sh, .8) + 2 * pulse, 0, 7); c.fill(); c.globalAlpha = 1;
+  });
+  // mensageiro e rastros
+  for (let n = EA.hops.length - 1; n >= 0; n--) {
+    const h = EA.hops[n]; const age = t - h.t; const t0 = h.t - h.dt * .9;
+    if (t < t0) continue; if (age > 0.6) break;
+    const pts = arcPts(h.from, h.to, 24);
+    if (t < h.t) { const k = eio((t - t0) / (h.dt * .9)); strokeArc(c, pts, 0, k, 'rgba(255,140,95,.95)', 3); const q = pts[Math.round(k * 24)]; if (q && q.vis) { glow(c, q.x, q.y, 80, 'rgba(255,130,80,1)', .9); dot(c, q.x, q.y, 6, '#FFF1E0'); } }
+    else { strokeArc(c, pts, 0, 1, `rgba(255,140,95,${.85 * Math.exp(-age * 6)})`, 2.6); const q = pts[24]; if (q.vis && age < .15) { glow(c, q.x, q.y, 60, 'rgba(255,170,120,1)', .8 * (1 - age / .15)); dot(c, q.x, q.y, 5, '#FFF1E0'); } }
+  }
+  c.restore();
+  captions(c, t, ['night']);
+  vignette(c, .35);
+  const f0 = 1 - ss(39.0, 39.6, t); if (f0 > 0) { c.save(); c.globalAlpha = f0; c.fillStyle = '#04060a'; c.fillRect(0, 0, W, H); c.restore(); }
+  const wo = ss(50.2, 51.0, t); if (wo > 0) { c.save(); c.globalAlpha = Math.pow(wo, 2.2); c.fillStyle = '#FFF6EC'; c.fillRect(0, 0, W, H); c.restore(); }
+}
+
+// ------------------------------------------------------------ cena 8: equilíbrio
+const PI = WEB.pi, order = PI.map((p, i) => i).sort((a, b) => PI[b] - PI[a]);
+const BAR_X0 = 400, BAR_DX = 140, BASE_Y = 830, BAR_H = 300;
+const eqR = mulberry(77);
+const eqTargets = TL.equil.hops.map(() => { let r = eqR(), acc = 0; for (const i of order) { acc += PI[i]; if (r <= acc) return i; } return order[0]; });
+eqTargets[eqTargets.length - 1] = order[0];
+const noisePh = PI.map(() => [eqR() * 6, eqR() * 6, .7 + eqR()]);
+function barH(rank, t) {
+  const i = order[rank]; const pmax = PI[order[0]];
+  const dec = Math.exp(-Math.max(0, t - 51.0) * 1.25);
+  const n = (Math.sin(t * 7 * noisePh[i][2] + noisePh[i][0]) * .6 + Math.sin(t * 11.3 + noisePh[i][1]) * .4) * 0.45 * dec;
+  return BAR_H * clamp(PI[i] / pmax * (1 + n), 0.03, 1.4);
+}
+function titleLayout(c) {
+  c.font = '400 118px News';
+  const w2 = c.measureText('e o PageRank').width;
+  return { dot: [960 + w2 / 2 + 22, 585 - 12] };
+}
+function eqDotPos(t, c) {
+  const hops = TL.equil.hops;
+  const barTop = (rank, tt) => [BAR_X0 + rank * BAR_DX, BASE_Y - barH(rank, tt) - 22];
+  let pos = barTop(order.indexOf(eqTargets[0]), t), last = 0;
+  for (let n = 0; n < hops.length; n++) {
+    const th = hops[n], dt = n ? th - hops[n - 1] : 0.18, t0 = th - Math.min(.22, dt * .9);
+    const from = n ? order.indexOf(eqTargets[n - 1]) : order.indexOf(eqTargets[0]), to = order.indexOf(eqTargets[n]);
+    if (t >= t0 && t < th) { const a = barTop(from, t), b = barTop(to, t); return quadPt(a, b, [(a[0] + b[0]) / 2, Math.min(a[1], b[1]) - 70], eio((t - t0) / (th - t0))); }
+    if (t >= th) { pos = barTop(to, t); last = to; }
+  }
+  // depois: vai para o ponto final do título
+  if (t > 58.9) {
+    const a = barTop(last, 58.9), b = titleLayout(c).dot; const k = eio(clamp((t - 58.9) / (TL.title.dot - 58.9)));
+    return quadPt(a, b, [lerp(a[0], b[0], .5), Math.min(a[1], b[1]) - 260], k);
+  }
+  return pos;
+}
+function sceneEquil(c, t) {
+  ivoryBg(c);
+  const out = 1 - ss(58.4, 59.4, t);
+  c.save(); c.globalAlpha = out;
+  // linha de base
+  c.strokeStyle = 'rgba(31,30,27,.35)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(BAR_X0 - 70, BASE_Y + 1); c.lineTo(BAR_X0 + 8 * BAR_DX + 70, BASE_Y + 1); c.stroke();
+  for (let r = 0; r < order.length; r++) {
+    const i = order[r]; const x = BAR_X0 + r * BAR_DX; const h = barH(r, t) * eout(clamp((t - 51.0 - r * 0.04) / .5));
+    c.fillStyle = r === 0 ? '#C4603E' : 'rgba(31,30,27,.82)';
+    roundRect(c, x - 30, BASE_Y - h, 60, h, 4); c.fill();
+    c.fillStyle = MUTED; c.font = '500 20px Jak'; c.textAlign = 'center'; c.fillText(PG[i].name, x, BASE_Y + 38);
+    const va = ss(54.0 + r * 0.05, 54.5 + r * 0.05, t);
+    if (va > 0) { c.globalAlpha = va * out; c.fillStyle = SLATE; c.font = '400 30px News'; c.fillText((PI[i] * 100).toFixed(1).replace('.', ',') + '%', x, BASE_Y - h - 48); c.globalAlpha = out; }
+  }
+  // equação
+  const ek = eout(clamp((t - 54.0) / 0.8));
+  if (ek > 0) {
+    c.save(); c.beginPath(); c.rect(0, 0, 640 + 700 * ek, H); c.clip();
+    c.textBaseline = 'alphabetic'; c.fillStyle = SLATE;
+    const seq = [['P', 'KMath', 0], ['π', 'KMath', 0], ['=', 'KMain', 46], ['π', 'KMath', 46]];
+    let tw = 0; const ws = seq.map(([s, f, g]) => { c.font = `400 132px ${f}`; const w = c.measureText(s).width; tw += w + g; return w; });
+    let x = 960 - tw / 2; seq.forEach(([s, f, g], k) => { x += g; c.font = `400 132px ${f}`; c.fillStyle = k === 3 ? '#C4603E' : SLATE; c.fillText(s, x, 345); x += ws[k]; });
+    c.restore();
+  }
+  c.restore();
+  captions(c, t, ['ivory-top', 'ivory-under']);
+  const p = eqDotPos(t, c);
+  if (t < TL.title.dot) dot(c, p[0], p[1], 14, CLAY);
+  const f = 1 - ss(51.0, 51.6, t); if (f > 0) { c.save(); c.globalAlpha = f; c.fillStyle = '#FFF6EC'; c.fillRect(0, 0, W, H); c.restore(); }
+}
+
+// ------------------------------------------------------------ cena 9: título
+function sceneTitle(c, t) {
+  ivoryBg(c);
+  for (let i = 0; i < P1.length; i++) dot(c, P1[i][0], P1[i][1] + 120, 5, SLATE, .12 * ss(60.5 + i * .1, 61.5 + i * .1, t));
+  const base = { size: 118, align: 'center', color: SLATE, now: t, t1: 1e9, stagger: 0.15, rise: 18 };
+  words(c, 'Cadeias de Markov', 960, 465, Object.assign({}, base, { t0: 60.0 }));
+  words(c, 'e o PageRank', 960, 585, Object.assign({}, base, { t0: 60.75 }));
+  const L = titleLayout(c);
+  const td = TL.title.dot;
+  if (t < td) { const p = eqDotPos(t, c); dot(c, p[0], p[1], 14, CLAY); }
+  else {
+    const age = t - td;
+    c.save(); c.globalAlpha = Math.max(0, .45 * (1 - age / .9)); c.strokeStyle = CLAY; c.lineWidth = 2; c.beginPath(); c.arc(L.dot[0], L.dot[1], 14 + eout(clamp(age / .9)) * 46, 0, 7); c.stroke(); c.restore();
+    dot(c, L.dot[0], L.dot[1], 14 * (1 + .25 * Math.exp(-age * 8) * Math.sin(age * 30)), CLAY);
+  }
+  const hl = ss(62.0, 62.8, t);
+  c.save(); c.globalAlpha = hl; c.strokeStyle = 'rgba(31,30,27,.4)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(960 - 40 * hl, 650); c.lineTo(960 + 40 * hl, 650); c.stroke(); c.restore();
+  words(c, 'Seminário de Álgebra Linear · Anton, seções 9.3, 10.5 e 10.6', 960, 715, { size: 28, font: 'Jak', weight: 500, color: MUTED, align: 'center', t0: 62.25, now: t, stagger: .03, rise: 8 });
+  words(c, 'João Paulo · Lucas Vinícius · Ricardo Daniel · Gabriel de Menezes', 960, 768, { size: 30, font: 'Jak', weight: 500, color: SLATE, align: 'center', t0: 63.0, now: t, stagger: .04, rise: 8 });
+  words(c, 'Trilha original: melodia sorteada por uma cadeia de Markov · Piano Salamander (CC BY 3.0) · Fotos Wikimedia Commons · Terra: texturas three.js / NASA', 960, 1040,
+    { size: 15, font: 'Jak', weight: 500, color: '#8C867C', align: 'center', t0: 66.5, now: t, stagger: .012, rise: 4 });
+}
+
+// ------------------------------------------------------------ composição
+const buf = mk(), bx = buf.getContext('2d');
+function blendIn(fn, t, a) { bx.clearRect(0, 0, W, H); fn(bx, t); ctx.save(); ctx.globalAlpha = a; ctx.drawImage(buf, 0, 0); ctx.restore(); }
+window.renderFrame = (t) => {
+  ctx.save();
+  if (t < 9.0) { scenePasso(ctx, t); addGrain(ctx, t, .05); }
+  else if (t < 15.0) { sceneHermes(ctx, t); addGrain(ctx, t, .10); }
+  else if (t < 21.0) {
+    sceneSPB(ctx, t); addGrain(ctx, t, .12);
+    if (t > 20.6) blendIn(scenePage, t, ss(20.6, 21.35, t));
+  }
+  else if (t < 27.0) { scenePage(ctx, t); if (t < 21.35) { /* continua o crossfade */ bx.clearRect(0,0,W,H); sceneSPB(bx, t); ctx.save(); ctx.globalAlpha = 1 - ss(20.6, 21.35, t); ctx.drawImage(buf, 0, 0); ctx.restore(); } addGrain(ctx, t, .08); }
+  else if (t < 29.75) { scenePage(ctx, t); blendIn(sceneInk, t, ss(27.0, 27.7, t)); addGrain(ctx, t, .05); }
+  else if (t < 33.4) { sceneInk(ctx, Math.min(t, 29.9)); blendIn(sceneStanford, t, ss(29.75, 30.25, t)); addGrain(ctx, t, .10); }
+  else if (t < 34.1) { sceneStanford(ctx, t); blendIn(sceneWeb, t, ss(33.4, 34.1, t)); addGrain(ctx, t, .08); }
+  else if (t < 39.0) { sceneWeb(ctx, t); addGrain(ctx, t, .05); }
+  else if (t < 39.6) { sceneWeb(ctx, t); blendIn(sceneEarth, t, ss(39.0, 39.6, t)); addGrain(ctx, t, .07); }
+  else if (t < 51.0) { sceneEarth(ctx, t); addGrain(ctx, t, .07); }
+  else if (t < 59.6) { sceneEquil(ctx, t); addGrain(ctx, t, .05); }
+  else if (t < 60.2) { sceneEquil(ctx, t); blendIn(sceneTitle, t, ss(59.6, 60.2, t)); addGrain(ctx, t, .05); }
+  else { sceneTitle(ctx, t); addGrain(ctx, t, .045); }
+  ctx.restore();
+  return out.toDataURL('image/jpeg', 0.93);
+};
+window.READY = true;
+</script></body></html>
