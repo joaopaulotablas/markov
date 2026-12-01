@@ -71,18 +71,18 @@ mk.retorno_kac(mk.matriz_torre(0), mk.CHEFE)   # 12.47 lutas
 
 **Refazer o filme.** `cd filme && ./renderizar.sh` (precisa de ffmpeg, Chrome e `pip install numpy scipy playwright`). Leva uns 10 minutos.
 
-## Roteiro (≈ 64 min)
+## Roteiro
 
 | Bloco | Slides | Tempo | Simulações |
 |---|---|---|---|
-| Abertura: filme, por que ordenar páginas, o mensageiro | 1 a 6 | 5,5 min | busca sem ordem, spam de palavras, mensageiro |
-| Ato 1 · São Petersburgo, 1906 a 1913 | 7 a 12 | 9,0 min | memória curta, Oniéguin letra a letra, diagrama V/C |
-| Ato 2 · A conta de um dia (10.5) | 13 a 17 | 8,5 min | autovetor arrastável, P × x passo a passo, Pᵏ |
-| Ato 3 · O equilíbrio (10.5) | 18 a 26 | 13,0 min | praça de 600 pessoas (Pπ = π), três começos, vasos + Gauss, Perron–Frobenius e o porquê da convergência |
-| Ato 4 · A web vira cadeia (10.6) | 27 a 34 | 12,0 min | votos, mini web editável, caminhada, armadilhas, matriz Google |
-| Ato 5 · Bilhões de páginas (9.3) | 35 a 38 | 5,5 min | método das potências, prova de que o erro cai ×α, mini buscador |
-| Ato 6 · Além do buscador | 39 a 42 | 7,5 min | torre do UnDFight, por que m = 1/π (Kac), Brasileirão 2024 |
-| Encerramento | 43 a 47 | 3,0 min | síntese, glossário, código, referências, Olimpo em ASCII |
+| Abertura: filme, por que ordenar páginas, o mensageiro | 1 a 6 | 5,5 min | busca sem ordem, spam de palavras, mensageiro | - Ricardo
+| Ato 1 · São Petersburgo, 1906 a 1913 | 7 a 12 | 9,0 min | memória curta, Oniéguin letra a letra, diagrama V/C | - Ricardo
+| Ato 2 · A conta de um dia (10.5) | 13 a 17 | 8,5 min | autovetor arrastável, P × x passo a passo, Pᵏ | - Gabriel
+| Ato 3 · O equilíbrio (10.5) | 18 a 26 | 13,0 min | praça de 600 pessoas (Pπ = π), três começos, vasos + Gauss, Perron–Frobenius e o porquê da convergência | - Gabriel
+| Ato 4 · A web vira cadeia (10.6) | 27 a 34 | 12,0 min | votos, mini web editável, caminhada, armadilhas, matriz Google | - João Paulo    
+| Ato 5 · Bilhões de páginas (9.3) | 35 a 38 | 5,5 min | método das potências, prova de que o erro cai ×α, mini buscador | - João Paulo
+| Ato 6 · Além do buscador | 39 a 42 | 7,5 min | torre do UnDFight, por que m = 1/π (Kac), Brasileirão 2024 | - Lucas
+| Encerramento | 43 a 47 | 3,0 min | síntese, glossário, código, referências, Olimpo em ASCII | - Lucas
 
 ## Conferência dos números
 
