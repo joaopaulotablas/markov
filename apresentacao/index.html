@@ -139,7 +139,7 @@ svg text{font-family:var(--sans)}
 .fig{position:relative}
 .fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .bars{display:flex;flex-direction:column;gap:10px}
-.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 84px;align-items:center;gap:14px;font:600 16px/1 var(--sans);color:var(--ink2)}
+.bar{display:grid;grid-template-columns:172px minmax(0,1fr) 84px;align-items:center;gap:14px;font:600 16px/1 var(--sans);color:var(--ink2)}
 .bar .tr{height:18px;background:var(--oat);border-radius:9px;overflow:hidden;position:relative}
 .bar .fl{position:absolute;inset:0 auto 0 0;background:var(--ink);border-radius:9px;transition:width .35s ease}
 .bar .tg{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--clay-d)}
@@ -409,6 +409,16 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
 .tm-map td small{display:block;font-size:12px;color:var(--ink2);opacity:.8}
 .tm-map .bs{background:var(--cream);color:var(--muted)}
 .tm-map td.bs.on{background:var(--ink);color:var(--cream)}
+/* logos de sites */
+.site{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.site img{width:22px;height:22px;object-fit:contain;flex:none}
+.bar .site{font-size:inherit}
+.seg .site img{width:20px;height:20px}
+h2 .h-logo{height:.82em;vertical-align:-.08em;margin:0 .06em}
+.t.rank .site img{width:26px;height:26px}
+.u .fav{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
+.card p .site,.note .site{display:inline;white-space:nowrap}
+.card p .site img,.note .site img{display:inline;width:1em;height:1em;vertical-align:-.12em;margin-right:.25em}
 
 #chrome .nav{pointer-events:auto;display:flex;gap:6px}
 #chrome .nav button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(120,110,95,.35);background:transparent;cursor:pointer;color:inherit;font:600 16px/1 var(--sans);display:grid;place-items:center}
@@ -488,7 +498,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
       <p class="small" id="spamMsg" style="margin-top:16px"></p>
     </div>
   </div>
-  <aside class="notes">[1,5 min] Arraste o controle: com umas 60 repetições escondidas a loja já passa a enciclopédia. Depois troque para “Ranking por links”: a loja despenca, porque ninguém aponta para ela, e repetir palavras não muda isso. Essa é a virada de 1998.</aside>
+  <aside class="notes">[1,5 min] Arraste o controle: com umas 60 repetições escondidas a loja já passa a Wikipédia. Depois troque para “Ranking por links”: a loja despenca, porque ninguém aponta para ela, e repetir palavras não muda isso. Essa é a virada de 1998.</aside>
 </section>
 
 <section class="slide" id="mensageiro" data-act="0" data-title="O mensageiro aleatório" data-demo="messenger">
@@ -890,17 +900,17 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
   <h2>Como a reputação se forma</h2>
   <div class="grid2" style="grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);margin-top:6px">
     <div class="col">
-      <div class="card"><span class="label">Regra 1 · Quem recomenda importa</span><p>Um link de uma enciclopédia muito citada vale muito mais que um link de um blog isolado.</p></div>
-      <div class="card"><span class="label">Regra 2 · Quem cita muitos divide o voto</span><p>Se uma página tem importância $r_j$ e aponta para 3 sites, cada um recebe só $r_j/3$.</p></div>
+      <div class="card"><span class="label">Regra 1 · Quem recomenda importa</span><p>Um link da <span class="site"><img src="img/sites/wikipedia.svg" alt="">Wikipédia</span>, citada por milhões de páginas, vale muito mais que um link do <span class="site"><img src="img/sites/pombo.svg" alt="">O Pombo-Correio</span>, um blog de bairro que quase ninguém cita.</p></div>
+      <div class="card"><span class="label">Regra 2 · Quem cita muitos divide o voto</span><p>Se uma página tem importância $r_j$ e aponta para 3 sites, cada um recebe só $r_j/3$. Um link da Wikipédia numa página com 3 links vale um terço do que valeria sozinho.</p></div>
       <p class="note">Minha nota depende da nota de quem aponta para mim, que depende de quem aponta para eles… Em matriz, esse ciclo vira $r = Hr$.</p>
     </div>
     <div class="card" style="padding:18px 22px">
-      <div class="ctl" style="justify-content:space-between"><div class="seg" id="vtSrc"><button class="on" data-r="0.30">Fonte: enciclopédia (r = 0,30)</button><button data-r="0.02">Fonte: blog isolado (r = 0,02)</button></div></div>
+      <div class="ctl" style="justify-content:space-between"><div class="seg" id="vtSrc"><button class="on" data-r="0.30" data-s="wiki"><span class="site"><img src="img/sites/wikipedia.svg" alt="">Wikipédia (r = 0,30)</span></button><button data-r="0.02" data-s="pombo"><span class="site"><img src="img/sites/pombo.svg" alt="">O Pombo-Correio (r = 0,02)</span></button></div></div>
       <div class="fig" id="vtFig" style="height:440px"><canvas></canvas></div>
       <div class="range"><label for="vtK">links saindo da fonte</label><input type="range" id="vtK" min="1" max="6" step="1" value="1"><output id="vtKO">1</output></div>
     </div>
   </div>
-  <aside class="notes">[1,0 min] Com 1 link, o alvo recebe 100% do voto. Suba para 3: cada alvo recebe um terço. Troque a fonte para o blog: o mesmo link quase não pesa. As duas regras juntas são a equação $r = Hr$.</aside>
+  <aside class="notes">[1,0 min] Fonte Wikipédia com 1 link: o alvo recebe todo o voto. Suba para 3: cada alvo recebe um terço. Troque a fonte para O Pombo-Correio (blog fictício, quase ninguém aponta para ele): o mesmo link quase não pesa. As duas regras juntas são a equação $r = Hr$.</aside>
 </section>
 
 <section class="slide" id="miniweb" data-act="4" data-title="Monte a mini web" data-demo="miniweb">
@@ -919,7 +929,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
     </div>
   </div>
     <p class="source">Exemplo da mini web: ANTON; RORRES (2012), seção 10.6.</p>
-  <aside class="notes">[2,0 min] Leia em voz alta: a coluna 1 de $H$ tem 1/3 nas linhas 2, 3 e 4, porque a Página 1 tem 3 links. Depois deixe alguém da turma sugerir um link novo e clique: as matrizes e as notas mudam na hora. Volte ao exemplo do Anton antes de seguir.</aside>
+  <aside class="notes">[2,0 min] A mini web: 1 = Wikipédia, 2 = Reddit, 3 = YouTube, 4 = GitHub. A Wikipédia aponta para os outros três; o Reddit aponta para YouTube e GitHub; o YouTube só para a Wikipédia; o GitHub para Wikipédia e YouTube. Leia em voz alta: a coluna 1 de $H$ tem 1/3 nas linhas 2, 3 e 4, porque a Wikipédia tem 3 links. Depois deixe alguém da turma sugerir um link novo e clique: as matrizes e as notas mudam na hora. Volte ao exemplo do Anton antes de seguir.</aside>
 </section>
 
 <section class="slide" id="rhr" data-act="4" data-title="r = Hr e a surpresa" data-demo="steps">
@@ -929,14 +939,14 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
     <div class="col">
       <div class="eq-big">$$r_i=\sum_{j\to i}\frac{r_j}{\text{saída}(j)} \;\Longrightarrow\; \mathbf{r = H\,r}$$</div>
       <p class="lead">É a mesma equação de equilíbrio $P\pi=\pi$ do Ato 3.</p>
-      <div class="note" data-step="1"><b>Surpresa:</b> a Página 3 recebe mais links (3) e fica em 2º. A Página 1 recebe só 2 e fica em 1º, porque a Página 3 entrega a ela <b>todo</b> o seu voto.</div>
+      <div class="note" data-step="1"><b>Surpresa:</b> o YouTube recebe mais links (3) e fica em 2º. A Wikipédia recebe só 2 e fica em 1º, porque o YouTube entrega a ela <b>todo</b> o seu voto.</div>
     </div>
     <table class="t rank">
       <tr><th>posição</th><th>página</th><th>links recebidos</th><th>nota exata $r$</th></tr>
-      <tr><td>1º</td><td class="sans">Página 1</td><td>2</td><td><b>38,7%</b> <span class="small">(12/31)</span></td></tr>
-      <tr><td>2º</td><td class="sans">Página 3</td><td>3</td><td>29,0% <span class="small">(9/31)</span></td></tr>
-      <tr><td>3º</td><td class="sans">Página 4</td><td>2</td><td>19,4% <span class="small">(6/31)</span></td></tr>
-      <tr><td>4º</td><td class="sans">Página 2</td><td>1</td><td>12,9% <span class="small">(4/31)</span></td></tr>
+      <tr><td>1º</td><td class="sans"><span class="site"><img src="img/sites/wikipedia.svg" alt="">Wikipédia</span></td><td>2</td><td><b>38,7%</b> <span class="small">(12/31)</span></td></tr>
+      <tr><td>2º</td><td class="sans"><span class="site"><img src="img/sites/youtube.svg" alt="">YouTube</span></td><td>3</td><td>29,0% <span class="small">(9/31)</span></td></tr>
+      <tr><td>3º</td><td class="sans"><span class="site"><img src="img/sites/github.svg" alt="">GitHub</span></td><td>2</td><td>19,4% <span class="small">(6/31)</span></td></tr>
+      <tr><td>4º</td><td class="sans"><span class="site"><img src="img/sites/reddit.svg" alt="">Reddit</span></td><td>1</td><td>12,9% <span class="small">(4/31)</span></td></tr>
     </table>
   </div>
   <aside class="notes">[1,5 min] Mostre a tabela e então revele a surpresa: contar links não basta, importa de quem vêm. Guarde estes quatro números: 38,7, 29,0, 19,4 e 12,9. Eles voltam na caminhada e no último slide.</aside>
@@ -954,7 +964,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
       <div class="ctl"><button class="btn primary" id="sfGo">Iniciar caminhada</button><button class="btn" id="sf1k">+1.000 cliques</button><button class="btn" id="sfReset">Zerar</button></div>
     </div>
   </div>
-  <aside class="notes">[3,0 min] Inicie a caminhada e deixe a turma ouvir: cada página tem sua nota musical; a Página 1 toca muito mais. Depois “+1.000 cliques” duas ou três vezes: as barras encostam nos traços de 38,7, 12,9, 29,0 e 19,4. Ponte: essa web era comportada. E a internet real?</aside>
+  <aside class="notes">[3,0 min] Inicie a caminhada e deixe a turma ouvir: cada site tem sua nota musical; a Wikipédia toca muito mais. Depois “+1.000 cliques” duas ou três vezes: as barras encostam nos traços de 38,7, 12,9, 29,0 e 19,4. Ponte: essa web era comportada. E a internet real?</aside>
 </section>
 
 <section class="slide" id="armadilhas" data-act="4" data-title="Armadilhas da web real" data-demo="traps">
@@ -969,12 +979,12 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
       <div class="ctl"><button class="btn primary" id="trGo">Soltar o mensageiro</button></div>
     </div>
   </div>
-  <aside class="notes">[1,0 min] No beco sem saída (um PDF sem links) o mensageiro para: a coluna de $H$ é toda zero. Na ilha, ele entra e nunca mais sai; o som repete as mesmas duas notas. As duas situações quebram Perron–Frobenius.</aside>
+  <aside class="notes">[1,0 min] No beco sem saída (o YouTube aponta para um manual.pdf, que não tem links) o mensageiro para: a coluna de $H$ é toda zero. Na ilha (Clube do Bolo e Receitas da Vó, dois sites fictícios que só apontam um para o outro), ele entra e nunca mais sai; o som repete as mesmas duas notas. As duas situações quebram Perron–Frobenius.</aside>
 </section>
 
 <section class="slide" id="google" data-act="4" data-title="Simulação 6 · Matriz Google" data-demo="google">
   <div class="kicker">Ato 4 · Anton 10.6 · O conserto</div>
-  <h2>A matriz Google: teletransporte com $\alpha = 0{,}85$</h2>
+  <h2>A matriz <img class="h-logo" src="img/sites/google.svg" alt="Google">: teletransporte com $\alpha = 0{,}85$</h2>
   <div class="grid2" style="grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);margin-top:0">
     <div class="fig" id="ggFig" style="height:560px"><canvas></canvas></div>
     <div class="col" style="gap:12px">
@@ -1059,7 +1069,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
   </div>
   <p class="note" id="enMsg" style="margin-top:16px;font-size:20px"></p>
   <p class="source">Fontes: BRIN; PAGE (1998); GYÖNGYI; GARCIA-MOLINA; PEDERSEN (2004).</p>
-  <aside class="notes">[2,0 min] À esquerda, só contando palavras, a loja vence porque repete “markov” 180 vezes. À direita, o placar é relevância do texto vezes PageRank: as páginas muito citadas (universidade e enciclopédia) assumem o topo e a loja some do top 5, porque ninguém aponta para ela. Agora ligue a fazenda de links: a loja cria 20 páginas falsas que só apontam para ela. O PageRank dela salta para cerca de 21% e ela volta ao 1º lugar. Seja honesto aqui: essa é uma fraqueza real do PageRank puro. Cada página falsa recebe a cota mínima de teletransporte e entrega tudo à loja; 20 delas somam muito. Por isso os buscadores combinam o PageRank com detecção de spam, como o TrustRank (2004), que parte de páginas confiáveis e não deixa a confiança fluir para fazendas. Ponte para o Ato 6.</aside>
+  <aside class="notes">[2,0 min] À esquerda, só contando palavras, a loja vence porque repete “markov” 180 vezes. À direita, o placar é relevância do texto vezes PageRank: as páginas muito citadas (universidade e Wikipédia) assumem o topo e a loja some do top 5, porque ninguém aponta para ela. Agora ligue a fazenda de links: a loja cria 20 páginas falsas que só apontam para ela. O PageRank dela salta para cerca de 21% e ela volta ao 1º lugar. Seja honesto aqui: essa é uma fraqueza real do PageRank puro. Cada página falsa recebe a cota mínima de teletransporte e entrega tudo à loja; 20 delas somam muito. Por isso os buscadores combinam o PageRank com detecção de spam, como o TrustRank (2004), que parte de páginas confiáveis e não deixa a confiança fluir para fazendas. Ponte para o Ato 6.</aside>
 </section>
 
 <!-- ============================== ATO 6 ============================== -->
@@ -1216,7 +1226,7 @@ print(x.round(<span class="n">3</span>))  <span class="c"># [0.368 0.142 0.288 0
     <div class="card tint credits"><span class="label">Créditos de mídia</span>
       <p>Trilha do filme: composição original; a melodia é sorteada por uma cadeia de Markov. Piano: Salamander Grand Piano, Alexander Holm (CC BY 3.0). Cordas: amostras de <em>tonejs-instruments</em>. Pads e coro: FluidR3 GM (MIT).</p>
       <p>Fotos: Wikimedia Commons. São Petersburgo, Branson DeCou (domínio público); Stanford, King of Hearts (CC BY-SA 3.0); Sounion, Oleksandr Troitskyi (CC BY-SA 4.0); busto de Zeus de Otricoli, Museus Vaticanos.</p>
-      <p>Terra: texturas do repositório three.js (dados NASA). Placar do Brasileirão: CBF, Série A 2024. Lutadores: modelos 3D do jogo UnDFight Remake, feito pelo grupo.</p>
+      <p>Terra: texturas do repositório three.js (dados NASA). Placar do Brasileirão: CBF, Série A 2024. Lutadores: modelos 3D do jogo UnDFight Remake, feito pelo grupo. Logos de sites: Simple Icons e SVG Logos (CC0), só para fins didáticos; Pombo-Correio, Clube do Bolo e Receitas da Vó são fictícios.</p>
     </div>
   </div>
   <aside class="notes">[0,5 min] Referências e créditos das mídias usadas no filme e nos slides.</aside>
@@ -1227,7 +1237,7 @@ print(x.round(<span class="n">3</span>))  <span class="c"># [0.368 0.142 0.288 0
   <div class="oly-ui">
     <div class="oly-ctl"><button class="btn" id="olyPause">Pausar</button><button class="btn" id="olyFast">Acelerar</button><span class="small num" id="olyN"></span></div>
   </div>
-  <aside class="notes">[livre] Deixe esta tela aberta para perguntas. É a mesma mini web do Ato 4, agora no Olimpo: Zeus = Página 1, Apolo = Página 2, Atena = Página 3, Poseidon = Página 4. Hermes leva o recado seguindo os links; as barras de visitas convergem para 38,7%, 12,9%, 29,0% e 19,4%. Clique num deus para mandar Hermes até ele; passe o mouse sobre os retratos para espalhar as letras. Perguntas prováveis: por que α = 0,85; página nova sem links (recebe ao menos (1−α)/n); o Google ainda usa PageRank (sim, como um entre centenas de sinais); colunas vs linhas (basta transpor $P$).</aside>
+  <aside class="notes">[livre] Deixe esta tela aberta para perguntas. É a mesma mini web do Ato 4, agora no Olimpo: Zeus = Wikipédia, Apolo = Reddit, Atena = YouTube, Poseidon = GitHub. Hermes leva o recado seguindo os links; as barras de visitas convergem para 38,7%, 12,9%, 29,0% e 19,4%. Clique num deus para mandar Hermes até ele; passe o mouse sobre os retratos para espalhar as letras. Perguntas prováveis: por que α = 0,85; página nova sem links (recebe ao menos (1−α)/n); o Google ainda usa PageRank (sim, como um entre centenas de sinais); colunas vs linhas (basta transpor $P$).</aside>
 </section>
 
 <div id="chrome"><span class="an"></span><div class="acts"></div><span class="pg"></span><div class="nav"><button id="bPrev" aria-label="Slide anterior">‹</button><button id="bNext" aria-label="Próximo slide">›</button></div></div>
@@ -1361,6 +1371,20 @@ const SND = {
   },
   chord(ns, vel = .35, spread = .03) { ns.forEach((n, i) => setTimeout(() => this.note(n, vel, (i / (ns.length - 1 || 1) - .5) * .6, 2.2), i * spread * 1000)); },
 };
+// ---- sites usados como páginas (logos em img/sites; reais: Simple Icons e SVG Logos, CC0; fictícios: desenhos próprios)
+const SITE = {
+  wiki: { n: 'Wikipédia', f: 'wikipedia', u: 'pt.wikipedia.org' }, reddit: { n: 'Reddit', f: 'reddit', u: 'reddit.com' },
+  yt: { n: 'YouTube', f: 'youtube', u: 'youtube.com' }, gh: { n: 'GitHub', f: 'github', u: 'github.com' },
+  pdf: { n: 'manual.pdf', f: 'pdf' }, bolo: { n: 'Clube do Bolo', f: 'bolo' }, vo: { n: 'Receitas da Vó', f: 'vo' },
+  pombo: { n: 'O Pombo-Correio', f: 'pombo', u: 'opombocorreio.blog' },
+};
+const WEB4 = [SITE.wiki, SITE.reddit, SITE.yt, SITE.gh];
+const siteSrc = s => `img/sites/${s.f}.svg`;
+const siteTag = s => `<span class="site"><img src="${siteSrc(s)}" alt="">${s.n}</span>`;
+const _siteImg = {};
+function siteImg(s) { if (!_siteImg[s.f]) { const i = new Image(); i.src = siteSrc(s); _siteImg[s.f] = i; } return _siteImg[s.f]; }
+// desenha o logo do site dentro de um quadrado de lado L centrado em (x, y), mantendo a proporção
+function drawSite(c, s, x, y, L) { const im = siteImg(s); if (!im.complete || !im.naturalWidth) return; const k = Math.min(L / im.naturalWidth, L / im.naturalHeight); c.drawImage(im, x - im.naturalWidth * k / 2, y - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k); }
 const PENTA = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
 
 // ============================================================ motor do deck
@@ -1526,12 +1550,12 @@ DEMOS.search = {
   R: [
     { u: 'compre-agora.biz/markov', d: 'Site comercial · repete “markov” no rodapé' },
     { u: 'universidade.edu/alglin', d: 'Notas de aula de Álgebra Linear' },
-    { u: 'enciclopedia.org/markov', d: 'Verbete citado por dezenas de cursos' },
+    { u: 'pt.wikipedia.org/wiki/Cadeias_de_Markov', d: 'Verbete da Wikipédia citado por dezenas de cursos', s: 'wiki' },
     { u: 'blog-da-ana.net/resumo', d: 'Resumo de uma estudante, poucas visitas' },
   ],
   init(sl) {
     const box = $('#sres', sl);
-    box.innerHTML = this.R.map((r, i) => `<div class="res" data-i="${i}"><span class="pos">?</span><div><div class="u">${r.u}</div><div class="d">${r.d}</div></div></div>`).join('');
+    box.innerHTML = this.R.map((r, i) => `<div class="res" data-i="${i}"><span class="pos">?</span><div><div class="u">${r.s ? `<img class="fav" src="${siteSrc(SITE[r.s])}" alt="">` : ''}${r.u}</div><div class="d">${r.d}</div></div></div>`).join('');
     this.order = [0, 1, 2, 3]; this.place();
     $('#sshuffle', sl).onclick = () => { for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j], this.order[i]]; } this.place(); SND.whoosh(.1); };
   },
@@ -1545,10 +1569,10 @@ DEMOS.search = {
 
 // ============================================================ spam de palavras
 DEMOS.spam = {
-  P: [{ n: 'enciclopedia.org', w: 14, l: .41 }, { n: 'universidade.edu', w: 9, l: .33 }, { n: 'blog-da-ana.net', w: 6, l: .16 }, { n: 'compre-agora.biz', w: 3, l: .03, spam: true }],
+  P: [{ n: 'pt.wikipedia.org', s: 'wiki', w: 14, l: .41 }, { n: 'universidade.edu', w: 9, l: .33 }, { n: 'blog-da-ana.net', w: 6, l: .16 }, { n: 'compre-agora.biz', w: 3, l: .03, spam: true }],
   init(sl) {
     this.mode = 'words';
-    $('#spamBars', sl).innerHTML = this.P.map((p, i) => `<div class="bar" data-i="${i}"><span>${p.n}</span><div class="tr"><div class="fl" style="${p.spam ? 'background:var(--clay)' : ''}"></div></div><output></output></div>`).join('');
+    $('#spamBars', sl).innerHTML = this.P.map((p, i) => `<div class="bar" data-i="${i}"><span>${p.s ? siteTag({ ...SITE[p.s], n: p.n }) : p.n}</span><div class="tr"><div class="fl" style="${p.spam ? 'background:var(--clay)' : ''}"></div></div><output></output></div>`).join('');
     const inp = $('#spamN', sl);
     inp.oninput = () => { rangeFill(inp); this.draw(sl); };
     $$('#spamMode button', sl).forEach(b => b.onclick = () => { $$('#spamMode button', sl).forEach(x => x.classList.toggle('on', x === b)); this.mode = b.dataset.m; this.draw(sl); SND.tick(.1); });
@@ -1570,7 +1594,7 @@ DEMOS.spam = {
 
 // ============================================================ o mensageiro aleatório (6 páginas)
 DEMOS.messenger = {
-  N: [{ n: 'enciclopédia', x: .48, y: .30 }, { n: 'universidade', x: .16, y: .22 }, { n: 'notícias', x: .82, y: .2 }, { n: 'blog', x: .86, y: .66 }, { n: 'fórum', x: .5, y: .78 }, { n: 'loja', x: .13, y: .7 }],
+  N: [{ n: 'Wikipédia', s: 'wiki', x: .48, y: .30 }, { n: 'universidade', x: .16, y: .22 }, { n: 'notícias', x: .82, y: .2 }, { n: 'blog', x: .86, y: .66 }, { n: 'fórum', x: .5, y: .78 }, { n: 'loja', x: .13, y: .7 }],
   L: { 0: [1, 2, 4], 1: [0, 5], 2: [0, 3], 3: [0, 4], 4: [0, 1, 2], 5: [1] },
   init(sl) {
     this.host = $('#msgFig', sl); this.cv = $('canvas', this.host);
@@ -1601,7 +1625,7 @@ DEMOS.messenger = {
         const share = this.visits[i] / tot, r = 36 + 70 * Math.sqrt(share);
         c.fillStyle = i === this.cur ? COL.clayS : COL.card; c.strokeStyle = i === this.cur ? COL.clay : 'rgba(31,30,27,.55)'; c.lineWidth = 1.6;
         c.beginPath(); c.arc(P[i][0], P[i][1], r, 0, 7); c.fill(); c.stroke();
-        c.fillStyle = COL.ink; c.font = '400 30px Newsreader'; c.textAlign = 'center'; c.fillText(this.n ? pct(share, 0) : '—', P[i][0], P[i][1] + 10);
+        c.fillStyle = COL.ink; c.font = '400 30px Newsreader'; c.textAlign = 'center'; if (p.s) drawSite(c, SITE[p.s], P[i][0], P[i][1] - r - 26, 34); c.fillText(this.n ? pct(share, 0) : '—', P[i][0], P[i][1] + 10);
         c.fillStyle = COL.muted; c.font = '600 16px "Plus Jakarta Sans"'; c.fillText(p.n, P[i][0], P[i][1] + r + 24);
       });
       // Hermes
@@ -2274,8 +2298,8 @@ DEMOS.perron = {
 // ============================================================ voto de peso e voto dividido
 DEMOS.votes = {
   init(sl) {
-    this.host = $('#vtFig', sl); this.cv = $('canvas', this.host); this.r = .3; this.k = 1; this.parts = [];
-    $$('#vtSrc button', sl).forEach(b => b.onclick = () => { $$('#vtSrc button', sl).forEach(x => x.classList.toggle('on', x === b)); this.r = +b.dataset.r; SND.tick(.1); });
+    this.host = $('#vtFig', sl); this.cv = $('canvas', this.host); this.r = .3; this.k = 1; this.parts = []; this.src = SITE.wiki;
+    $$('#vtSrc button', sl).forEach(b => b.onclick = () => { $$('#vtSrc button', sl).forEach(x => x.classList.toggle('on', x === b)); this.r = +b.dataset.r; this.src = SITE[b.dataset.s]; SND.tick(.1); });
     const k = $('#vtK', sl); k.oninput = () => { rangeFill(k); this.k = +k.value; $('#vtKO', sl).textContent = this.k; SND.note(PENTA[this.k + 2], .3); };
   },
   enter(sl) {
@@ -2291,7 +2315,7 @@ DEMOS.votes = {
       for (const p of this.parts) { p.t += dt * .9; const t = T[p.i], u = p.t; const x = (1 - u) ** 3 * (S[0] + 60) + 3 * (1 - u) ** 2 * u * w * .5 + 3 * (1 - u) * u * u * w * .5 + u ** 3 * (t[0] - 50); const y = (1 - u) ** 3 * S[1] + 3 * (1 - u) ** 2 * u * S[1] + 3 * (1 - u) * u * u * t[1] + u ** 3 * t[1]; c.fillStyle = 'rgba(217,119,87,.85)'; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); }
       const rs = 40 + 160 * this.r;
       c.fillStyle = COL.clayS; c.strokeStyle = COL.clay; c.lineWidth = 2; c.beginPath(); c.arc(S[0], S[1], Math.min(110, rs * .5 + 30), 0, 7); c.fill(); c.stroke();
-      c.fillStyle = COL.ink; c.textAlign = 'center'; c.font = '400 28px Newsreader'; c.fillText('r = ' + dec(this.r, 2), S[0], S[1] + 10);
+      const R0 = Math.min(110, rs * .5 + 30); drawSite(c, this.src, S[0], S[1] - 8, R0 * 1.05); c.fillStyle = COL.ink; c.textAlign = 'center'; c.font = '700 16px "Plus Jakarta Sans"'; c.fillText(this.src.n, S[0], S[1] + R0 + 26); c.font = '400 24px Newsreader'; c.fillText('r = ' + dec(this.r, 2), S[0], S[1] + R0 + 54);
       T.forEach(t => { const got = this.r / k; c.fillStyle = COL.card; c.strokeStyle = COL.ink; c.lineWidth = 1.5; const rr = 26 + 90 * got; c.beginPath(); c.arc(t[0], t[1], Math.min(rr, k > 3 ? 34 : 60), 0, 7); c.fill(); c.stroke(); c.fillStyle = COL.ink; c.font = '400 24px Newsreader'; c.fillText('+' + dec(got, 3), t[0] + (k > 3 ? 96 : 120), t[1] + 8); });
     });
   },
@@ -2324,7 +2348,7 @@ DEMOS.miniweb = {
       const a2 = [a[0] + ux * 58, a[1] + uy * 58], b2 = [b[0] - ux * 62, b[1] - uy * 62]; const m = [(a2[0] + b2[0]) / 2 - uy * 26, (a2[1] + b2[1]) / 2 + ux * 26];
       el('path', { d: `M${a2[0]} ${a2[1]} Q${m[0]} ${m[1]} ${b2[0]} ${b2[1]}`, fill: 'none', stroke: this.sel === j ? COL.clay : COL.ink2, 'stroke-width': this.sel === j ? 3 : 2, 'marker-end': 'url(#mwa)' }, s);
     }
-    P.forEach((p, i) => { const g = el('g', { 'data-n': i, style: 'cursor:pointer' }, s); el('circle', { cx: p[0], cy: p[1], r: 52, fill: this.sel === i ? COL.clayS : COL.card, stroke: this.sel === i ? COL.clay : COL.ink, 'stroke-width': 2 }, g); const t = el('text', { x: p[0], y: p[1] + 14, 'text-anchor': 'middle', 'font-size': 40, 'font-family': 'Newsreader', fill: COL.ink }, g); t.textContent = i + 1; });
+    P.forEach((p, i) => { const g = el('g', { 'data-n': i, style: 'cursor:pointer' }, s); el('circle', { cx: p[0], cy: p[1], r: 52, fill: this.sel === i ? COL.clayS : '#fff', stroke: this.sel === i ? COL.clay : COL.ink, 'stroke-width': 2 }, g); el('image', { href: siteSrc(WEB4[i]), x: p[0] - 32, y: p[1] - 32, width: 64, height: 64, preserveAspectRatio: 'xMidYMid meet' }, g); const t = el('text', { x: p[0], y: p[1] + (p[1] < h / 2 ? -64 : 82), 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, 'font-family': 'Plus Jakarta Sans', fill: COL.ink }, g); t.textContent = (i + 1) + ' · ' + WEB4[i].n; });
     const A = Array.from({ length: n }, () => Array(n).fill(0)); for (let j = 0; j < n; j++) for (const i of this.outs[j]) A[i][j] = 1;
     const H = LA.hyper(n, this.outs, false);
     const frac = v => v === 0 ? '0' : v === 1 ? '1' : `\\tfrac{1}{${Math.round(1 / v)}}`;
@@ -2332,15 +2356,15 @@ DEMOS.miniweb = {
     $('#mwH', sl).innerHTML = tex(`\\begin{bmatrix}${H.map(r => r.map(frac).join('&')).join('\\\\')}\\end{bmatrix}`);
     const dang = [0, 1, 2, 3].filter(j => !this.outs[j].length);
     const r = LA.powerIt(LA.google(n, this.outs, .9999), 3000);
-    $('#mwR', sl).innerHTML = r.map((v, i) => `<div class="bar"><span>Página ${i + 1}</span><div class="tr"><div class="fl" style="width:${v * 100 / Math.max(...r)}%;${v === Math.max(...r) ? 'background:var(--clay)' : ''}"></div></div><output>${pct(v)}</output></div>`).join('');
-    $('#mwMsg', sl).textContent = dang.length ? `Página ${dang.map(d => d + 1).join(', ')} sem links: coluna de H zerada (beco sem saída, visto adiante).` : (this.sel !== null ? `Página ${this.sel + 1} selecionada: clique no destino.` : '');
+    $('#mwR', sl).innerHTML = r.map((v, i) => `<div class="bar"><span>${siteTag(WEB4[i])}</span><div class="tr"><div class="fl" style="width:${v * 100 / Math.max(...r)}%;${v === Math.max(...r) ? 'background:var(--clay)' : ''}"></div></div><output>${pct(v)}</output></div>`).join('');
+    $('#mwMsg', sl).textContent = dang.length ? `${dang.map(d => WEB4[d].n).join(', ')} sem links: coluna de H zerada (beco sem saída, visto adiante).` : (this.sel !== null ? `${WEB4[this.sel].n} selecionado: clique no destino.` : '');
   },
 };
 
 // ============================================================ caminhante genérico (canvas) para 4 a 6 páginas
 function webCanvas(host, opts) {
-  const o = Object.assign({ pos: POS4, labels: null, img: 'img/hermes.png' }, opts);
-  const W = { host, cv: $('canvas', host), outs: o.outs, n: o.pos.length, cur: 0, from: 0, t: 1, tele: false, visits: Array(o.pos.length).fill(0), total: 0, img: new Image(), notes: o.notes };
+  const o = Object.assign({ pos: POS4, sites: WEB4, img: 'img/hermes.png' }, opts);
+  const W = { sites: o.sites, host, cv: $('canvas', host), outs: o.outs, n: o.pos.length, cur: 0, from: 0, t: 1, tele: false, visits: Array(o.pos.length).fill(0), total: 0, img: new Image(), notes: o.notes };
   W.img.src = o.img;
   W.draw = (c, w, h, extra = {}) => {
     const P = o.pos.map(p => [p[0] * w, p[1] * h]); c.clearRect(0, 0, w, h);
@@ -2350,10 +2374,10 @@ function webCanvas(host, opts) {
     P.forEach((p, i) => {
       const share = W.visits[i] / tot, r = 44 + (extra.grow ? 40 * Math.sqrt(share) : 0);
       const isl = extra.island && extra.island.includes(i);
-      c.fillStyle = i === W.cur ? COL.clayS : (isl ? '#EEE7DA' : COL.card); c.strokeStyle = i === W.cur ? COL.clay : COL.ink; c.lineWidth = 2;
+      c.fillStyle = i === W.cur ? COL.clayS : (isl ? '#EEE7DA' : '#fff'); c.strokeStyle = i === W.cur ? COL.clay : COL.ink; c.lineWidth = 2;
       c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fill(); c.stroke();
-      c.fillStyle = COL.ink; c.font = '400 36px Newsreader'; c.textAlign = 'center'; c.fillText(o.labels ? o.labels[i] : i + 1, p[0], p[1] + 12);
-      if (!(W.outs[i] || []).length) { c.fillStyle = COL.clayD; c.font = '700 13px "Plus Jakarta Sans"'; c.fillText('PDF · sem links', p[0], p[1] + r + 22); }
+      drawSite(c, o.sites[i], p[0], p[1], r * 1.2); c.fillStyle = COL.ink; c.font = '700 15px "Plus Jakarta Sans"'; c.textAlign = 'center'; c.fillText(o.sites[i].n, p[0], p[1] + r + 20);
+      if (!(W.outs[i] || []).length) { c.fillStyle = COL.clayD; c.font = '700 13px "Plus Jakarta Sans"'; c.fillText('sem links', p[0], p[1] + r + 38); }
     });
     const a = P[W.from], b = P[W.cur], k = eio(clamp(W.t / .4));
     if (W.tele && W.t < .5) { c.setLineDash([4, 7]); c.strokeStyle = COL.clay; c.lineWidth = 2; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); c.setLineDash([]); }
@@ -2383,7 +2407,7 @@ DEMOS.surfer = {
     $('#sfReset', sl).onclick = () => { this.W.visits = [0, 0, 0, 0]; this.W.total = 0; this.bars(sl); };
     this.bars(sl);
   },
-  bars(sl) { const W = this.W, v = W.visits.map(x => x / Math.max(1, W.total)); $('#sfBars', sl).innerHTML = barsHTML(['Página 1', 'Página 2', 'Página 3', 'Página 4'], v, this.R, W.cur); $('#sfN', sl).textContent = W.total.toLocaleString('pt-BR'); },
+  bars(sl) { const W = this.W, v = W.visits.map(x => x / Math.max(1, W.total)); $('#sfBars', sl).innerHTML = barsHTML(WEB4.map(siteTag), v, this.R, W.cur); $('#sfN', sl).textContent = W.total.toLocaleString('pt-BR'); },
   enter(sl) {
     const { c, w, h } = canvasFit(this.W.cv, this.W.host); let acc = 0;
     this.stop = loop(dt => { this.W.t += dt; if (this.run) { acc += dt; if (acc > .42) { acc = 0; this.W.hop(this.H); this.bars(sl); } } this.W.draw(c, w, h, { grow: true }); });
@@ -2395,8 +2419,9 @@ DEMOS.surfer = {
 const POS6 = [[.18, .2], [.58, .14], [.62, .52], [.2, .6], [.86, .82], [.5, .88]];
 const DEAD = { 0: [1, 2, 3], 1: [2, 3], 2: [0, 4], 3: [0, 2], 4: [] };
 const ISL = { 0: [1, 2, 3], 1: [2, 3], 2: [0, 4], 3: [0, 2], 4: [5], 5: [4] };
+const WEB6I = [...WEB4, SITE.bolo, SITE.vo];
 DEMOS.traps = {
-  TXT: { dead: 'A Página 5 é um PDF sem links. Quando o mensageiro chega lá, não tem para onde ir: a coluna de $H$ é zero e a cadeia simplesmente para.', island: 'As Páginas 5 e 6 só apontam uma para a outra. Quem entra nunca mais sai: a ilha suga toda a importância.' },
+  TXT: { dead: 'O YouTube aponta para um <b>manual.pdf</b>, e um PDF não tem links. Quando o mensageiro chega lá, não tem para onde ir: a coluna de $H$ é zero e a cadeia simplesmente para.', island: 'O <b>Clube do Bolo</b> e as <b>Receitas da Vó</b> só apontam um para o outro. Quem entra nunca mais sai: a ilha suga toda a importância.' },
   init(sl) {
     this.mode = 'dead';
     $$('#trMode button', sl).forEach(b => b.onclick = () => { $$('#trMode button', sl).forEach(x => x.classList.toggle('on', x === b)); this.mode = b.dataset.m; this.setup(sl); });
@@ -2405,13 +2430,13 @@ DEMOS.traps = {
   },
   setup(sl) {
     const outs = this.mode === 'dead' ? DEAD : ISL, n = this.mode === 'dead' ? 5 : 6;
-    this.W = webCanvas($('#trFig', sl), { outs, pos: POS6.slice(0, n), notes: ['C5', 'E4', 'G4', 'A4', 'D5', 'G5'] });
+    this.W = webCanvas($('#trFig', sl), { outs, pos: POS6.slice(0, n), sites: this.mode === 'dead' ? [...WEB4, SITE.pdf] : WEB6I, notes: ['C5', 'E4', 'G4', 'A4', 'D5', 'G5'] });
     this.H = LA.hyper(n, outs, false); this.run = false; this.stuck = 0;
     $('#trTxt', sl).innerHTML = this.TXT[this.mode].replace(/\$(.+?)\$/g, (_, x) => tex(x));
     this.bars(sl);
     if (this.active) this.enter(sl);
   },
-  bars(sl) { const W = this.W, n = W.n, v = W.visits.map(x => x / Math.max(1, W.total)); $('#trBars', sl).innerHTML = barsHTML(Array.from({ length: n }, (_, i) => 'Página ' + (i + 1)), v, null, W.cur); },
+  bars(sl) { const W = this.W, n = W.n, v = W.visits.map(x => x / Math.max(1, W.total)); $('#trBars', sl).innerHTML = barsHTML(W.sites.map(siteTag), v, null, W.cur); },
   enter(sl) {
     this.active = true; this.stop && this.stop();
     const { c, w, h } = canvasFit(this.W.cv, this.W.host); let acc = 0;
@@ -2431,13 +2456,13 @@ DEMOS.google = {
     const a = $('#ggA', sl); this.alpha = .85;
     a.oninput = () => { rangeFill(a); this.alpha = +a.value; this.calc(sl); };
     $('#ggGo', sl).onclick = () => { this.run = !this.run; $('#ggGo', sl).textContent = this.run ? 'Pausar' : 'Caminhar'; SND.init(); };
-    this.W = webCanvas($('#ggFig', sl), { outs: ISL, pos: POS6, notes: ['C5', 'E4', 'G4', 'A4', 'D5', 'G5'] });
+    this.W = webCanvas($('#ggFig', sl), { outs: ISL, pos: POS6, sites: WEB6I, notes: ['C5', 'E4', 'G4', 'A4', 'D5', 'G5'] });
     this.calc(sl);
   },
   calc(sl) {
     $('#ggAO', sl).textContent = dec(this.alpha, 2);
     this.G = LA.google(6, ISL, this.alpha); this.pr = LA.powerIt(this.G, 600);
-    $('#ggBars', sl).innerHTML = barsHTML(['Página 1', 'Página 2', 'Página 3', 'Página 4', 'Página 5 (ilha)', 'Página 6 (ilha)'], this.pr, null, this.W.cur);
+    $('#ggBars', sl).innerHTML = barsHTML(WEB6I.map(siteTag), this.pr, null, this.W.cur);
     const isl = this.pr[4] + this.pr[5];
     $('#ggTxt', sl).innerHTML = `A ilha fica com <b>${pct(isl)}</b> da importância · ${tex('|\\lambda_2| \\le \\alpha = ' + decT(this.alpha, 2))}`;
   },
@@ -2509,7 +2534,7 @@ DEMOS.power = {
 // ============================================================ mini buscador
 DEMOS.engine = {
   PG: [
-    { u: 'enciclopedia.org/markov', t: 'Enciclopédia: Cadeias de Markov e PageRank', w: { markov: 14, matriz: 6, grafo: 4 }, o: [1, 2, 4] },
+    { u: 'pt.wikipedia.org/wiki/Cadeias_de_Markov', site: 'wiki', t: 'Wikipédia: Cadeias de Markov e PageRank', w: { markov: 14, matriz: 6, grafo: 4 }, o: [1, 2, 4] },
     { u: 'universidade.edu/alglin', t: 'Notas de aula: autovetores e matriz estocástica', w: { markov: 9, matriz: 12, grafo: 3 }, o: [0, 5] },
     { u: 'wiki-mat.org/grafos', t: 'Wiki de Matemática: grafos dirigidos', w: { markov: 2, matriz: 3, grafo: 15 }, o: [0, 1] },
     { u: 'blog-da-ana.net/resumo', t: 'Resumo da Ana para a prova de Álgebra', w: { markov: 6, matriz: 5, grafo: 2 }, o: [0, 1, 2] },
@@ -2529,7 +2554,7 @@ DEMOS.engine = {
     const outs = this.PG.map(p => p.o.slice()); for (let i = 0; i < F; i++) outs.push([7]);
     const pr = LA.powerIt(LA.google(n, outs, .85), 300);
     const rows = this.PG.map((p, i) => ({ ...p, tf: p.w[this.q], pr: pr[i] }));
-    const li = r => `<li class="${r.spam ? 'spam' : ''}"><div><div class="u">${r.u}</div><div class="t">${esc(r.t)}</div></div><div class="s">${r.s}</div></li>`;
+    const li = r => `<li class="${r.spam ? 'spam' : ''}"><div><div class="u">${r.site ? `<img class="fav" src="${siteSrc(SITE[r.site])}" alt="">` : ''}${r.u}</div><div class="t">${esc(r.t)}</div></div><div class="s">${r.s}</div></li>`;
     const byW = rows.slice().sort((a, b) => b.tf - a.tf).slice(0, 5).map(r => li({ ...r, s: r.tf + '× “' + this.q + '”' }));
     const byP = rows.map(r => ({ ...r, sc: (1 + Math.log(1 + r.tf)) * r.pr })).sort((a, b) => b.sc - a.sc).slice(0, 5).map(r => li({ ...r, s: 'PR ' + pct(r.pr) }));
     $('#enWords', sl).innerHTML = byW.join(''); $('#enPR', sl).innerHTML = byP.join('');
@@ -2689,10 +2714,10 @@ DEMOS.olympus = {
   RAMP: " .'`^\",:;Il!i><~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$",
   LV: '0123456789abcdefghijklmnopqrstuvwxyz',
   GODS: [
-    { k: 'zeus', n: 'Zeus', p: 'Página 1', note: 'C5' },
-    { k: 'apolo', n: 'Apolo', p: 'Página 2', note: 'E4' },
-    { k: 'atena', n: 'Atena', p: 'Página 3', note: 'G4' },
-    { k: 'poseidon', n: 'Poseidon', p: 'Página 4', note: 'A4' },
+    { k: 'zeus', n: 'Zeus', p: 'Wikipédia', note: 'C5' },
+    { k: 'apolo', n: 'Apolo', p: 'Reddit', note: 'E4' },
+    { k: 'atena', n: 'Atena', p: 'YouTube', note: 'G4' },
+    { k: 'poseidon', n: 'Poseidon', p: 'GitHub', note: 'A4' },
   ],
   R: [12 / 31, 4 / 31, 9 / 31, 6 / 31],
   BG: '#191816',

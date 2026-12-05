@@ -161,6 +161,7 @@ def praca(n_pessoas: int = 600, no_sol: int = 600, dias: int = 10,
 # ---------------------------------------------------------------------------
 # Mini web do Anton (seção 10.6): página j -> lista de páginas que ela cita (0-indexado)
 ANTON = {0: [1, 2, 3], 1: [2, 3], 2: [0], 3: [0, 2]}
+SITES_ANTON = ["Wikipédia", "Reddit", "YouTube", "GitHub"]   # como as páginas 1 a 4 aparecem nos slides
 
 
 def adjacencia(n: int, saidas: dict[int, list[int]]) -> np.ndarray:

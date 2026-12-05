@@ -107,6 +107,20 @@ const SND = {
   },
   chord(ns, vel = .35, spread = .03) { ns.forEach((n, i) => setTimeout(() => this.note(n, vel, (i / (ns.length - 1 || 1) - .5) * .6, 2.2), i * spread * 1000)); },
 };
+// ---- sites usados como páginas (logos em img/sites; reais: Simple Icons e SVG Logos, CC0; fictícios: desenhos próprios)
+const SITE = {
+  wiki: { n: 'Wikipédia', f: 'wikipedia', u: 'pt.wikipedia.org' }, reddit: { n: 'Reddit', f: 'reddit', u: 'reddit.com' },
+  yt: { n: 'YouTube', f: 'youtube', u: 'youtube.com' }, gh: { n: 'GitHub', f: 'github', u: 'github.com' },
+  pdf: { n: 'manual.pdf', f: 'pdf' }, bolo: { n: 'Clube do Bolo', f: 'bolo' }, vo: { n: 'Receitas da Vó', f: 'vo' },
+  pombo: { n: 'O Pombo-Correio', f: 'pombo', u: 'opombocorreio.blog' },
+};
+const WEB4 = [SITE.wiki, SITE.reddit, SITE.yt, SITE.gh];
+const siteSrc = s => `img/sites/${s.f}.svg`;
+const siteTag = s => `<span class="site"><img src="${siteSrc(s)}" alt="">${s.n}</span>`;
+const _siteImg = {};
+function siteImg(s) { if (!_siteImg[s.f]) { const i = new Image(); i.src = siteSrc(s); _siteImg[s.f] = i; } return _siteImg[s.f]; }
+// desenha o logo do site dentro de um quadrado de lado L centrado em (x, y), mantendo a proporção
+function drawSite(c, s, x, y, L) { const im = siteImg(s); if (!im.complete || !im.naturalWidth) return; const k = Math.min(L / im.naturalWidth, L / im.naturalHeight); c.drawImage(im, x - im.naturalWidth * k / 2, y - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k); }
 const PENTA = ['C4', 'D4', 'E4', 'G4', 'A4', 'C5', 'D5', 'E5', 'G5', 'A5', 'C6'];
 
 // ============================================================ motor do deck

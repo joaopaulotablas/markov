@@ -66,7 +66,7 @@
       <p class="small" id="spamMsg" style="margin-top:16px"></p>
     </div>
   </div>
-  <aside class="notes">[1,5 min] Arraste o controle: com umas 60 repetições escondidas a loja já passa a enciclopédia. Depois troque para “Ranking por links”: a loja despenca, porque ninguém aponta para ela, e repetir palavras não muda isso. Essa é a virada de 1998.</aside>
+  <aside class="notes">[1,5 min] Arraste o controle: com umas 60 repetições escondidas a loja já passa a Wikipédia. Depois troque para “Ranking por links”: a loja despenca, porque ninguém aponta para ela, e repetir palavras não muda isso. Essa é a virada de 1998.</aside>
 </section>
 
 <section class="slide" id="mensageiro" data-act="0" data-title="O mensageiro aleatório" data-demo="messenger">
@@ -468,17 +468,17 @@
   <h2>Como a reputação se forma</h2>
   <div class="grid2" style="grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);margin-top:6px">
     <div class="col">
-      <div class="card"><span class="label">Regra 1 · Quem recomenda importa</span><p>Um link de uma enciclopédia muito citada vale muito mais que um link de um blog isolado.</p></div>
-      <div class="card"><span class="label">Regra 2 · Quem cita muitos divide o voto</span><p>Se uma página tem importância $r_j$ e aponta para 3 sites, cada um recebe só $r_j/3$.</p></div>
+      <div class="card"><span class="label">Regra 1 · Quem recomenda importa</span><p>Um link da <span class="site"><img src="img/sites/wikipedia.svg" alt="">Wikipédia</span>, citada por milhões de páginas, vale muito mais que um link do <span class="site"><img src="img/sites/pombo.svg" alt="">O Pombo-Correio</span>, um blog de bairro que quase ninguém cita.</p></div>
+      <div class="card"><span class="label">Regra 2 · Quem cita muitos divide o voto</span><p>Se uma página tem importância $r_j$ e aponta para 3 sites, cada um recebe só $r_j/3$. Um link da Wikipédia numa página com 3 links vale um terço do que valeria sozinho.</p></div>
       <p class="note">Minha nota depende da nota de quem aponta para mim, que depende de quem aponta para eles… Em matriz, esse ciclo vira $r = Hr$.</p>
     </div>
     <div class="card" style="padding:18px 22px">
-      <div class="ctl" style="justify-content:space-between"><div class="seg" id="vtSrc"><button class="on" data-r="0.30">Fonte: enciclopédia (r = 0,30)</button><button data-r="0.02">Fonte: blog isolado (r = 0,02)</button></div></div>
+      <div class="ctl" style="justify-content:space-between"><div class="seg" id="vtSrc"><button class="on" data-r="0.30" data-s="wiki"><span class="site"><img src="img/sites/wikipedia.svg" alt="">Wikipédia (r = 0,30)</span></button><button data-r="0.02" data-s="pombo"><span class="site"><img src="img/sites/pombo.svg" alt="">O Pombo-Correio (r = 0,02)</span></button></div></div>
       <div class="fig" id="vtFig" style="height:440px"><canvas></canvas></div>
       <div class="range"><label for="vtK">links saindo da fonte</label><input type="range" id="vtK" min="1" max="6" step="1" value="1"><output id="vtKO">1</output></div>
     </div>
   </div>
-  <aside class="notes">[1,0 min] Com 1 link, o alvo recebe 100% do voto. Suba para 3: cada alvo recebe um terço. Troque a fonte para o blog: o mesmo link quase não pesa. As duas regras juntas são a equação $r = Hr$.</aside>
+  <aside class="notes">[1,0 min] Fonte Wikipédia com 1 link: o alvo recebe todo o voto. Suba para 3: cada alvo recebe um terço. Troque a fonte para O Pombo-Correio (blog fictício, quase ninguém aponta para ele): o mesmo link quase não pesa. As duas regras juntas são a equação $r = Hr$.</aside>
 </section>
 
 <section class="slide" id="miniweb" data-act="4" data-title="Monte a mini web" data-demo="miniweb">
@@ -497,7 +497,7 @@
     </div>
   </div>
     <p class="source">Exemplo da mini web: ANTON; RORRES (2012), seção 10.6.</p>
-  <aside class="notes">[2,0 min] Leia em voz alta: a coluna 1 de $H$ tem 1/3 nas linhas 2, 3 e 4, porque a Página 1 tem 3 links. Depois deixe alguém da turma sugerir um link novo e clique: as matrizes e as notas mudam na hora. Volte ao exemplo do Anton antes de seguir.</aside>
+  <aside class="notes">[2,0 min] A mini web: 1 = Wikipédia, 2 = Reddit, 3 = YouTube, 4 = GitHub. A Wikipédia aponta para os outros três; o Reddit aponta para YouTube e GitHub; o YouTube só para a Wikipédia; o GitHub para Wikipédia e YouTube. Leia em voz alta: a coluna 1 de $H$ tem 1/3 nas linhas 2, 3 e 4, porque a Wikipédia tem 3 links. Depois deixe alguém da turma sugerir um link novo e clique: as matrizes e as notas mudam na hora. Volte ao exemplo do Anton antes de seguir.</aside>
 </section>
 
 <section class="slide" id="rhr" data-act="4" data-title="r = Hr e a surpresa" data-demo="steps">
@@ -507,14 +507,14 @@
     <div class="col">
       <div class="eq-big">$$r_i=\sum_{j\to i}\frac{r_j}{\text{saída}(j)} \;\Longrightarrow\; \mathbf{r = H\,r}$$</div>
       <p class="lead">É a mesma equação de equilíbrio $P\pi=\pi$ do Ato 3.</p>
-      <div class="note" data-step="1"><b>Surpresa:</b> a Página 3 recebe mais links (3) e fica em 2º. A Página 1 recebe só 2 e fica em 1º, porque a Página 3 entrega a ela <b>todo</b> o seu voto.</div>
+      <div class="note" data-step="1"><b>Surpresa:</b> o YouTube recebe mais links (3) e fica em 2º. A Wikipédia recebe só 2 e fica em 1º, porque o YouTube entrega a ela <b>todo</b> o seu voto.</div>
     </div>
     <table class="t rank">
       <tr><th>posição</th><th>página</th><th>links recebidos</th><th>nota exata $r$</th></tr>
-      <tr><td>1º</td><td class="sans">Página 1</td><td>2</td><td><b>38,7%</b> <span class="small">(12/31)</span></td></tr>
-      <tr><td>2º</td><td class="sans">Página 3</td><td>3</td><td>29,0% <span class="small">(9/31)</span></td></tr>
-      <tr><td>3º</td><td class="sans">Página 4</td><td>2</td><td>19,4% <span class="small">(6/31)</span></td></tr>
-      <tr><td>4º</td><td class="sans">Página 2</td><td>1</td><td>12,9% <span class="small">(4/31)</span></td></tr>
+      <tr><td>1º</td><td class="sans"><span class="site"><img src="img/sites/wikipedia.svg" alt="">Wikipédia</span></td><td>2</td><td><b>38,7%</b> <span class="small">(12/31)</span></td></tr>
+      <tr><td>2º</td><td class="sans"><span class="site"><img src="img/sites/youtube.svg" alt="">YouTube</span></td><td>3</td><td>29,0% <span class="small">(9/31)</span></td></tr>
+      <tr><td>3º</td><td class="sans"><span class="site"><img src="img/sites/github.svg" alt="">GitHub</span></td><td>2</td><td>19,4% <span class="small">(6/31)</span></td></tr>
+      <tr><td>4º</td><td class="sans"><span class="site"><img src="img/sites/reddit.svg" alt="">Reddit</span></td><td>1</td><td>12,9% <span class="small">(4/31)</span></td></tr>
     </table>
   </div>
   <aside class="notes">[1,5 min] Mostre a tabela e então revele a surpresa: contar links não basta, importa de quem vêm. Guarde estes quatro números: 38,7, 29,0, 19,4 e 12,9. Eles voltam na caminhada e no último slide.</aside>
@@ -532,7 +532,7 @@
       <div class="ctl"><button class="btn primary" id="sfGo">Iniciar caminhada</button><button class="btn" id="sf1k">+1.000 cliques</button><button class="btn" id="sfReset">Zerar</button></div>
     </div>
   </div>
-  <aside class="notes">[3,0 min] Inicie a caminhada e deixe a turma ouvir: cada página tem sua nota musical; a Página 1 toca muito mais. Depois “+1.000 cliques” duas ou três vezes: as barras encostam nos traços de 38,7, 12,9, 29,0 e 19,4. Ponte: essa web era comportada. E a internet real?</aside>
+  <aside class="notes">[3,0 min] Inicie a caminhada e deixe a turma ouvir: cada site tem sua nota musical; a Wikipédia toca muito mais. Depois “+1.000 cliques” duas ou três vezes: as barras encostam nos traços de 38,7, 12,9, 29,0 e 19,4. Ponte: essa web era comportada. E a internet real?</aside>
 </section>
 
 <section class="slide" id="armadilhas" data-act="4" data-title="Armadilhas da web real" data-demo="traps">
@@ -547,12 +547,12 @@
       <div class="ctl"><button class="btn primary" id="trGo">Soltar o mensageiro</button></div>
     </div>
   </div>
-  <aside class="notes">[1,0 min] No beco sem saída (um PDF sem links) o mensageiro para: a coluna de $H$ é toda zero. Na ilha, ele entra e nunca mais sai; o som repete as mesmas duas notas. As duas situações quebram Perron–Frobenius.</aside>
+  <aside class="notes">[1,0 min] No beco sem saída (o YouTube aponta para um manual.pdf, que não tem links) o mensageiro para: a coluna de $H$ é toda zero. Na ilha (Clube do Bolo e Receitas da Vó, dois sites fictícios que só apontam um para o outro), ele entra e nunca mais sai; o som repete as mesmas duas notas. As duas situações quebram Perron–Frobenius.</aside>
 </section>
 
 <section class="slide" id="google" data-act="4" data-title="Simulação 6 · Matriz Google" data-demo="google">
   <div class="kicker">Ato 4 · Anton 10.6 · O conserto</div>
-  <h2>A matriz Google: teletransporte com $\alpha = 0{,}85$</h2>
+  <h2>A matriz <img class="h-logo" src="img/sites/google.svg" alt="Google">: teletransporte com $\alpha = 0{,}85$</h2>
   <div class="grid2" style="grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);margin-top:0">
     <div class="fig" id="ggFig" style="height:560px"><canvas></canvas></div>
     <div class="col" style="gap:12px">
@@ -637,7 +637,7 @@
   </div>
   <p class="note" id="enMsg" style="margin-top:16px;font-size:20px"></p>
   <p class="source">Fontes: BRIN; PAGE (1998); GYÖNGYI; GARCIA-MOLINA; PEDERSEN (2004).</p>
-  <aside class="notes">[2,0 min] À esquerda, só contando palavras, a loja vence porque repete “markov” 180 vezes. À direita, o placar é relevância do texto vezes PageRank: as páginas muito citadas (universidade e enciclopédia) assumem o topo e a loja some do top 5, porque ninguém aponta para ela. Agora ligue a fazenda de links: a loja cria 20 páginas falsas que só apontam para ela. O PageRank dela salta para cerca de 21% e ela volta ao 1º lugar. Seja honesto aqui: essa é uma fraqueza real do PageRank puro. Cada página falsa recebe a cota mínima de teletransporte e entrega tudo à loja; 20 delas somam muito. Por isso os buscadores combinam o PageRank com detecção de spam, como o TrustRank (2004), que parte de páginas confiáveis e não deixa a confiança fluir para fazendas. Ponte para o Ato 6.</aside>
+  <aside class="notes">[2,0 min] À esquerda, só contando palavras, a loja vence porque repete “markov” 180 vezes. À direita, o placar é relevância do texto vezes PageRank: as páginas muito citadas (universidade e Wikipédia) assumem o topo e a loja some do top 5, porque ninguém aponta para ela. Agora ligue a fazenda de links: a loja cria 20 páginas falsas que só apontam para ela. O PageRank dela salta para cerca de 21% e ela volta ao 1º lugar. Seja honesto aqui: essa é uma fraqueza real do PageRank puro. Cada página falsa recebe a cota mínima de teletransporte e entrega tudo à loja; 20 delas somam muito. Por isso os buscadores combinam o PageRank com detecção de spam, como o TrustRank (2004), que parte de páginas confiáveis e não deixa a confiança fluir para fazendas. Ponte para o Ato 6.</aside>
 </section>
 
 <!-- ============================== ATO 6 ============================== -->
@@ -794,7 +794,7 @@ print(x.round(<span class="n">3</span>))  <span class="c"># [0.368 0.142 0.288 0
     <div class="card tint credits"><span class="label">Créditos de mídia</span>
       <p>Trilha do filme: composição original; a melodia é sorteada por uma cadeia de Markov. Piano: Salamander Grand Piano, Alexander Holm (CC BY 3.0). Cordas: amostras de <em>tonejs-instruments</em>. Pads e coro: FluidR3 GM (MIT).</p>
       <p>Fotos: Wikimedia Commons. São Petersburgo, Branson DeCou (domínio público); Stanford, King of Hearts (CC BY-SA 3.0); Sounion, Oleksandr Troitskyi (CC BY-SA 4.0); busto de Zeus de Otricoli, Museus Vaticanos.</p>
-      <p>Terra: texturas do repositório three.js (dados NASA). Placar do Brasileirão: CBF, Série A 2024. Lutadores: modelos 3D do jogo UnDFight Remake, feito pelo grupo.</p>
+      <p>Terra: texturas do repositório three.js (dados NASA). Placar do Brasileirão: CBF, Série A 2024. Lutadores: modelos 3D do jogo UnDFight Remake, feito pelo grupo. Logos de sites: Simple Icons e SVG Logos (CC0), só para fins didáticos; Pombo-Correio, Clube do Bolo e Receitas da Vó são fictícios.</p>
     </div>
   </div>
   <aside class="notes">[0,5 min] Referências e créditos das mídias usadas no filme e nos slides.</aside>
@@ -805,5 +805,5 @@ print(x.round(<span class="n">3</span>))  <span class="c"># [0.368 0.142 0.288 0
   <div class="oly-ui">
     <div class="oly-ctl"><button class="btn" id="olyPause">Pausar</button><button class="btn" id="olyFast">Acelerar</button><span class="small num" id="olyN"></span></div>
   </div>
-  <aside class="notes">[livre] Deixe esta tela aberta para perguntas. É a mesma mini web do Ato 4, agora no Olimpo: Zeus = Página 1, Apolo = Página 2, Atena = Página 3, Poseidon = Página 4. Hermes leva o recado seguindo os links; as barras de visitas convergem para 38,7%, 12,9%, 29,0% e 19,4%. Clique num deus para mandar Hermes até ele; passe o mouse sobre os retratos para espalhar as letras. Perguntas prováveis: por que α = 0,85; página nova sem links (recebe ao menos (1−α)/n); o Google ainda usa PageRank (sim, como um entre centenas de sinais); colunas vs linhas (basta transpor $P$).</aside>
+  <aside class="notes">[livre] Deixe esta tela aberta para perguntas. É a mesma mini web do Ato 4, agora no Olimpo: Zeus = Wikipédia, Apolo = Reddit, Atena = YouTube, Poseidon = GitHub. Hermes leva o recado seguindo os links; as barras de visitas convergem para 38,7%, 12,9%, 29,0% e 19,4%. Clique num deus para mandar Hermes até ele; passe o mouse sobre os retratos para espalhar as letras. Perguntas prováveis: por que α = 0,85; página nova sem links (recebe ao menos (1−α)/n); o Google ainda usa PageRank (sim, como um entre centenas de sinais); colunas vs linhas (basta transpor $P$).</aside>
 </section>

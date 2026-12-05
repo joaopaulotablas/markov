@@ -128,8 +128,8 @@ DEMOS.perron = {
 // ============================================================ voto de peso e voto dividido
 DEMOS.votes = {
   init(sl) {
-    this.host = $('#vtFig', sl); this.cv = $('canvas', this.host); this.r = .3; this.k = 1; this.parts = [];
-    $$('#vtSrc button', sl).forEach(b => b.onclick = () => { $$('#vtSrc button', sl).forEach(x => x.classList.toggle('on', x === b)); this.r = +b.dataset.r; SND.tick(.1); });
+    this.host = $('#vtFig', sl); this.cv = $('canvas', this.host); this.r = .3; this.k = 1; this.parts = []; this.src = SITE.wiki;
+    $$('#vtSrc button', sl).forEach(b => b.onclick = () => { $$('#vtSrc button', sl).forEach(x => x.classList.toggle('on', x === b)); this.r = +b.dataset.r; this.src = SITE[b.dataset.s]; SND.tick(.1); });
     const k = $('#vtK', sl); k.oninput = () => { rangeFill(k); this.k = +k.value; $('#vtKO', sl).textContent = this.k; SND.note(PENTA[this.k + 2], .3); };
   },
   enter(sl) {
@@ -145,7 +145,7 @@ DEMOS.votes = {
       for (const p of this.parts) { p.t += dt * .9; const t = T[p.i], u = p.t; const x = (1 - u) ** 3 * (S[0] + 60) + 3 * (1 - u) ** 2 * u * w * .5 + 3 * (1 - u) * u * u * w * .5 + u ** 3 * (t[0] - 50); const y = (1 - u) ** 3 * S[1] + 3 * (1 - u) ** 2 * u * S[1] + 3 * (1 - u) * u * u * t[1] + u ** 3 * t[1]; c.fillStyle = 'rgba(217,119,87,.85)'; c.beginPath(); c.arc(x, y, 4, 0, 7); c.fill(); }
       const rs = 40 + 160 * this.r;
       c.fillStyle = COL.clayS; c.strokeStyle = COL.clay; c.lineWidth = 2; c.beginPath(); c.arc(S[0], S[1], Math.min(110, rs * .5 + 30), 0, 7); c.fill(); c.stroke();
-      c.fillStyle = COL.ink; c.textAlign = 'center'; c.font = '400 28px Newsreader'; c.fillText('r = ' + dec(this.r, 2), S[0], S[1] + 10);
+      const R0 = Math.min(110, rs * .5 + 30); drawSite(c, this.src, S[0], S[1] - 8, R0 * 1.05); c.fillStyle = COL.ink; c.textAlign = 'center'; c.font = '700 16px "Plus Jakarta Sans"'; c.fillText(this.src.n, S[0], S[1] + R0 + 26); c.font = '400 24px Newsreader'; c.fillText('r = ' + dec(this.r, 2), S[0], S[1] + R0 + 54);
       T.forEach(t => { const got = this.r / k; c.fillStyle = COL.card; c.strokeStyle = COL.ink; c.lineWidth = 1.5; const rr = 26 + 90 * got; c.beginPath(); c.arc(t[0], t[1], Math.min(rr, k > 3 ? 34 : 60), 0, 7); c.fill(); c.stroke(); c.fillStyle = COL.ink; c.font = '400 24px Newsreader'; c.fillText('+' + dec(got, 3), t[0] + (k > 3 ? 96 : 120), t[1] + 8); });
     });
   },
@@ -178,7 +178,7 @@ DEMOS.miniweb = {
       const a2 = [a[0] + ux * 58, a[1] + uy * 58], b2 = [b[0] - ux * 62, b[1] - uy * 62]; const m = [(a2[0] + b2[0]) / 2 - uy * 26, (a2[1] + b2[1]) / 2 + ux * 26];
       el('path', { d: `M${a2[0]} ${a2[1]} Q${m[0]} ${m[1]} ${b2[0]} ${b2[1]}`, fill: 'none', stroke: this.sel === j ? COL.clay : COL.ink2, 'stroke-width': this.sel === j ? 3 : 2, 'marker-end': 'url(#mwa)' }, s);
     }
-    P.forEach((p, i) => { const g = el('g', { 'data-n': i, style: 'cursor:pointer' }, s); el('circle', { cx: p[0], cy: p[1], r: 52, fill: this.sel === i ? COL.clayS : COL.card, stroke: this.sel === i ? COL.clay : COL.ink, 'stroke-width': 2 }, g); const t = el('text', { x: p[0], y: p[1] + 14, 'text-anchor': 'middle', 'font-size': 40, 'font-family': 'Newsreader', fill: COL.ink }, g); t.textContent = i + 1; });
+    P.forEach((p, i) => { const g = el('g', { 'data-n': i, style: 'cursor:pointer' }, s); el('circle', { cx: p[0], cy: p[1], r: 52, fill: this.sel === i ? COL.clayS : '#fff', stroke: this.sel === i ? COL.clay : COL.ink, 'stroke-width': 2 }, g); el('image', { href: siteSrc(WEB4[i]), x: p[0] - 32, y: p[1] - 32, width: 64, height: 64, preserveAspectRatio: 'xMidYMid meet' }, g); const t = el('text', { x: p[0], y: p[1] + (p[1] < h / 2 ? -64 : 82), 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, 'font-family': 'Plus Jakarta Sans', fill: COL.ink }, g); t.textContent = (i + 1) + ' · ' + WEB4[i].n; });
     const A = Array.from({ length: n }, () => Array(n).fill(0)); for (let j = 0; j < n; j++) for (const i of this.outs[j]) A[i][j] = 1;
     const H = LA.hyper(n, this.outs, false);
     const frac = v => v === 0 ? '0' : v === 1 ? '1' : `\\tfrac{1}{${Math.round(1 / v)}}`;
@@ -186,15 +186,15 @@ DEMOS.miniweb = {
     $('#mwH', sl).innerHTML = tex(`\\begin{bmatrix}${H.map(r => r.map(frac).join('&')).join('\\\\')}\\end{bmatrix}`);
     const dang = [0, 1, 2, 3].filter(j => !this.outs[j].length);
     const r = LA.powerIt(LA.google(n, this.outs, .9999), 3000);
-    $('#mwR', sl).innerHTML = r.map((v, i) => `<div class="bar"><span>Página ${i + 1}</span><div class="tr"><div class="fl" style="width:${v * 100 / Math.max(...r)}%;${v === Math.max(...r) ? 'background:var(--clay)' : ''}"></div></div><output>${pct(v)}</output></div>`).join('');
-    $('#mwMsg', sl).textContent = dang.length ? `Página ${dang.map(d => d + 1).join(', ')} sem links: coluna de H zerada (beco sem saída, visto adiante).` : (this.sel !== null ? `Página ${this.sel + 1} selecionada: clique no destino.` : '');
+    $('#mwR', sl).innerHTML = r.map((v, i) => `<div class="bar"><span>${siteTag(WEB4[i])}</span><div class="tr"><div class="fl" style="width:${v * 100 / Math.max(...r)}%;${v === Math.max(...r) ? 'background:var(--clay)' : ''}"></div></div><output>${pct(v)}</output></div>`).join('');
+    $('#mwMsg', sl).textContent = dang.length ? `${dang.map(d => WEB4[d].n).join(', ')} sem links: coluna de H zerada (beco sem saída, visto adiante).` : (this.sel !== null ? `${WEB4[this.sel].n} selecionado: clique no destino.` : '');
   },
 };
 
 // ============================================================ caminhante genérico (canvas) para 4 a 6 páginas
 function webCanvas(host, opts) {
-  const o = Object.assign({ pos: POS4, labels: null, img: 'img/hermes.png' }, opts);
-  const W = { host, cv: $('canvas', host), outs: o.outs, n: o.pos.length, cur: 0, from: 0, t: 1, tele: false, visits: Array(o.pos.length).fill(0), total: 0, img: new Image(), notes: o.notes };
+  const o = Object.assign({ pos: POS4, sites: WEB4, img: 'img/hermes.png' }, opts);
+  const W = { sites: o.sites, host, cv: $('canvas', host), outs: o.outs, n: o.pos.length, cur: 0, from: 0, t: 1, tele: false, visits: Array(o.pos.length).fill(0), total: 0, img: new Image(), notes: o.notes };
   W.img.src = o.img;
   W.draw = (c, w, h, extra = {}) => {
     const P = o.pos.map(p => [p[0] * w, p[1] * h]); c.clearRect(0, 0, w, h);
@@ -204,10 +204,10 @@ function webCanvas(host, opts) {
     P.forEach((p, i) => {
       const share = W.visits[i] / tot, r = 44 + (extra.grow ? 40 * Math.sqrt(share) : 0);
       const isl = extra.island && extra.island.includes(i);
-      c.fillStyle = i === W.cur ? COL.clayS : (isl ? '#EEE7DA' : COL.card); c.strokeStyle = i === W.cur ? COL.clay : COL.ink; c.lineWidth = 2;
+      c.fillStyle = i === W.cur ? COL.clayS : (isl ? '#EEE7DA' : '#fff'); c.strokeStyle = i === W.cur ? COL.clay : COL.ink; c.lineWidth = 2;
       c.beginPath(); c.arc(p[0], p[1], r, 0, 7); c.fill(); c.stroke();
-      c.fillStyle = COL.ink; c.font = '400 36px Newsreader'; c.textAlign = 'center'; c.fillText(o.labels ? o.labels[i] : i + 1, p[0], p[1] + 12);
-      if (!(W.outs[i] || []).length) { c.fillStyle = COL.clayD; c.font = '700 13px "Plus Jakarta Sans"'; c.fillText('PDF · sem links', p[0], p[1] + r + 22); }
+      drawSite(c, o.sites[i], p[0], p[1], r * 1.2); c.fillStyle = COL.ink; c.font = '700 15px "Plus Jakarta Sans"'; c.textAlign = 'center'; c.fillText(o.sites[i].n, p[0], p[1] + r + 20);
+      if (!(W.outs[i] || []).length) { c.fillStyle = COL.clayD; c.font = '700 13px "Plus Jakarta Sans"'; c.fillText('sem links', p[0], p[1] + r + 38); }
     });
     const a = P[W.from], b = P[W.cur], k = eio(clamp(W.t / .4));
     if (W.tele && W.t < .5) { c.setLineDash([4, 7]); c.strokeStyle = COL.clay; c.lineWidth = 2; c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke(); c.setLineDash([]); }
@@ -237,7 +237,7 @@ DEMOS.surfer = {
     $('#sfReset', sl).onclick = () => { this.W.visits = [0, 0, 0, 0]; this.W.total = 0; this.bars(sl); };
     this.bars(sl);
   },
-  bars(sl) { const W = this.W, v = W.visits.map(x => x / Math.max(1, W.total)); $('#sfBars', sl).innerHTML = barsHTML(['Página 1', 'Página 2', 'Página 3', 'Página 4'], v, this.R, W.cur); $('#sfN', sl).textContent = W.total.toLocaleString('pt-BR'); },
+  bars(sl) { const W = this.W, v = W.visits.map(x => x / Math.max(1, W.total)); $('#sfBars', sl).innerHTML = barsHTML(WEB4.map(siteTag), v, this.R, W.cur); $('#sfN', sl).textContent = W.total.toLocaleString('pt-BR'); },
   enter(sl) {
     const { c, w, h } = canvasFit(this.W.cv, this.W.host); let acc = 0;
     this.stop = loop(dt => { this.W.t += dt; if (this.run) { acc += dt; if (acc > .42) { acc = 0; this.W.hop(this.H); this.bars(sl); } } this.W.draw(c, w, h, { grow: true }); });
@@ -249,8 +249,9 @@ DEMOS.surfer = {
 const POS6 = [[.18, .2], [.58, .14], [.62, .52], [.2, .6], [.86, .82], [.5, .88]];
 const DEAD = { 0: [1, 2, 3], 1: [2, 3], 2: [0, 4], 3: [0, 2], 4: [] };
 const ISL = { 0: [1, 2, 3], 1: [2, 3], 2: [0, 4], 3: [0, 2], 4: [5], 5: [4] };
+const WEB6I = [...WEB4, SITE.bolo, SITE.vo];
 DEMOS.traps = {
-  TXT: { dead: 'A Página 5 é um PDF sem links. Quando o mensageiro chega lá, não tem para onde ir: a coluna de $H$ é zero e a cadeia simplesmente para.', island: 'As Páginas 5 e 6 só apontam uma para a outra. Quem entra nunca mais sai: a ilha suga toda a importância.' },
+  TXT: { dead: 'O YouTube aponta para um <b>manual.pdf</b>, e um PDF não tem links. Quando o mensageiro chega lá, não tem para onde ir: a coluna de $H$ é zero e a cadeia simplesmente para.', island: 'O <b>Clube do Bolo</b> e as <b>Receitas da Vó</b> só apontam um para o outro. Quem entra nunca mais sai: a ilha suga toda a importância.' },
   init(sl) {
     this.mode = 'dead';
     $$('#trMode button', sl).forEach(b => b.onclick = () => { $$('#trMode button', sl).forEach(x => x.classList.toggle('on', x === b)); this.mode = b.dataset.m; this.setup(sl); });
@@ -259,13 +260,13 @@ DEMOS.traps = {
   },
   setup(sl) {
     const outs = this.mode === 'dead' ? DEAD : ISL, n = this.mode === 'dead' ? 5 : 6;
-    this.W = webCanvas($('#trFig', sl), { outs, pos: POS6.slice(0, n), notes: ['C5', 'E4', 'G4', 'A4', 'D5', 'G5'] });
+    this.W = webCanvas($('#trFig', sl), { outs, pos: POS6.slice(0, n), sites: this.mode === 'dead' ? [...WEB4, SITE.pdf] : WEB6I, notes: ['C5', 'E4', 'G4', 'A4', 'D5', 'G5'] });
     this.H = LA.hyper(n, outs, false); this.run = false; this.stuck = 0;
     $('#trTxt', sl).innerHTML = this.TXT[this.mode].replace(/\$(.+?)\$/g, (_, x) => tex(x));
     this.bars(sl);
     if (this.active) this.enter(sl);
   },
-  bars(sl) { const W = this.W, n = W.n, v = W.visits.map(x => x / Math.max(1, W.total)); $('#trBars', sl).innerHTML = barsHTML(Array.from({ length: n }, (_, i) => 'Página ' + (i + 1)), v, null, W.cur); },
+  bars(sl) { const W = this.W, n = W.n, v = W.visits.map(x => x / Math.max(1, W.total)); $('#trBars', sl).innerHTML = barsHTML(W.sites.map(siteTag), v, null, W.cur); },
   enter(sl) {
     this.active = true; this.stop && this.stop();
     const { c, w, h } = canvasFit(this.W.cv, this.W.host); let acc = 0;
@@ -285,13 +286,13 @@ DEMOS.google = {
     const a = $('#ggA', sl); this.alpha = .85;
     a.oninput = () => { rangeFill(a); this.alpha = +a.value; this.calc(sl); };
     $('#ggGo', sl).onclick = () => { this.run = !this.run; $('#ggGo', sl).textContent = this.run ? 'Pausar' : 'Caminhar'; SND.init(); };
-    this.W = webCanvas($('#ggFig', sl), { outs: ISL, pos: POS6, notes: ['C5', 'E4', 'G4', 'A4', 'D5', 'G5'] });
+    this.W = webCanvas($('#ggFig', sl), { outs: ISL, pos: POS6, sites: WEB6I, notes: ['C5', 'E4', 'G4', 'A4', 'D5', 'G5'] });
     this.calc(sl);
   },
   calc(sl) {
     $('#ggAO', sl).textContent = dec(this.alpha, 2);
     this.G = LA.google(6, ISL, this.alpha); this.pr = LA.powerIt(this.G, 600);
-    $('#ggBars', sl).innerHTML = barsHTML(['Página 1', 'Página 2', 'Página 3', 'Página 4', 'Página 5 (ilha)', 'Página 6 (ilha)'], this.pr, null, this.W.cur);
+    $('#ggBars', sl).innerHTML = barsHTML(WEB6I.map(siteTag), this.pr, null, this.W.cur);
     const isl = this.pr[4] + this.pr[5];
     $('#ggTxt', sl).innerHTML = `A ilha fica com <b>${pct(isl)}</b> da importância · ${tex('|\\lambda_2| \\le \\alpha = ' + decT(this.alpha, 2))}`;
   },
@@ -363,7 +364,7 @@ DEMOS.power = {
 // ============================================================ mini buscador
 DEMOS.engine = {
   PG: [
-    { u: 'enciclopedia.org/markov', t: 'Enciclopédia: Cadeias de Markov e PageRank', w: { markov: 14, matriz: 6, grafo: 4 }, o: [1, 2, 4] },
+    { u: 'pt.wikipedia.org/wiki/Cadeias_de_Markov', site: 'wiki', t: 'Wikipédia: Cadeias de Markov e PageRank', w: { markov: 14, matriz: 6, grafo: 4 }, o: [1, 2, 4] },
     { u: 'universidade.edu/alglin', t: 'Notas de aula: autovetores e matriz estocástica', w: { markov: 9, matriz: 12, grafo: 3 }, o: [0, 5] },
     { u: 'wiki-mat.org/grafos', t: 'Wiki de Matemática: grafos dirigidos', w: { markov: 2, matriz: 3, grafo: 15 }, o: [0, 1] },
     { u: 'blog-da-ana.net/resumo', t: 'Resumo da Ana para a prova de Álgebra', w: { markov: 6, matriz: 5, grafo: 2 }, o: [0, 1, 2] },
@@ -383,7 +384,7 @@ DEMOS.engine = {
     const outs = this.PG.map(p => p.o.slice()); for (let i = 0; i < F; i++) outs.push([7]);
     const pr = LA.powerIt(LA.google(n, outs, .85), 300);
     const rows = this.PG.map((p, i) => ({ ...p, tf: p.w[this.q], pr: pr[i] }));
-    const li = r => `<li class="${r.spam ? 'spam' : ''}"><div><div class="u">${r.u}</div><div class="t">${esc(r.t)}</div></div><div class="s">${r.s}</div></li>`;
+    const li = r => `<li class="${r.spam ? 'spam' : ''}"><div><div class="u">${r.site ? `<img class="fav" src="${siteSrc(SITE[r.site])}" alt="">` : ''}${r.u}</div><div class="t">${esc(r.t)}</div></div><div class="s">${r.s}</div></li>`;
     const byW = rows.slice().sort((a, b) => b.tf - a.tf).slice(0, 5).map(r => li({ ...r, s: r.tf + '× “' + this.q + '”' }));
     const byP = rows.map(r => ({ ...r, sc: (1 + Math.log(1 + r.tf)) * r.pr })).sort((a, b) => b.sc - a.sc).slice(0, 5).map(r => li({ ...r, s: 'PR ' + pct(r.pr) }));
     $('#enWords', sl).innerHTML = byW.join(''); $('#enPR', sl).innerHTML = byP.join('');

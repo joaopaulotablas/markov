@@ -61,12 +61,12 @@ DEMOS.search = {
   R: [
     { u: 'compre-agora.biz/markov', d: 'Site comercial · repete “markov” no rodapé' },
     { u: 'universidade.edu/alglin', d: 'Notas de aula de Álgebra Linear' },
-    { u: 'enciclopedia.org/markov', d: 'Verbete citado por dezenas de cursos' },
+    { u: 'pt.wikipedia.org/wiki/Cadeias_de_Markov', d: 'Verbete da Wikipédia citado por dezenas de cursos', s: 'wiki' },
     { u: 'blog-da-ana.net/resumo', d: 'Resumo de uma estudante, poucas visitas' },
   ],
   init(sl) {
     const box = $('#sres', sl);
-    box.innerHTML = this.R.map((r, i) => `<div class="res" data-i="${i}"><span class="pos">?</span><div><div class="u">${r.u}</div><div class="d">${r.d}</div></div></div>`).join('');
+    box.innerHTML = this.R.map((r, i) => `<div class="res" data-i="${i}"><span class="pos">?</span><div><div class="u">${r.s ? `<img class="fav" src="${siteSrc(SITE[r.s])}" alt="">` : ''}${r.u}</div><div class="d">${r.d}</div></div></div>`).join('');
     this.order = [0, 1, 2, 3]; this.place();
     $('#sshuffle', sl).onclick = () => { for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.order[i], this.order[j]] = [this.order[j], this.order[i]]; } this.place(); SND.whoosh(.1); };
   },
@@ -80,10 +80,10 @@ DEMOS.search = {
 
 // ============================================================ spam de palavras
 DEMOS.spam = {
-  P: [{ n: 'enciclopedia.org', w: 14, l: .41 }, { n: 'universidade.edu', w: 9, l: .33 }, { n: 'blog-da-ana.net', w: 6, l: .16 }, { n: 'compre-agora.biz', w: 3, l: .03, spam: true }],
+  P: [{ n: 'pt.wikipedia.org', s: 'wiki', w: 14, l: .41 }, { n: 'universidade.edu', w: 9, l: .33 }, { n: 'blog-da-ana.net', w: 6, l: .16 }, { n: 'compre-agora.biz', w: 3, l: .03, spam: true }],
   init(sl) {
     this.mode = 'words';
-    $('#spamBars', sl).innerHTML = this.P.map((p, i) => `<div class="bar" data-i="${i}"><span>${p.n}</span><div class="tr"><div class="fl" style="${p.spam ? 'background:var(--clay)' : ''}"></div></div><output></output></div>`).join('');
+    $('#spamBars', sl).innerHTML = this.P.map((p, i) => `<div class="bar" data-i="${i}"><span>${p.s ? siteTag({ ...SITE[p.s], n: p.n }) : p.n}</span><div class="tr"><div class="fl" style="${p.spam ? 'background:var(--clay)' : ''}"></div></div><output></output></div>`).join('');
     const inp = $('#spamN', sl);
     inp.oninput = () => { rangeFill(inp); this.draw(sl); };
     $$('#spamMode button', sl).forEach(b => b.onclick = () => { $$('#spamMode button', sl).forEach(x => x.classList.toggle('on', x === b)); this.mode = b.dataset.m; this.draw(sl); SND.tick(.1); });
@@ -105,7 +105,7 @@ DEMOS.spam = {
 
 // ============================================================ o mensageiro aleatório (6 páginas)
 DEMOS.messenger = {
-  N: [{ n: 'enciclopédia', x: .48, y: .30 }, { n: 'universidade', x: .16, y: .22 }, { n: 'notícias', x: .82, y: .2 }, { n: 'blog', x: .86, y: .66 }, { n: 'fórum', x: .5, y: .78 }, { n: 'loja', x: .13, y: .7 }],
+  N: [{ n: 'Wikipédia', s: 'wiki', x: .48, y: .30 }, { n: 'universidade', x: .16, y: .22 }, { n: 'notícias', x: .82, y: .2 }, { n: 'blog', x: .86, y: .66 }, { n: 'fórum', x: .5, y: .78 }, { n: 'loja', x: .13, y: .7 }],
   L: { 0: [1, 2, 4], 1: [0, 5], 2: [0, 3], 3: [0, 4], 4: [0, 1, 2], 5: [1] },
   init(sl) {
     this.host = $('#msgFig', sl); this.cv = $('canvas', this.host);
@@ -136,7 +136,7 @@ DEMOS.messenger = {
         const share = this.visits[i] / tot, r = 36 + 70 * Math.sqrt(share);
         c.fillStyle = i === this.cur ? COL.clayS : COL.card; c.strokeStyle = i === this.cur ? COL.clay : 'rgba(31,30,27,.55)'; c.lineWidth = 1.6;
         c.beginPath(); c.arc(P[i][0], P[i][1], r, 0, 7); c.fill(); c.stroke();
-        c.fillStyle = COL.ink; c.font = '400 30px Newsreader'; c.textAlign = 'center'; c.fillText(this.n ? pct(share, 0) : '—', P[i][0], P[i][1] + 10);
+        c.fillStyle = COL.ink; c.font = '400 30px Newsreader'; c.textAlign = 'center'; if (p.s) drawSite(c, SITE[p.s], P[i][0], P[i][1] - r - 26, 34); c.fillText(this.n ? pct(share, 0) : '—', P[i][0], P[i][1] + 10);
         c.fillStyle = COL.muted; c.font = '600 16px "Plus Jakarta Sans"'; c.fillText(p.n, P[i][0], P[i][1] + r + 24);
       });
       // Hermes
