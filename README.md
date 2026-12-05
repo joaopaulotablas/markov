@@ -22,7 +22,7 @@ markov/
 │   ├── build.py           junta src/ em index.html
 │   └── capturar_slides.py captura todos os slides e lista erros de console
 ├── codigo/                A matemática, em Python + NumPy
-│   ├── markov.py          biblioteca: Gauss, P^k, equilíbrio, H, S, G, método das potências, Kac, times
+│   ├── markov.py          biblioteca: Gauss, P^k, equilíbrio, H, S, G, método das potências, torre do UnDFight, times
 │   ├── markov.ipynb       notebook executado, ato por ato, com gráficos
 │   ├── tests/             17 testes (pytest) + conferência cruzada com o JavaScript dos slides
 │   ├── dados/             estrofe de Púchkin, soneto de Camões, 30 jogos do Brasileirão 2024
@@ -61,10 +61,11 @@ jupyter notebook markov.ipynb      # o notebook comentado
 Exemplo rápido:
 
 ```python
+import numpy as np
 import markov as mk
 mk.estacionaria(mk.CLIMA)                      # [0.8333, 0.1667]  -> 5/6 e 1/6
 mk.estacionaria(mk.hiperlinks(4, mk.ANTON))    # [12, 4, 9, 6] / 31
-mk.retorno_kac(mk.matriz_torre(0), mk.CHEFE)   # 12.47 lutas
+mk.sortear_torre("Rochard", np.random.default_rng())   # 6 rivais + Inganeis
 ```
 
 **Refazer a apresentação.** Edite `apresentacao/src/` e rode `python apresentacao/build.py`.
@@ -81,7 +82,7 @@ mk.retorno_kac(mk.matriz_torre(0), mk.CHEFE)   # 12.47 lutas
 | Ato 3 · O equilíbrio (10.5) | 18 a 26 | 13,0 min | praça de 600 pessoas (Pπ = π), três começos, vasos + Gauss, Perron–Frobenius e o porquê da convergência | - Gabriel
 | Ato 4 · A web vira cadeia (10.6) | 27 a 34 | 12,0 min | votos, mini web editável, caminhada, armadilhas, matriz Google | - João Paulo    
 | Ato 5 · Bilhões de páginas (9.3) | 35 a 38 | 5,5 min | método das potências, prova de que o erro cai ×α, mini buscador | - João Paulo
-| Ato 6 · Além do buscador | 39 a 42 | 7,5 min | torre do UnDFight, por que m = 1/π (Kac), Brasileirão 2024 | - Lucas
+| Ato 6 · Além do buscador | 39 a 42 | 7,5 min | torre do UnDFight (cadeia com máscara), por que não há π na torre, Brasileirão 2024 | - Lucas
 | Encerramento | 43 a 47 | 3,0 min | síntese, glossário, código, referências, Olimpo em ASCII | - Lucas
 
 ## Conferência dos números
@@ -94,7 +95,7 @@ Cada número exibido nos slides é recalculado em `codigo/markov.py` e conferido
 | Praça de 600 pessoas | 500 no Sol, 100 na Chuva; saem 50 = entram 50 |
 | Três estados (Sol, Nublado, Chuva) | π = (7/18, 1/3, 5/18) |
 | Mini web do Anton | r = (12, 4, 9, 6)/31 = 38,7%, 12,9%, 29,0%, 19,4% |
-| Torre: chefe | π = 8,02%, volta a cada 12,47 lutas (9,09 com agressividade máxima) |
+| Torre do UnDFight (com Rochard) | 720 ordens possíveis; Jamal na luta 5 em 32,0%, na luta 1 em 5,1%; chefe sempre na 7ª |
 | Brasileirão 2024 | Vasco 4º nos pontos → 2º no PageRank; Flamengo 2º → 4º |
 
 ## Referências (ABNT NBR 6023)
@@ -104,6 +105,8 @@ ANTON, Howard; RORRES, Chris. **Álgebra linear com aplicações**. 10. ed. Port
 BRIN, Sergey; PAGE, Lawrence. The anatomy of a large-scale hypertextual Web search engine. **Computer Networks and ISDN Systems**, v. 30, n. 1-7, p. 107-117, 1998.
 
 BRYAN, Kurt; LEISE, Tanya. The $25,000,000,000 eigenvector: the linear algebra behind Google. **SIAM Review**, v. 48, n. 3, p. 569-581, 2006.
+
+CONFEDERAÇÃO BRASILEIRA DE FUTEBOL. **Campeonato Brasileiro Série A 2024**: tabela de jogos. Rio de Janeiro: CBF, 2024. Disponível em: https://www.cbf.com.br. Acesso em: 30 nov. 2026.
 
 GYÖNGYI, Zoltán; GARCIA-MOLINA, Hector; PEDERSEN, Jan. Combating Web spam with TrustRank. *In*: INTERNATIONAL CONFERENCE ON VERY LARGE DATA BASES, 30., 2004, Toronto. **Proceedings** [...]. Toronto: VLDB Endowment, 2004. p. 576-587.
 
@@ -119,7 +122,7 @@ NORRIS, James R. **Markov chains**. Cambridge: Cambridge University Press, 1997.
 
 PAGE, Lawrence; BRIN, Sergey; MOTWANI, Rajeev; WINOGRAD, Terry. **The PageRank citation ranking**: bringing order to the Web. Stanford: Stanford InfoLab, 1999. Relatório técnico.
 
-CONFEDERAÇÃO BRASILEIRA DE FUTEBOL. **Campeonato Brasileiro Série A 2024**: tabela de jogos. Rio de Janeiro: CBF, 2024. Disponível em: https://www.cbf.com.br. Acesso em: 30 nov. 2026.
+UNDFIGHT Remake: código-fonte do jogo. [*S. l.*]: GitHub, 2026. Disponível em: https://github.com/lucas-vinicius-rds/UnDFight-Remake. Acesso em: 5 dez. 2026.
 
 ## Créditos de mídia
 
@@ -127,4 +130,4 @@ CONFEDERAÇÃO BRASILEIRA DE FUTEBOL. **Campeonato Brasileiro Série A 2024**: t
 - **Fotos (Wikimedia Commons):** São Petersburgo, Branson DeCou (domínio público); Stanford Main Quad, King of Hearts (CC BY-SA 3.0); Sounion, Oleksandr Troitskyi (CC BY-SA 4.0); busto de Zeus de Otricoli, Museus Vaticanos.
 - **Terra:** texturas do repositório three.js (dados NASA). **Matemática na tela:** KaTeX (MIT). **Fontes:** Newsreader, Plus Jakarta Sans, JetBrains Mono, EB Garamond (SIL Open Font License).
 - **Textos:** Púchkin, *Eugênio Oniéguin* (1833) e Camões, “Alma minha gentil” (séc. XVI), domínio público. **Placares:** CBF, Série A 2024.
-- **Lutadores do UnDFight e escudos dos clubes:** usados apenas para fins didáticos neste seminário.
+- **Lutadores do UnDFight:** modelos 3D do jogo [UnDFight Remake](https://github.com/lucas-vinicius-rds/UnDFight-Remake), feito pelo grupo; as regras da torre vêm de `TowerMarkovSelector.cs`. **Escudos dos clubes:** usados apenas para fins didáticos neste seminário.

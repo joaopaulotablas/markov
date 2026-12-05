@@ -395,41 +395,106 @@ DEMOS.engine = {
 };
 
 // ============================================================ torre UnDFight
-const FIGHTERS = [
-  { name: 'Rochard', tier: 0, k: 'leve · 67 kg' }, { name: 'Gabubu', tier: 0, k: 'leve · 67 kg' }, { name: 'Jompes', tier: 0, k: 'leve · 70 kg' }, { name: 'Isaac', tier: 0, k: 'leve · 73 kg' },
-  { name: 'Enomoto', tier: 1, k: 'médio · 80 kg' }, { name: 'Tiago', tier: 1, k: 'médio · 87 kg' }, { name: 'Lucas', tier: 2, k: 'pesado · 92 kg' }, { name: 'Ibaneis', tier: 2, k: 'chefe · 120 kg', boss: true },
+// Porta fiel de TowerMarkovSelector.cs (github.com/lucas-vinicius-rds/UnDFight-Remake).
+// Você escolhe um lutador; as lutas 1 a 6 são os 6 outros regulares, cada um uma vez, numa ordem
+// sorteada por uma cadeia de Markov que parte do seu lutador; a luta 7 é sempre o chefe Inganeis.
+const FIGHTERS = [ // st: 0 brutamontes, 1 briguento, 2 ágil, 3 técnico, 4 chefe
+  { name: 'Rochard', st: 2, kg: 60 }, { name: 'Gabubu', st: 1, kg: 67 }, { name: 'Jomps', st: 3, kg: 70 }, { name: 'Isaac', st: 2, kg: 72 },
+  { name: 'Enomoto', st: 3, kg: 81 }, { name: 'Tiago', st: 1, kg: 88 }, { name: 'Jamal', st: 0, kg: 95 }, { name: 'Inganeis', st: 4, kg: 120, boss: true },
 ];
-function towerMatrix(aggr = 0) {
-  const F = FIGHTERS, n = F.length, P = Array.from({ length: n }, () => Array(n).fill(0));
-  const wS = .45 * (1 - aggr), wU = .35 + .45 * aggr, wD = .15, wB = .05, boss = 7;
-  const light = [0, 1, 2, 3];
-  for (let j = 0; j < n; j++) {
-    if (j === boss) { for (const i of light) P[i][j] = 1 / light.length; continue; }
-    const t = F[j].tier, same = [], up = [], down = [];
-    for (let i = 0; i < n; i++) { if (i === j || F[i].boss) continue; if (F[i].tier === t) same.push(i); else if (F[i].tier === t + 1) up.push(i); else if (F[i].tier === t - 1) down.push(i); }
-    const B = [[wS, same], [wU, up], [wD, down], [wB, [boss]]].filter(([w, p]) => w > 0 && p.length);
-    const tot = B.reduce((s, [w]) => s + w, 0);
-    for (const [w, p] of B) for (const i of p) P[i][j] += w / tot / p.length;
-  }
-  return P;
+const BOSS = 7, NREG = 6;
+const ST_NAME = ['brutamontes', 'briguento', 'ágil', 'técnico', 'chefe'], KG_NAME = ['leve', 'médio', 'pesado'];
+const W_ST = [[.35, 1.25, 1.40, 1.20, 1], [1.25, .40, 1.35, 1.30, 1], [1.35, 1.30, .30, 1.25, 1], [1.30, 1.35, 1.25, .40, 1], [.55, 1.35, 1.45, 1.15, .5]];
+const W_KG = [[.65, 1.25, 1.15], [1.15, .75, 1.30], [1.35, 1.20, .35]];
+const RIVAL = { 'Jamal|Tiago': 1.45, 'Enomoto|Jomps': 1.35, 'Isaac|Rochard': 1.35, 'Gabubu|Tiago': 1.35, 'Enomoto|Jamal': 1.25 };
+const W_FASE = { pesado: [.20, .35, .55, .75, 1.95, 2.35], 'técnico': [.90, 1, 1.10, 1.20, 1.35, 1.45], leve: [1.35, 1.25, 1.10, 1, .75, .65] };
+const kgCls = kg => kg <= 75 ? 0 : kg <= 90 ? 1 : 2;
+const perfil = i => { const f = FIGHTERS[i]; return f.st === 0 || kgCls(f.kg) === 2 ? 'pesado' : f.st === 3 ? 'técnico' : 'leve'; };
+function towerWeight(a, c, t) {
+  const A = FIGHTERS[a], C = FIGHTERS[c], key = [A.name, C.name].sort().join('|');
+  return W_ST[A.st][C.st] * W_KG[kgCls(A.kg)][kgCls(C.kg)] * (RIVAL[key] || 1) * W_FASE[perfil(c)][t];
 }
+function towerNext(a, rest, t) { const w = rest.map(c => towerWeight(a, c, t)), s = w.reduce((x, y) => x + y, 0); return w.map(v => v / s); }
+const rivalsOf = p => FIGHTERS.map((_, i) => i).filter(i => i !== p && i !== BOSS);
+function towerDraw(p, r = Math.random) { let rest = rivalsOf(p), a = p; const seq = []; for (let t = 0; t < NREG; t++) { const c = rest[sample(towerNext(a, rest, t), r)]; seq.push(c); rest = rest.filter(x => x !== c); a = c; } return seq; }
+// M[i][t]: chance exata de o rival i (índice no elenco) aparecer na luta t+1, somando as 720 ordens
+function towerMap(p) {
+  const M = FIGHTERS.map(() => Array(NREG).fill(0)); let best = { p: 0, seq: [] }, n = 0;
+  (function walk(a, rest, t, seq, pr) {
+    if (!rest.length) { n++; if (pr > best.p) best = { p: pr, seq: seq.slice() }; seq.forEach((c, k) => M[c][k] += pr); return; }
+    const q = towerNext(a, rest, t); rest.forEach((c, k) => walk(c, rest.filter(x => x !== c), t + 1, [...seq, c], pr * q[k]));
+  })(p, rivalsOf(p), 0, [], 1);
+  return { M, best, n };
+}
+const TOWER = { player: 0 }; // lutador escolhido, compartilhado entre os dois slides
+const fImg = i => `img/f/${FIGHTERS[i].name.toLowerCase()}.png`;
+
 DEMOS.tower = {
   init(sl) {
-    const host = $('#twFig', sl); this.host = host; this.sel = 0; this.cur = 0; this.ag = 0;
-    host.innerHTML = FIGHTERS.map((f, i) => `<div class="fighter ${f.boss ? 'boss' : ''}" data-i="${i}"><img src="img/f/${f.name.toLowerCase()}.png" alt="${f.name}"><div class="nm">${f.name}</div><div class="pr"></div></div>`).join('');
-    this.place();
-    $$('.fighter', host).forEach(e => e.onclick = () => { this.sel = this.cur = +e.dataset.i; SND.note(PENTA[3 + this.sel % 7], .35); this.draw(sl); });
-    const a = $('#twAg', sl); a.oninput = () => { rangeFill(a); this.ag = +a.value; $('#twAgO', sl).textContent = pct(this.ag, 0); this.draw(sl); };
-    $('#twDraw', sl).onclick = () => { const P = towerMatrix(this.ag); this.cur = sample(P.map(r => r[this.cur])); this.sel = this.cur; SND.note(FIGHTERS[this.cur].boss ? 'C3' : PENTA[3 + this.cur % 7], FIGHTERS[this.cur].boss ? .6 : .38); $('#twSim', sl).textContent = `Próxima luta: ${FIGHTERS[this.cur].name}${FIGHTERS[this.cur].boss ? ' · o chefe!' : ''}`; this.draw(sl); };
-    $('#tw1k', sl).onclick = () => { const P = towerMatrix(this.ag); let c = this.cur, b = 0; for (let k = 0; k < 1000; k++) { c = sample(P.map(r => r[c])); if (c === 7) b++; } this.cur = c; $('#twSim', sl).innerHTML = `O chefe apareceu em <b>${b}</b> de 1.000 lutas (${pct(b / 1000)}) · teoria: ${pct(this.pi[7], 2)}`; SND.chord(['C4', 'G4', 'C5'], .3); this.draw(sl); };
-    this.draw(sl);
+    this.sl = sl;
+    $('#twPick', sl).innerHTML = FIGHTERS.map((f, i) => f.boss ? '' : `<button class="tw-p" data-i="${i}"><img src="${fImg(i)}" alt="${f.name}"><b>${f.name}</b><span>${KG_NAME[kgCls(f.kg)]} · ${f.kg} kg</span><span>${ST_NAME[f.st]}</span></button>`).join('');
+    $$('.tw-p', sl).forEach(b => b.onclick = () => { TOWER.player = +b.dataset.i; SND.note(PENTA[3 + TOWER.player], .35); this.reset(); });
+    $('#twStep', sl).onclick = () => this.step();
+    $('#twAll', sl).onclick = () => { if (this.seq.length >= NREG) this.reset(); this.auto(); };
+    $('#twReset', sl).onclick = () => { SND.tick(.12); this.reset(); };
+    this.reset();
   },
-  place() { const w = this.host.offsetWidth || 760, h = this.host.offsetHeight || 610; $$('.fighter', this.host).forEach((e, i) => { const a = -Math.PI / 2 + i / 8 * Math.PI * 2; e.style.left = (w / 2 + Math.cos(a) * w * .36) + 'px'; e.style.top = (h / 2 + Math.sin(a) * h * .37) + 'px'; }); },
-  enter(sl) { this.place(); this.draw(sl); },
-  draw(sl) {
-    const P = towerMatrix(this.ag); this.pi = LA.stationary(P);
-    $('#twPi', sl).textContent = pct(this.pi[7], 2); $('#twM', sl).innerHTML = `volta a cada <b>${dec(1 / this.pi[7], 2)}</b> lutas<br>${tex('m = 1/\\pi_{\\text{chefe}}')}`;
-    $$('.fighter', this.host).forEach((e, i) => { e.classList.toggle('sel', i === this.sel); e.classList.toggle('cur', i === this.cur && i !== this.sel); const p = P[i][this.sel]; $('.pr', e).textContent = i === this.sel ? 'agora' : p > 0 ? pct(p, 1) : ''; });
+  enter() { this.reset(); },
+  leave() { clearTimeout(this.tm); },
+  reset() { clearTimeout(this.tm); this.seq = []; this.rest = rivalsOf(TOWER.player); this.draw(); },
+  cur() { return this.seq.length ? this.seq[this.seq.length - 1] : TOWER.player; },
+  step() {
+    if (this.seq.length >= NREG) return;
+    const t = this.seq.length, q = towerNext(this.cur(), this.rest, t), c = this.rest[sample(q)];
+    this.last = q[this.rest.indexOf(c)]; this.seq.push(c); this.rest = this.rest.filter(x => x !== c);
+    SND.note(PENTA[2 + t], .38); if (this.seq.length === NREG) setTimeout(() => SND.note('C3', .6), 380);
+    this.draw();
+  },
+  auto() { this.step(); if (this.seq.length < NREG) this.tm = setTimeout(() => this.auto(), 520); },
+  draw() {
+    const sl = this.sl, p = TOWER.player, t = this.seq.length, done = t >= NREG;
+    $$('.tw-p', sl).forEach(b => b.classList.toggle('sel', +b.dataset.i === p));
+    let lad = '';
+    for (let k = 0; k < NREG; k++) { const c = this.seq[k]; lad += `<div class="tw-slot ${c !== undefined ? 'on' : ''} ${k === t ? 'next' : ''}"><span class="lb">Luta ${k + 1}</span>${c !== undefined ? `<img src="${fImg(c)}" alt=""><b>${FIGHTERS[c].name}</b>` : `<div class="q">?</div><b>&nbsp;</b>`}</div>`; }
+    lad += `<div class="tw-slot boss on"><span class="lb">Luta 7 · fixa</span><img src="${fImg(BOSS)}" alt=""><b>Inganeis</b></div>`;
+    $('#twLadder', sl).innerHTML = lad;
+    const cur = this.cur();
+    $('#twFrom', sl).innerHTML = done ? `Torre completa. Só falta o chefe <b>Inganeis</b>, que é sempre a 7ª luta.` : `Luta ${t + 1}: o estado atual é <b>${FIGHTERS[cur].name}</b>${t ? ' (último oponente)' : ' (o seu lutador)'}. Concorrem só os <b>${this.rest.length}</b> que você ainda não enfrentou.`;
+    const q = done ? [] : towerNext(cur, this.rest, t), mx = Math.max(...q, .01);
+    $('#twBars', sl).innerHTML = done ? '' : this.rest.map((c, k) => ({ c, v: q[k] })).sort((a, b) => b.v - a.v).map(({ c, v }) => `<div class="tw-bar"><img src="${fImg(c)}" alt=""><span class="nm">${FIGHTERS[c].name}<small>${KG_NAME[kgCls(FIGHTERS[c].kg)]} · ${ST_NAME[FIGHTERS[c].st]}</small></span><span class="tr"><i style="width:${v / mx * 100}%"></i></span><span class="v num">${pct(v, 1)}</span></div>`).join('');
+    $('#twStep', sl).disabled = done;
+  },
+};
+
+DEMOS.towerMap = {
+  init(sl) {
+    this.sl = sl;
+    $('#tmPick', sl).innerHTML = FIGHTERS.map((f, i) => f.boss ? '' : `<button data-i="${i}"><img src="${fImg(i)}" alt="">${f.name}</button>`).join('');
+    $$('#tmPick button', sl).forEach(b => b.onclick = () => { TOWER.player = +b.dataset.i; this.emp = null; SND.tick(.12); this.draw(); });
+    $('#tmSim', sl).onclick = () => {
+      const E = FIGHTERS.map(() => Array(NREG).fill(0)), N = 1000;
+      for (let k = 0; k < N; k++) towerDraw(TOWER.player).forEach((c, t) => E[c][t] += 1 / N);
+      this.emp = E; SND.chord(['C4', 'G4', 'C5'], .3); this.draw();
+    };
+  },
+  enter() { this.emp = null; this.draw(); },
+  draw() {
+    const sl = this.sl, p = TOWER.player, R = towerMap(p), rv = rivalsOf(p);
+    $$('#tmPick button', sl).forEach(b => b.classList.toggle('sel', +b.dataset.i === p));
+    let h = `<tr><th></th>${Array.from({ length: NREG }, (_, t) => `<th>Luta ${t + 1}</th>`).join('')}<th class="bs">Luta 7</th></tr>`;
+    let gap = 0;
+    for (const c of rv) {
+      h += `<tr><th><img src="${fImg(c)}" alt="">${FIGHTERS[c].name}</th>` + R.M[c].map((v, t) => {
+        const e = this.emp ? this.emp[c][t] : null; if (e !== null) gap = Math.max(gap, Math.abs(e - v));
+        return `<td style="background:rgba(217,119,87,${(v * 2.4).toFixed(3)})"><b>${dec(v * 100, 1)}</b>${e !== null ? `<small>${dec(e * 100, 1)}</small>` : ''}</td>`;
+      }).join('') + `<td class="bs">0</td></tr>`;
+    }
+    h += `<tr><th><img src="${fImg(BOSS)}" alt="">Inganeis</th>${Array(NREG).fill('<td class="bs">0</td>').join('')}<td class="bs on"><b>100</b></td></tr>`;
+    $('#tmTab', sl).innerHTML = h;
+    const J = 6, peak = p === J ? null : R.M[J].indexOf(Math.max(...R.M[J]));
+    $('#tmTxt', sl).innerHTML = (peak !== null ? `Jogando com <b>${FIGHTERS[p].name}</b>, o pesado Jamal cai na luta ${peak + 1} em <b>${pct(R.M[J][peak], 1)}</b> das torres e quase nunca na 1ª (${pct(R.M[J][0], 1)}). ` : `Jogando com <b>Jamal</b>, não há outro pesado: os técnicos (Jomps, Enomoto) é que ficam para o fim. `)
+      + `A ordem mais provável tem só <b>${pct(R.best.p, 2)}</b> de chance, entre ${R.n} possíveis.`
+      + (this.emp ? ` <span class="up">1.000 torres simuladas: maior diferença de ${dec(gap * 100, 1)} ponto percentual.</span>` : '');
   },
 };
 
@@ -472,28 +537,3 @@ DEMOS.teams = {
 
 // ============================================================ Ato 6: lutadores
 DEMOS.fstrip = { init(sl) { $('#fstrip', sl).innerHTML = FIGHTERS.slice().reverse().map((f, i) => `<img src="img/f/${f.name.toLowerCase()}.png" alt="${f.name}" style="animation-delay:${i * .08}s">`).join(''); } };
-
-// ============================================================ Lema de Kac: linha do tempo de lutas
-DEMOS.kac = {
-  init(sl) {
-    this.host = $('#kacFig', sl); this.svg = $('svg', this.host); this.P = towerMatrix(0);
-    let c = 0, last = -1, gaps = 0, n = 0;
-    const r = mulberry(1913);
-    for (let k = 0; k < 100000; k++) { c = sample(this.P.map(row => row[c]), r); if (c === 7) { if (last >= 0) { gaps += k - last; n++; } last = k; } }
-    $('#kacMean', sl).textContent = dec(gaps / n, 2);
-    this.seed = 7; $('#kacNew', sl).onclick = () => { this.seed++; this.draw(); SND.tick(.12); };
-  },
-  enter() { this.draw(); },
-  draw() {
-    const { w, h } = svgFit(this.svg, this.host), s = this.svg; s.innerHTML = '';
-    const r = mulberry(this.seed); let c = 0; const seq = [];
-    for (let k = 0; k < 80; k++) { c = sample(this.P.map(row => row[c]), r); seq.push(c); }
-    const cols = 40, cw = (w - 20) / cols, ch = 70;
-    let last = null;
-    seq.forEach((v, k) => {
-      const x = 10 + (k % cols) * cw, y = 20 + Math.floor(k / cols) * (ch + 46), boss = v === 7;
-      el('rect', { x: x + 1, y: boss ? y : y + 30, width: cw - 3, height: boss ? ch : ch - 30, rx: 3, fill: boss ? COL.clay : 'rgba(31,30,27,.18)' }, s);
-      if (boss) { if (last !== null && Math.floor(last / cols) === Math.floor(k / cols)) { const x0 = 10 + (last % cols) * cw + cw / 2; const t = el('text', { x: (x0 + x + cw / 2) / 2, y: y + ch + 22, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 600, fill: COL.clayD }, s); t.textContent = k - last; el('line', { x1: x0, x2: x + cw / 2, y1: y + ch + 6, y2: y + ch + 6, stroke: COL.clay, 'stroke-width': 1.5 }, s); } last = k; }
-    });
-  },
-};

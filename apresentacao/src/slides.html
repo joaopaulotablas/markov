@@ -647,48 +647,53 @@
   <div class="act-text">
     <div class="kicker">Ato 6 de 6 · Outras aplicações</div>
     <h1>Além do buscador</h1>
-    <p class="lead">O mesmo equilíbrio $\pi$ calibra a torre de um jogo de luta e ranqueia clubes do Brasileirão.</p>
-    <div class="chips"><span>Tempo de retorno</span><span>Torre UnDFight</span><span>Ranking de times</span></div>
+    <p class="lead">Uma cadeia de Markov monta a torre do nosso jogo de luta, e o equilíbrio $\pi$ ranqueia clubes do Brasileirão.</p>
+    <div class="chips"><span>Cadeia com máscara</span><span>Torre UnDFight</span><span>Ranking de times</span></div>
   </div>
-  <aside class="notes">[0,5 min] Último ato: duas aplicações fora da web. Primeiro os 8 lutadores do UnDFight no modo torre; depois o Brasileirão 2024.</aside>
+  <aside class="notes">[0,5 min] Último ato: duas aplicações fora da web. Primeiro o modo torre do UnDFight, o jogo de luta que o grupo fez, em que uma cadeia de Markov sorteia a ordem dos oponentes; depois o Brasileirão 2024.</aside>
 </section>
 
 <section class="slide" id="torre" data-act="6" data-title="Simulação · Torre UnDFight" data-demo="tower">
-  <div class="kicker">Ato 6 · Lema de Kac: $m_i = 1/\pi_i$</div>
-  <h2>De quantas em quantas lutas volta o chefe?</h2>
-  <div class="grid2" style="grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);margin-top:0">
-    <div class="fig" id="twFig" style="height:570px"></div>
-    <div class="col" style="gap:12px;padding-top:6px">
-      <p class="small" style="margin:0">Cada lutador é um estado. A matriz sorteia o próximo oponente: 45% mesma categoria, 35% acima, 15% abaixo, 5% o chefe; nunca o mesmo duas vezes; depois do chefe, um leve.</p>
-      <div class="card" style="padding:16px 20px"><span class="label">Chefe Ibaneis no equilíbrio</span><div class="row" style="gap:28px;align-items:baseline"><div class="bignum num" id="twPi">—</div><div class="small" id="twM">—</div></div></div>
-      <div class="range"><label for="twAg">Agressividade</label><input type="range" id="twAg" min="0" max="1" step="0.01" value="0"><output id="twAgO">0%</output></div>
-      <div class="card" style="padding:14px 18px"><span class="label">Simulação</span><div class="small num" id="twSim">Clique num lutador e sorteie.</div></div>
-      <div class="ctl"><button class="btn primary" id="twDraw">Sortear próxima luta</button><button class="btn" id="tw1k">Simular 1.000 lutas</button></div>
+  <div class="kicker">Ato 6 · Modo torre do UnDFight · cadeia de Markov com máscara</div>
+  <h2>Quem você enfrenta antes do chefe?</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);margin-top:2px;gap:34px">
+    <div class="col" style="gap:14px">
+      <div><span class="label">1 · Escolha seu lutador</span><div class="tw-pick" id="twPick"></div></div>
+      <div><span class="label">2 · A torre: 6 rivais sorteados, cada um uma vez, e o chefe sempre por último</span><div class="tw-ladder" id="twLadder"></div></div>
+      <div class="card tint" style="padding:14px 20px"><p class="small" style="margin:0">Peso de ir do oponente atual $a$ para o candidato $c$ na luta $t$:</p>
+        <div style="margin:4px 0 2px">$$w(a\to c\mid t)=W_{\text{estilo}}\cdot W_{\text{peso}}\cdot W_{\text{rival}}\cdot W_{\text{fase}}(t)$$</div>
+        <p class="small" style="margin:0">Estilos e pesos diferentes se alternam, rivais se atraem e pesados ficam para o fim. As chances são os pesos divididos pela soma, <b>só entre quem ainda não lutou</b> (a máscara).</p></div>
+    </div>
+    <div class="card" style="padding:18px 22px;display:flex;flex-direction:column;gap:10px">
+      <span class="label">3 · Chances da próxima luta</span>
+      <p class="small" id="twFrom" style="margin:0;min-height:54px"></p>
+      <div class="tw-bars" id="twBars"></div>
+      <div class="ctl" style="margin-top:auto"><button class="btn primary" id="twStep">Sortear próxima luta</button><button class="btn" id="twAll">Sortear a torre toda</button><button class="btn" id="twReset">Recomeçar</button></div>
     </div>
   </div>
-    <p class="source">Matriz da torre: regras do jogo UnDFight, autoria do grupo. Lema de Kac: NORRIS (1997).</p>
-  <aside class="notes">[3,0 min] Clique num lutador: as chances do próximo oponente aparecem sobre os outros. “Sortear” algumas vezes, depois “Simular 1.000”: a frequência do chefe bate em 8,02%, ou seja, retorno a cada 12,47 lutas pelo Lema de Kac. Arraste a agressividade até o fim: a torre encurta para 9,09 lutas, previsto na hora pela Álgebra Linear.</aside>
+  <p class="source">Regras e pesos: TowerMarkovSelector.cs, do jogo UnDFight Remake (2026), feito pelo grupo.</p>
+  <aside class="notes">[3,0 min] Como o jogo funciona: você escolhe um lutador e a torre tem 7 lutas. A 7ª é sempre o chefe Inganeis; ele não entra no sorteio. As 6 primeiras são os 6 outros lutadores, cada um uma vez, e a ordem é sorteada por uma cadeia de Markov que começa no lutador que você escolheu. Clique em Rochard e em “Sortear próxima luta”: as barras mostram as chances da luta 1, calculadas a partir do Rochard. Note Tiago e Enomoto no topo (estilos diferentes) e o Jamal lá embaixo (pesado é guardado para o fim). Sorteie de novo: agora o estado atual é o último oponente e quem já lutou sumiu das barras. Isso é a máscara. Depois clique em “Sortear a torre toda” duas ou três vezes para mostrar que cada torre sai diferente.</aside>
 </section>
 
-<section class="slide" id="porque-kac" data-act="6" data-title="Por que m = 1/π (Lema de Kac)" data-demo="kac">
-  <div class="kicker">Ato 6 · Complemento · Lema de Kac</div>
-  <h2>Por que o chefe volta a cada $1/\pi$ lutas?</h2>
-  <div class="grid2" style="grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);margin-top:6px">
+<section class="slide" id="porque-torre" data-act="6" data-title="Por que a torre é uma cadeia de Markov" data-demo="towerMap">
+  <div class="kicker">Ato 6 · Complemento · A torre na linguagem do curso</div>
+  <h2>É Markov, mas sem equilíbrio: o que dá para prever?</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);margin-top:4px;gap:30px">
     <div class="col" style="gap:12px">
-      <div class="card"><span class="label">A ideia</span><p>Em $N$ lutas, o chefe aparece cerca de $\pi_{\text{chefe}}\,N$ vezes. Essas aparições dividem as $N$ lutas em intervalos, então o intervalo médio é</p><div style="margin-top:8px">$$\frac{N}{\pi_{\text{chefe}}\,N}=\frac{1}{\pi_{\text{chefe}}}=\frac{1}{0{,}0802}\approx 12{,}47$$</div></div>
-      <div class="card tint"><span class="label">Conferência por outro caminho</span><p>Tratando o chefe como estado final, a matriz fundamental $N=(I-Q)^{-1}$ dá o número esperado de lutas até ele aparecer: o resultado é o mesmo <b>12,47</b> (no notebook do repositório).</p></div>
+      <div class="card"><span class="label">O estado certo</span><p>O próximo oponente depende só do <b>presente</b>: quem você acabou de enfrentar, em que luta está e quem ainda falta. Com estado $=$ (oponente atual, quem falta), vale a propriedade de Markov.</p></div>
+      <div class="card"><span class="label">Uma matriz por luta</span><p>As chances mudam de luta para luta, então a cadeia é <b>não homogênea</b>: em vez de $P^k x_0$, as chances na luta $t$ são $x_t = P_t\cdots P_2\,P_1\,x_0$.</p></div>
+      <div class="card tint"><span class="label">Por que não há $\pi$</span><p>A cadeia dá 6 passos e termina no chefe, que é um <b>estado absorvente</b>. Sem repetição infinita, a pergunta útil não é o equilíbrio, e sim: <b>quem aparece em cada luta?</b></p></div>
     </div>
-    <div class="card" style="padding:18px 22px">
-      <span class="label">80 lutas simuladas com a matriz da torre · argila = chefe</span>
-      <div class="fig" id="kacFig" style="height:250px;margin-top:8px"><svg></svg></div>
-      <div class="row" style="gap:28px;margin-top:8px">
-        <div><span class="label">intervalo médio em 100.000 lutas</span><div class="bignum num" id="kacMean">—</div></div>
-        <div><span class="label">teoria, $1/\pi$</span><div class="bignum num">12,47</div></div>
-      </div>
-      <div class="ctl" style="margin-top:12px"><button class="btn" id="kacNew">Sortear outras 80 lutas</button></div>
+    <div class="col" style="gap:10px">
+      <div class="row" style="justify-content:space-between;align-items:center"><span class="label">Chance exata (%) de cada rival em cada luta · soma das 720 ordens possíveis</span></div>
+      <div class="tm-pick" id="tmPick"></div>
+      <table class="tm-map num" id="tmTab"></table>
+      <p class="small" id="tmTxt" style="margin:0;min-height:52px"></p>
+      <div class="ctl"><button class="btn" id="tmSim">Simular 1.000 torres</button></div>
     </div>
   </div>
-  <aside class="notes">[1,0 min] A ideia do Lema de Kac em uma frase: se o chefe ocupa 8% das lutas, as aparições dele se espaçam em média 1/0,08 lutas. A faixa mostra 80 lutas sorteadas com a mesma matriz da torre: os intervalos variam (às vezes 3, às vezes 25), mas a média em 100 mil lutas cai em 12,47. A matriz fundamental, no notebook, confirma o mesmo número por outro caminho.</aside>
+  <p class="source">Probabilidades exatas calculadas em codigo/markov.py (função mapa_posicoes), com as regras de TowerMarkovSelector.cs.</p>
+  <aside class="notes">[1,0 min] Três ideias. Primeira: é Markov porque o próximo só depende do presente, desde que o presente inclua quem ainda falta. Segunda: a matriz muda a cada luta, então a conta é um produto de matrizes diferentes, não uma potência. Terceira: não existe equilíbrio, porque a cadeia acaba no chefe. O que a Álgebra Linear prevê é a tabela: somando as 720 ordens possíveis, sai a chance exata de cada lutador em cada luta. Com Rochard, o Jamal cai na luta 5 em 32% das torres e quase nunca na 1ª (5%). Detalhe curioso: os leves aparecem muito na luta 6, mesmo com peso baixo no fim, porque a máscara obriga a enfrentar quem sobrou. Clique em “Simular 1.000 torres”: o número pequeno em cada célula é a simulação, e bate com a conta.</aside>
 </section>
 
 <section class="slide" id="times" data-act="6" data-title="Simulação · Brasileirão 2024" data-demo="teams">
@@ -732,7 +737,7 @@
     <div class="card"><b>$x^{(k)}$</b><p>vetor de chances no passo $k$</p></div>
     <div class="card"><b>$\pi$ (ou $q$)</b><p>equilíbrio: $P\pi=\pi$, soma 1</p></div>
     <div class="card"><b>$\lambda,\ v$</b><p>autovalor e autovetor; $|\lambda_2|$ mede a velocidade</p></div>
-    <div class="card"><b>$m_i$</b><p>tempo médio de retorno: $m_i=1/\pi_i$ (Kac)</p></div>
+    <div class="card"><b>$P_t$</b><p>matriz da luta $t$ (cadeia não homogênea): $x_t=P_t\cdots P_1x_0$</p></div>
     <div class="card"><b>$A$</b><p>adjacência: 1 se há link $j\to i$</p></div>
     <div class="card"><b>$H$</b><p>hiperlinks: $A$ dividida pelas saídas</p></div>
     <div class="card"><b>$S$</b><p>$H$ com becos trocados por $\tfrac1n$</p></div>
@@ -747,7 +752,7 @@
   <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:6px">
     <div class="col" style="gap:12px">
       <a class="repo" href="https://github.com/joaopaulotablas/markov" target="_blank" rel="noopener"><span class="label">Repositório</span><b>github.com/joaopaulotablas/markov</b></a>
-      <div class="card"><span class="label">codigo/markov.py</span><p>Toda a matemática em Python + NumPy: Gauss, $P^k$, equilíbrio, matrizes $H$, $S$ e $G$, método das potências, torre (Kac e matriz fundamental) e Brasileirão.</p></div>
+      <div class="card"><span class="label">codigo/markov.py</span><p>Toda a matemática em Python + NumPy: Gauss, $P^k$, equilíbrio, matrizes $H$, $S$ e $G$, método das potências, torre do UnDFight (as 720 ordens exatas) e Brasileirão.</p></div>
       <div class="card"><span class="label">codigo/markov.ipynb</span><p>Notebook executado, ato por ato, com gráficos e cada número dos slides recalculado.</p></div>
       <div class="card"><span class="label">codigo/tests · 17 testes</span><p>Conferem os números exibidos e rodam o JavaScript dos slides para checar que ele bate com o Python.</p></div>
     </div>
@@ -776,6 +781,7 @@ print(x.round(<span class="n">3</span>))  <span class="c"># [0.368 0.142 0.288 0
       <li>ANTON, Howard; RORRES, Chris. <b>Álgebra linear com aplicações</b>. 10. ed. Porto Alegre: Bookman, 2012. Seções 9.3, 10.5 e 10.6.</li>
       <li>BRIN, Sergey; PAGE, Lawrence. The anatomy of a large-scale hypertextual Web search engine. <b>Computer Networks and ISDN Systems</b>, v. 30, n. 1-7, p. 107-117, 1998.</li>
       <li class="no-tex">BRYAN, Kurt; LEISE, Tanya. The $25,000,000,000 eigenvector: the linear algebra behind Google. <b>SIAM Review</b>, v. 48, n. 3, p. 569-581, 2006.</li>
+      <li>CONFEDERAÇÃO BRASILEIRA DE FUTEBOL. <b>Campeonato Brasileiro Série A 2024</b>: tabela de jogos. Rio de Janeiro: CBF, 2024. Disponível em: https://www.cbf.com.br. Acesso em: 30 nov. 2026.</li>
       <li>GYÖNGYI, Zoltán; GARCIA-MOLINA, Hector; PEDERSEN, Jan. Combating Web spam with TrustRank. <i>In</i>: INTERNATIONAL CONFERENCE ON VERY LARGE DATA BASES, 30., 2004, Toronto. <b>Proceedings</b> [...]. Toronto: VLDB Endowment, 2004. p. 576-587.</li>
       <li>HAVELIWALA, Taher H.; KAMVAR, Sepandar D. <b>The second eigenvalue of the Google matrix</b>. Stanford: Stanford University, 2003. Relatório técnico.</li>
       <li>HAYES, Brian. First links in the Markov chain. <b>American Scientist</b>, v. 101, n. 2, p. 92-97, 2013.</li>
@@ -783,12 +789,12 @@ print(x.round(<span class="n">3</span>))  <span class="c"># [0.368 0.142 0.288 0
       <li>MARKOV, Andrei A. An example of statistical investigation of the text Eugene Onegin concerning the connection of samples in chains. <b>Science in Context</b>, v. 19, n. 4, p. 591-600, 2006. Original publicado em 1913.</li>
       <li>NORRIS, James R. <b>Markov chains</b>. Cambridge: Cambridge University Press, 1997.</li>
       <li>PAGE, Lawrence; BRIN, Sergey; MOTWANI, Rajeev; WINOGRAD, Terry. <b>The PageRank citation ranking</b>: bringing order to the Web. Stanford: Stanford InfoLab, 1999. Relatório técnico.</li>
-      <li>CONFEDERAÇÃO BRASILEIRA DE FUTEBOL. <b>Campeonato Brasileiro Série A 2024</b>: tabela de jogos. Rio de Janeiro: CBF, 2024. Disponível em: https://www.cbf.com.br. Acesso em: 30 nov. 2026.</li>
+      <li>UNDFIGHT Remake: código-fonte do jogo. [<i>S. l.</i>]: GitHub, 2026. Disponível em: https://github.com/lucas-vinicius-rds/UnDFight-Remake. Acesso em: 5 dez. 2026.</li>
     </ol>
     <div class="card tint credits"><span class="label">Créditos de mídia</span>
       <p>Trilha do filme: composição original; a melodia é sorteada por uma cadeia de Markov. Piano: Salamander Grand Piano, Alexander Holm (CC BY 3.0). Cordas: amostras de <em>tonejs-instruments</em>. Pads e coro: FluidR3 GM (MIT).</p>
       <p>Fotos: Wikimedia Commons. São Petersburgo, Branson DeCou (domínio público); Stanford, King of Hearts (CC BY-SA 3.0); Sounion, Oleksandr Troitskyi (CC BY-SA 4.0); busto de Zeus de Otricoli, Museus Vaticanos.</p>
-      <p>Terra: texturas do repositório three.js (dados NASA). Placar do Brasileirão: CBF, Série A 2024.</p>
+      <p>Terra: texturas do repositório three.js (dados NASA). Placar do Brasileirão: CBF, Série A 2024. Lutadores: modelos 3D do jogo UnDFight Remake, feito pelo grupo.</p>
     </div>
   </div>
   <aside class="notes">[0,5 min] Referências e créditos das mídias usadas no filme e nos slides.</aside>

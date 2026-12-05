@@ -238,50 +238,121 @@ def web_sintetica(n: int = 2000, semente: int = 42) -> dict[int, list[int]]:
 
 
 # ---------------------------------------------------------------------------
-# Ato 6a · Torre do UnDFight e o Lema de Kac
+# Ato 6a · Torre do UnDFight: a cadeia de Markov que monta a escada de lutas
 # ---------------------------------------------------------------------------
-LUTADORES = [
-    ("Rochard", 0), ("Gabubu", 0), ("Jompes", 0), ("Isaac", 0),
-    ("Enomoto", 1), ("Tiago", 1), ("Lucas", 2), ("Ibaneis", 2),   # Ibaneis = chefe
+# Porta fiel de Assets/UnDFight/Scripts/Core/TowerMarkovSelector.cs e ArcadeTowerState.cs
+# (repositório github.com/lucas-vinicius-rds/UnDFight-Remake).
+#
+# Regra do jogo: o jogador escolhe um lutador; a torre tem 7 lutas. As 6 primeiras são os
+# 6 outros lutadores regulares, cada um uma única vez, numa ordem sorteada por uma cadeia
+# de Markov que parte do lutador escolhido. A 7ª luta é sempre o chefe Inganeis.
+
+ESTILOS = ("brutamontes", "briguento de rua", "ágil", "técnico", "chefe")
+LUTADORES = [            # (nome, estilo, peso em kg), como em Assets/UnDFight/Data/FighterData_*.asset
+    ("Rochard", 2, 60), ("Gabubu", 1, 67), ("Jomps", 3, 70), ("Isaac", 2, 72),
+    ("Enomoto", 3, 81), ("Tiago", 1, 88), ("Jamal", 0, 95), ("Inganeis", 4, 120),
 ]
-CHEFE = 7
+CHEFE = "Inganeis"
+LUTAS_REGULARES = 6
+
+# W_estilo[de, para]: contraste de estilos (repetir o mesmo estilo em seguida é raro)
+W_ESTILO = np.array([
+    [0.35, 1.25, 1.40, 1.20, 1.00],
+    [1.25, 0.40, 1.35, 1.30, 1.00],
+    [1.35, 1.30, 0.30, 1.25, 1.00],
+    [1.30, 1.35, 1.25, 0.40, 1.00],
+    [0.55, 1.35, 1.45, 1.15, 0.50],
+])
+# W_peso[de, para]: leve (<= 75 kg), médio (<= 90 kg), pesado
+W_PESO = np.array([
+    [0.65, 1.25, 1.15],
+    [1.15, 0.75, 1.30],
+    [1.35, 1.20, 0.35],
+])
+RIVALIDADES = {
+    frozenset({"Jamal", "Tiago"}): 1.45, frozenset({"Jomps", "Enomoto"}): 1.35,
+    frozenset({"Rochard", "Isaac"}): 1.35, frozenset({"Tiago", "Gabubu"}): 1.35,
+    frozenset({"Jamal", "Enomoto"}): 1.25,
+}
+# W_fase[perfil][luta]: pesados e técnicos ficam para o fim, leves e ágeis abrem a torre
+W_FASE = {
+    "pesado":  [0.20, 0.35, 0.55, 0.75, 1.95, 2.35],
+    "técnico": [0.90, 1.00, 1.10, 1.20, 1.35, 1.45],
+    "leve":    [1.35, 1.25, 1.10, 1.00, 0.75, 0.65],
+}
+_DADOS = {nome: (estilo, kg) for nome, estilo, kg in LUTADORES}
 
 
-def matriz_torre(agressividade: float = 0.0) -> np.ndarray:
-    """Próximo oponente: 45% mesma categoria, 35% acima, 15% abaixo, 5% chefe; nunca repete;
-    depois do chefe vem um leve. A agressividade desloca peso de 'mesma' para 'acima'."""
-    n = len(LUTADORES)
-    P = np.zeros((n, n))
-    wS, wU, wD, wB = 0.45 * (1 - agressividade), 0.35 + 0.45 * agressividade, 0.15, 0.05
-    leves = [0, 1, 2, 3]
-    for j in range(n):
-        if j == CHEFE:
-            P[leves, j] = 1 / len(leves)
-            continue
-        t = LUTADORES[j][1]
-        mesma = [i for i in range(n) if i != j and i != CHEFE and LUTADORES[i][1] == t]
-        acima = [i for i in range(n) if i != CHEFE and LUTADORES[i][1] == t + 1]
-        abaixo = [i for i in range(n) if i != CHEFE and LUTADORES[i][1] == t - 1]
-        blocos = [(w, g) for w, g in [(wS, mesma), (wU, acima), (wD, abaixo), (wB, [CHEFE])] if w > 0 and g]
-        tot = sum(w for w, _ in blocos)
-        for w, g in blocos:
-            for i in g:
-                P[i, j] += w / tot / len(g)
-    return P
+def categoria_peso(kg: float) -> int:
+    """0 = leve (<= 75 kg), 1 = médio (<= 90 kg), 2 = pesado."""
+    return 0 if kg <= 75 else 1 if kg <= 90 else 2
 
 
-def retorno_kac(P: np.ndarray, i: int) -> float:
-    """Lema de Kac: tempo médio de retorno ao estado i = 1 / pi_i."""
-    return 1 / estacionaria(P)[i]
+def perfil_fase(nome: str) -> str:
+    estilo, kg = _DADOS[nome]
+    if estilo == 0 or categoria_peso(kg) == 2:
+        return "pesado"
+    return "técnico" if estilo == 3 else "leve"
 
 
-def matriz_fundamental(P: np.ndarray, absorvente: int) -> np.ndarray:
-    """N = (I - Q)^{-1}: número esperado de visitas antes de chegar ao estado 'absorvente'.
+def peso_transicao(atual: str, candidato: str, luta: int, total: int = LUTAS_REGULARES) -> float:
+    """w(atual -> candidato | luta) = W_estilo * W_peso * W_rival * W_fase (antes de normalizar)."""
+    ea, ka = _DADOS[atual]
+    ec, kc = _DADOS[candidato]
+    passo = luta if total == LUTAS_REGULARES else round(min(luta, total - 1) * 5 / (total - 1))
+    return (W_ESTILO[ea, ec] * W_PESO[categoria_peso(ka), categoria_peso(kc)]
+            * RIVALIDADES.get(frozenset({atual, candidato}), 1.0)
+            * W_FASE[perfil_fase(candidato)][passo])
 
-    Q é P sem a linha e a coluna do estado alvo (cadeia absorvente)."""
-    keep = [k for k in range(P.shape[0]) if k != absorvente]
-    Q = np.asarray(P)[np.ix_(keep, keep)]
-    return np.linalg.inv(np.eye(len(keep)) - Q)
+
+def distribuicao_proximo(atual: str, restantes: list[str], luta: int) -> dict[str, float]:
+    """Probabilidade de cada lutador ainda não enfrentado ser o próximo (a 'máscara')."""
+    w = {c: peso_transicao(atual, c, luta) for c in restantes}
+    tot = sum(w.values())
+    return {c: v / tot for c, v in w.items()}
+
+
+def rivais(jogador: str) -> list[str]:
+    return [n for n, _, _ in LUTADORES if n not in (jogador, CHEFE)]
+
+
+def sortear_torre(jogador: str, rng: np.random.Generator) -> list[str]:
+    """Uma torre completa: 6 lutas sorteadas pela cadeia + o chefe na 7ª."""
+    restantes, atual, torre = rivais(jogador), jogador, []
+    for luta in range(LUTAS_REGULARES):
+        d = distribuicao_proximo(atual, restantes, luta)
+        atual = rng.choice(list(d), p=list(d.values()))
+        torre.append(str(atual))
+        restantes.remove(atual)
+    return torre + [CHEFE]
+
+
+def torres_possiveis(jogador: str) -> dict[tuple[str, ...], float]:
+    """Todas as 6! = 720 ordens possíveis e a probabilidade exata de cada uma.
+
+    O estado da cadeia é (oponente atual, quem ainda falta); com ele, o próximo passo
+    depende só do presente, então a probabilidade de uma ordem é o produto das transições."""
+    saida: dict[tuple[str, ...], float] = {}
+
+    def anda(atual, restantes, luta, prefixo, p):
+        if not restantes:
+            saida[tuple(prefixo)] = p
+            return
+        for c, q in distribuicao_proximo(atual, restantes, luta).items():
+            anda(c, [r for r in restantes if r != c], luta + 1, prefixo + [c], p * q)
+
+    anda(jogador, rivais(jogador), 0, [], 1.0)
+    return saida
+
+
+def mapa_posicoes(jogador: str) -> tuple[list[str], np.ndarray]:
+    """M[i, t] = probabilidade de o rival i ser o oponente da luta t + 1 (exata)."""
+    nomes = rivais(jogador)
+    M = np.zeros((len(nomes), LUTAS_REGULARES))
+    for ordem, p in torres_possiveis(jogador).items():
+        for t, nome in enumerate(ordem):
+            M[nomes.index(nome), t] += p
+    return nomes, M
 
 
 # ---------------------------------------------------------------------------

@@ -28,7 +28,7 @@ jupyter notebook markov.ipynb
 | `adjacencia`, `hiperlinks`, `matriz_google`, `pagerank` | Ato 4 | matrizes $A$, $H$, $S$ e $G$ |
 | `caminhada` | Ato 4 · caminhada e Olimpo | o mensageiro aleatório simulado |
 | `metodo_potencias`, `web_sintetica` | Ato 5 | PageRank sem montar $G$; erro cai pelo fator $\alpha$ |
-| `matriz_torre`, `retorno_kac`, `matriz_fundamental` | Ato 6 · torre | $\pi$ do chefe, $m = 1/\pi$ e $N = (I-Q)^{-1}$ |
+| `sortear_torre`, `distribuicao_proximo`, `torres_possiveis`, `mapa_posicoes` | Ato 6 · torre | porta de `TowerMarkovSelector.cs` do jogo: sorteio dos 6 rivais e chance exata de cada um em cada luta |
 | `ranking_times` | Ato 6 · Brasileirão | pontos × PageRank dos clubes |
 
 Convenção do Anton em todo o código: **coluna = estado de origem, linha = destino**, colunas somando 1.

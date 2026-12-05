@@ -122,23 +122,36 @@ def test_metodo_das_potencias():
 
 
 # --- Ato 6 -----------------------------------------------------------------
-def test_torre_e_lema_de_kac():
-    P = mk.matriz_torre(0)
-    assert mk.eh_estocastica(P) and mk.eh_regular(P)
-    assert np.diag(P) == pytest.approx(0)                          # nunca repete o oponente
-    assert mk.estacionaria(P)[mk.CHEFE] == pytest.approx(0.0802, abs=1e-4)
-    assert mk.retorno_kac(P, mk.CHEFE) == pytest.approx(12.47, abs=0.01)
-    assert mk.retorno_kac(mk.matriz_torre(1), mk.CHEFE) == pytest.approx(9.09, abs=0.01)
+def test_torre_regras_do_jogo():
+    rng = np.random.default_rng(2026)
+    for jogador in [n for n, _, _ in mk.LUTADORES if n != mk.CHEFE]:
+        for _ in range(50):
+            torre = mk.sortear_torre(jogador, rng)
+            assert len(torre) == 7 and torre[-1] == mk.CHEFE              # chefe sempre na 7ª luta
+            assert sorted(torre[:6]) == sorted(mk.rivais(jogador))        # os 6 rivais, cada um uma vez
+            assert jogador not in torre
 
 
-def test_matriz_fundamental_bate_com_kac():
-    # Partindo do chefe, a volta leva 1 luta até um leve + as lutas esperadas até reencontrá-lo.
-    P = mk.matriz_torre(0)
-    N = mk.matriz_fundamental(P, mk.CHEFE)
-    keep = [k for k in range(8) if k != mk.CHEFE]
-    passos_ate_chefe = N.sum(axis=0)                              # a partir de cada estado transitório
-    volta = 1 + P[keep, mk.CHEFE] @ passos_ate_chefe
-    assert volta == pytest.approx(mk.retorno_kac(P, mk.CHEFE))
+def test_torre_probabilidades_exatas():
+    T = mk.torres_possiveis("Rochard")
+    assert len(T) == 720 and sum(T.values()) == pytest.approx(1)
+    nomes, M = mk.mapa_posicoes("Rochard")
+    assert M.sum(axis=0) == pytest.approx(1) and M.sum(axis=1) == pytest.approx(1)
+    assert M[nomes.index("Jamal"), 4] == pytest.approx(0.320, abs=1e-3)   # o pesado fica para o fim
+    assert M[nomes.index("Jamal"), 0] == pytest.approx(0.051, abs=1e-3)
+    assert M[nomes.index("Tiago"), 0] == pytest.approx(0.357, abs=1e-3)
+    d = mk.distribuicao_proximo("Rochard", mk.rivais("Rochard"), 0)
+    assert sum(d.values()) == pytest.approx(1)
+
+
+def test_torre_simulacao_bate_com_a_conta():
+    rng = np.random.default_rng(7)
+    nomes, M = mk.mapa_posicoes("Gabubu")
+    E = np.zeros_like(M)
+    for _ in range(20000):
+        for t, n in enumerate(mk.sortear_torre("Gabubu", rng)[:6]):
+            E[nomes.index(n), t] += 1 / 20000
+    assert np.abs(E - M).max() < 0.015
 
 
 def test_brasileirao():
@@ -156,7 +169,9 @@ def test_javascript_dos_slides_bate_com_python():
     js = json.loads(out)
     assert js["clima"] == pytest.approx(mk.estacionaria(mk.CLIMA).tolist(), abs=1e-12)
     assert js["anton"] == pytest.approx(mk.estacionaria(mk.hiperlinks(4, mk.ANTON)).tolist(), abs=1e-12)
-    assert js["chefe"] == pytest.approx(mk.estacionaria(mk.matriz_torre(0))[mk.CHEFE], abs=1e-12)
-    assert js["chefe_agressivo"] == pytest.approx(mk.estacionaria(mk.matriz_torre(1))[mk.CHEFE], abs=1e-12)
+    for jogador, mapa in js["torre"].items():                     # torre: mesmas 720 ordens nos dois lados
+        nomes, M = mk.mapa_posicoes(jogador)
+        for i, n in enumerate(nomes):
+            assert mapa[n] == pytest.approx(M[i], abs=1e-12)
     R = mk.ranking_times(jogos())
     assert js["times_pr"] == pytest.approx([R["pagerank"][t] for t in mk.TIMES], abs=1e-9)
