@@ -105,6 +105,8 @@ BRIN, Sergey; PAGE, Lawrence. The anatomy of a large-scale hypertextual Web sear
 
 BRYAN, Kurt; LEISE, Tanya. The $25,000,000,000 eigenvector: the linear algebra behind Google. **SIAM Review**, v. 48, n. 3, p. 569-581, 2006.
 
+GYÖNGYI, Zoltán; GARCIA-MOLINA, Hector; PEDERSEN, Jan. Combating Web spam with TrustRank. *In*: INTERNATIONAL CONFERENCE ON VERY LARGE DATA BASES, 30., 2004, Toronto. **Proceedings** [...]. Toronto: VLDB Endowment, 2004. p. 576-587.
+
 HAVELIWALA, Taher H.; KAMVAR, Sepandar D. **The second eigenvalue of the Google matrix**. Stanford: Stanford University, 2003. Relatório técnico.
 
 HAYES, Brian. First links in the Markov chain. **American Scientist**, v. 101, n. 2, p. 92-97, 2013.

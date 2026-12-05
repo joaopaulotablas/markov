@@ -365,7 +365,7 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
 .refs{font-size:18px!important;gap:7px!important}
 
 .source{position:absolute!important;left:96px;right:96px;bottom:54px;font:500 13px/1.3 var(--sans);color:var(--muted);margin:0}
-.refs.abnt{list-style:none;padding:0;font-size:16.5px!important;line-height:1.38!important;gap:7px!important}
+.refs.abnt{list-style:none;padding:0;font-size:15.5px!important;line-height:1.34!important;gap:6px!important}
 .refs.abnt li{padding-left:0;text-indent:0}
 .solve.compact .sv{font-size:23px;padding:12px 18px;grid-template-columns:46px 1fr;gap:14px}
 .solve.compact .sv i{width:38px;height:38px}
@@ -1012,12 +1012,14 @@ table.why td:nth-child(2){font-variant-numeric:tabular-nums}
   <div class="kicker">Ato 5 · Respondendo à pergunta de 1998</div>
   <h2>Na busca real: contar palavras perde para o PageRank</h2>
   <div class="ctl" style="margin:6px 0 16px"><span class="label">Buscar</span><div class="seg" id="enQ"><button class="on" data-q="markov">markov</button><button data-q="matriz">matriz</button><button data-q="grafo">grafo</button></div>
-    <label class="pill" style="cursor:pointer"><input type="checkbox" id="enFarm" style="accent-color:var(--clay)"> a loja cria 20 páginas falsas apontando para si</label></div>
+    <label class="pill" style="cursor:pointer"><input type="checkbox" id="enFarm" style="accent-color:var(--clay)"> a loja cria 20 páginas falsas apontando para si (fazenda de links)</label></div>
   <div class="grid2">
     <div><span class="label">Só contando palavras</span><ol class="serp" id="enWords"></ol></div>
     <div><span class="label">Texto + PageRank</span><ol class="serp" id="enPR"></ol></div>
   </div>
-  <aside class="notes">[2,0 min] À esquerda, a loja vence repetindo a palavra. À direita, combinando texto com PageRank, as páginas citadas assumem o topo. Ligue a fazenda de links: a loja sobe um pouco, mas o teletransporte limita o estrago, porque 20 páginas que ninguém cita têm nota mínima. Ponte para o Ato 6.</aside>
+  <p class="note" id="enMsg" style="margin-top:16px;font-size:20px"></p>
+  <p class="source">Fontes: BRIN; PAGE (1998); GYÖNGYI; GARCIA-MOLINA; PEDERSEN (2004).</p>
+  <aside class="notes">[2,0 min] À esquerda, só contando palavras, a loja vence porque repete “markov” 180 vezes. À direita, o placar é relevância do texto vezes PageRank: as páginas muito citadas (universidade e enciclopédia) assumem o topo e a loja some do top 5, porque ninguém aponta para ela. Agora ligue a fazenda de links: a loja cria 20 páginas falsas que só apontam para ela. O PageRank dela salta para cerca de 21% e ela volta ao 1º lugar. Seja honesto aqui: essa é uma fraqueza real do PageRank puro. Cada página falsa recebe a cota mínima de teletransporte e entrega tudo à loja; 20 delas somam muito. Por isso os buscadores combinam o PageRank com detecção de spam, como o TrustRank (2004), que parte de páginas confiáveis e não deixa a confiança fluir para fazendas. Ponte para o Ato 6.</aside>
 </section>
 
 <!-- ============================== ATO 6 ============================== -->
@@ -1156,6 +1158,7 @@ print(x.round(<span class="n">3</span>))  <span class="c"># [0.368 0.142 0.288 0
       <li>ANTON, Howard; RORRES, Chris. <b>Álgebra linear com aplicações</b>. 10. ed. Porto Alegre: Bookman, 2012. Seções 9.3, 10.5 e 10.6.</li>
       <li>BRIN, Sergey; PAGE, Lawrence. The anatomy of a large-scale hypertextual Web search engine. <b>Computer Networks and ISDN Systems</b>, v. 30, n. 1-7, p. 107-117, 1998.</li>
       <li class="no-tex">BRYAN, Kurt; LEISE, Tanya. The $25,000,000,000 eigenvector: the linear algebra behind Google. <b>SIAM Review</b>, v. 48, n. 3, p. 569-581, 2006.</li>
+      <li>GYÖNGYI, Zoltán; GARCIA-MOLINA, Hector; PEDERSEN, Jan. Combating Web spam with TrustRank. <i>In</i>: INTERNATIONAL CONFERENCE ON VERY LARGE DATA BASES, 30., 2004, Toronto. <b>Proceedings</b> [...]. Toronto: VLDB Endowment, 2004. p. 576-587.</li>
       <li>HAVELIWALA, Taher H.; KAMVAR, Sepandar D. <b>The second eigenvalue of the Google matrix</b>. Stanford: Stanford University, 2003. Relatório técnico.</li>
       <li>HAYES, Brian. First links in the Markov chain. <b>American Scientist</b>, v. 101, n. 2, p. 92-97, 2013.</li>
       <li>LANGVILLE, Amy N.; MEYER, Carl D. <b>Google's PageRank and beyond</b>: the science of search engine rankings. Princeton: Princeton University Press, 2006.</li>
@@ -2484,6 +2487,10 @@ DEMOS.engine = {
     const byW = rows.slice().sort((a, b) => b.tf - a.tf).slice(0, 5).map(r => li({ ...r, s: r.tf + '× “' + this.q + '”' }));
     const byP = rows.map(r => ({ ...r, sc: (1 + Math.log(1 + r.tf)) * r.pr })).sort((a, b) => b.sc - a.sc).slice(0, 5).map(r => li({ ...r, s: 'PR ' + pct(r.pr) }));
     $('#enWords', sl).innerHTML = byW.join(''); $('#enPR', sl).innerHTML = byP.join('');
+    const lojaPos = rows.map(r => ({ ...r, sc: (1 + Math.log(1 + r.tf)) * r.pr })).sort((a, b) => b.sc - a.sc).findIndex(r => r.spam) + 1;
+    $('#enMsg', sl).innerHTML = this.farm
+      ? `Com a fazenda, o PageRank da loja salta para <b>${pct(pr[7])}</b> e ela fica em <b>${lojaPos}º</b>. Fazendas de links enganam o PageRank puro; por isso buscadores reais somam detecção de spam, como o TrustRank.`
+      : `Sem links apontando para ela, a loja tem PageRank de só <b>${pct(pr[7])}</b> e fica em ${lojaPos}º, fora do top 5, mesmo repetindo a palavra ${rows[7].tf} vezes.`;
   },
 };
 

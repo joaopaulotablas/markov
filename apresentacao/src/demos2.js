@@ -387,6 +387,10 @@ DEMOS.engine = {
     const byW = rows.slice().sort((a, b) => b.tf - a.tf).slice(0, 5).map(r => li({ ...r, s: r.tf + '× “' + this.q + '”' }));
     const byP = rows.map(r => ({ ...r, sc: (1 + Math.log(1 + r.tf)) * r.pr })).sort((a, b) => b.sc - a.sc).slice(0, 5).map(r => li({ ...r, s: 'PR ' + pct(r.pr) }));
     $('#enWords', sl).innerHTML = byW.join(''); $('#enPR', sl).innerHTML = byP.join('');
+    const lojaPos = rows.map(r => ({ ...r, sc: (1 + Math.log(1 + r.tf)) * r.pr })).sort((a, b) => b.sc - a.sc).findIndex(r => r.spam) + 1;
+    $('#enMsg', sl).innerHTML = this.farm
+      ? `Com a fazenda, o PageRank da loja salta para <b>${pct(pr[7])}</b> e ela fica em <b>${lojaPos}º</b>. Fazendas de links enganam o PageRank puro; por isso buscadores reais somam detecção de spam, como o TrustRank.`
+      : `Sem links apontando para ela, a loja tem PageRank de só <b>${pct(pr[7])}</b> e fica em ${lojaPos}º, fora do top 5, mesmo repetindo a palavra ${rows[7].tf} vezes.`;
   },
 };
 
