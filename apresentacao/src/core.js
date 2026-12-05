@@ -112,7 +112,7 @@ const SITE = {
   wiki: { n: 'Wikipédia', f: 'wikipedia', u: 'pt.wikipedia.org' }, reddit: { n: 'Reddit', f: 'reddit', u: 'reddit.com' },
   yt: { n: 'YouTube', f: 'youtube', u: 'youtube.com' }, gh: { n: 'GitHub', f: 'github', u: 'github.com' },
   pdf: { n: 'manual.pdf', f: 'pdf' }, bolo: { n: 'Clube do Bolo', f: 'bolo' }, vo: { n: 'Receitas da Vó', f: 'vo' },
-  pombo: { n: 'O Pombo-Correio', f: 'pombo', u: 'opombocorreio.blog' },
+  pombo: { n: 'O Pombo-Correio', f: 'pombo', u: 'opombocorreio.blog' }, loja: { n: 'compre-agora.biz', f: 'loja' },
 };
 const WEB4 = [SITE.wiki, SITE.reddit, SITE.yt, SITE.gh];
 const siteSrc = s => `img/sites/${s.f}.svg`;

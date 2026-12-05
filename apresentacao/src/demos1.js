@@ -105,7 +105,7 @@ DEMOS.spam = {
 
 // ============================================================ o mensageiro aleatório (6 páginas)
 DEMOS.messenger = {
-  N: [{ n: 'Wikipédia', s: 'wiki', x: .48, y: .30 }, { n: 'universidade', x: .16, y: .22 }, { n: 'notícias', x: .82, y: .2 }, { n: 'blog', x: .86, y: .66 }, { n: 'fórum', x: .5, y: .78 }, { n: 'loja', x: .13, y: .7 }],
+  N: [{ n: 'Wikipédia', s: 'wiki', x: .48, y: .30 }, { n: 'GitHub', s: 'gh', x: .16, y: .22 }, { n: 'O Pombo-Correio', s: 'pombo', x: .82, y: .2 }, { n: 'YouTube', s: 'yt', x: .86, y: .66 }, { n: 'Reddit', s: 'reddit', x: .5, y: .78 }, { n: 'compre-agora.biz', s: 'loja', x: .13, y: .7 }],
   L: { 0: [1, 2, 4], 1: [0, 5], 2: [0, 3], 3: [0, 4], 4: [0, 1, 2], 5: [1] },
   init(sl) {
     this.host = $('#msgFig', sl); this.cv = $('canvas', this.host);
@@ -136,7 +136,7 @@ DEMOS.messenger = {
         const share = this.visits[i] / tot, r = 36 + 70 * Math.sqrt(share);
         c.fillStyle = i === this.cur ? COL.clayS : COL.card; c.strokeStyle = i === this.cur ? COL.clay : 'rgba(31,30,27,.55)'; c.lineWidth = 1.6;
         c.beginPath(); c.arc(P[i][0], P[i][1], r, 0, 7); c.fill(); c.stroke();
-        c.fillStyle = COL.ink; c.font = '400 30px Newsreader'; c.textAlign = 'center'; if (p.s) drawSite(c, SITE[p.s], P[i][0], P[i][1] - r - 26, 34); c.fillText(this.n ? pct(share, 0) : '—', P[i][0], P[i][1] + 10);
+        c.fillStyle = COL.ink; c.font = '400 30px Newsreader'; c.textAlign = 'center'; const L = Math.max(24, r * .62); drawSite(c, SITE[p.s], P[i][0], P[i][1] - r * .3, L); c.font = `400 ${Math.round(Math.min(30, 16 + r * .2))}px Newsreader`; c.fillText(this.n ? pct(share, 0) : '—', P[i][0], P[i][1] + r * .3 + 12);
         c.fillStyle = COL.muted; c.font = '600 16px "Plus Jakarta Sans"'; c.fillText(p.n, P[i][0], P[i][1] + r + 24);
       });
       // Hermes
