@@ -419,6 +419,18 @@ h2 .h-logo{height:.82em;vertical-align:-.08em;margin:0 .06em}
 .u .fav{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
 .card p .site,.note .site{display:inline;white-space:nowrap}
 .card p .site img,.note .site img{display:inline;width:1em;height:1em;vertical-align:-.12em;margin-right:.25em}
+/* slide 37 didático */
+.pstep{display:flex;flex-direction:column;gap:8px;padding:16px 20px}
+.pstep p{margin:0;font-size:19px;line-height:1.4}
+.conta{margin-top:auto;align-self:flex-start;background:var(--oat);border-radius:8px;padding:4px 12px;font-size:17px;color:var(--ink2)}
+.conta::before{content:"a conta  ";font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pfinal{display:flex;justify-content:space-between;align-items:center;gap:30px;margin-top:16px;padding:14px 24px}
+.pfinal .stat .v{font-size:40px}
+.pfinal .conta{display:inline-block}
+.pnums{display:flex;gap:34px;flex:none}
+.pnums div{display:flex;flex-direction:column;align-items:flex-start}
+.pnums b{font:400 44px/1 var(--serif);color:var(--clay-d)}
+.pnums span{font:500 14px var(--sans);color:var(--muted);margin-top:6px;white-space:nowrap}
 
 #chrome .nav{pointer-events:auto;display:flex;gap:6px}
 #chrome .nav button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(120,110,95,.35);background:transparent;cursor:pointer;color:inherit;font:600 16px/1 var(--sans);display:grid;place-items:center}
@@ -1019,7 +1031,7 @@ h2 .h-logo{height:.82em;vertical-align:-.08em;margin:0 .06em}
   <div class="grid2" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);margin-top:4px">
     <div class="col" style="gap:12px">
       <div class="card"><span class="label">1 · Iterar</span><p>Começa igual, $x^{(0)}=\tfrac1n\mathbf 1$, e repete $x^{(k+1)}=Gx^{(k)}$ até a mudança ficar menor que $\varepsilon$.</p></div>
-      <div class="card"><span class="label">2 · Nunca guardar zeros</span><p>Percorre só a lista de links reais e soma uma cota igual de teletransporte: $Gx=\alpha Hx+\frac{\alpha(a^Tx)+1-\alpha}{n}\mathbf 1$</p></div>
+      <div class="card"><span class="label">2 · Guardar só os links, nunca a matriz inteira</span><p>Percorre só a lista de links reais e soma uma cota igual de teletransporte: $Gx=\alpha Hx+\frac{\alpha(a^Tx)+1-\alpha}{n}\mathbf 1$</p></div>
       <div class="card tint"><span class="label">3 · Por que é rápido</span><p>O erro cai pelo menos o fator $\alpha$ por rodada, <b>sem depender de $n$</b>: $0{,}85^{50}\approx 0{,}0003$.</p></div>
     </div>
     <div class="card" style="padding:18px 22px">
@@ -1032,30 +1044,22 @@ h2 .h-logo{height:.82em;vertical-align:-.08em;margin:0 .06em}
   <aside class="notes">[1,5 min] Clique em “Iterar”: o erro cai em linha reta no gráfico log, colado na reta $\alpha^k$. Suba α para 0,99: muito mais rodadas. É o $|\lambda_2| \le \alpha$ do Ato 3 trabalhando a nosso favor.</aside>
 </section>
 
-<section class="slide dim-past" id="porque-alfa" data-act="5" data-title="Por que o erro cai pelo fator α" data-demo="steps">
-  <div class="kicker">Ato 5 · Complemento · Uma prova que cabe num slide</div>
-  <h2>Por que o erro encolhe pelo menos $\alpha$ por rodada?</h2>
-  <div class="grid2" style="grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);margin-top:6px">
-    <div class="solve compact" style="margin-top:6px;gap:10px">
-      <div class="sv" data-step="1"><i>1</i><div>O erro $e^{(k)}=x^{(k)}-\pi$ <b>soma zero</b>, porque $x^{(k)}$ e $\pi$ somam 1. Por isso o teletransporte não o afeta: $E\,e^{(k)}=\mathbf 1\,(\mathbf 1^{T}e^{(k)})=0$.</div></div>
-      <div class="sv" data-step="2"><i>2</i><div>Como $G\pi=\pi$: $\;e^{(k+1)}=G\,e^{(k)}=\alpha S\,e^{(k)}+\tfrac{1-\alpha}{n}E\,e^{(k)}=\alpha S\,e^{(k)}$.</div></div>
-      <div class="sv" data-step="3"><i>3</i><div>$S$ é estocástica: só redistribui valores, nunca aumenta a soma dos módulos. Logo $\|S\,e\|_1\le\|e\|_1$.</div></div>
-      <div class="sv final" data-step="4"><i>✓</i><div>$\|e^{(k+1)}\|_1\le\alpha\,\|e^{(k)}\|_1 \;\Rightarrow\; \|e^{(k)}\|_1\le\alpha^{k}\,\|e^{(0)}\|_1$, <b>qualquer que seja $n$</b>. É o mesmo que $|\lambda_2(G)|\le\alpha$.</div></div>
-    </div>
-    <div class="card" style="padding:18px 22px">
-      <span class="label">O que $\alpha^{k}$ garante, com $\alpha=0{,}85$</span>
-      <table class="t why" style="margin-top:10px;width:100%">
-        <tr><th>rodadas $k$</th><th>erro no máximo</th></tr>
-        <tr><td>10</td><td>19,7% do inicial</td></tr>
-        <tr><td>20</td><td>3,9%</td></tr>
-        <tr><td>50</td><td>0,03%</td></tr>
-        <tr><td>100</td><td>0,000009%</td></tr>
-      </table>
-      <p class="small" style="margin-top:12px">Por isso o Google precisa de poucas dezenas de rodadas, seja a web de 4 páginas ou de bilhões. Resultado de Haveliwala e Kamvar (2003).</p>
-    </div>
+<section class="slide" id="porque-alfa" data-act="5" data-title="Por que o erro encolhe a cada rodada" data-demo="steps">
+  <div class="kicker">Ato 5 · Complemento · A garantia do gráfico, passo a passo</div>
+  <h2>Por que o erro encolhe a cada rodada?</h2>
+  <div class="row" style="gap:28px;margin-top:4px;align-items:stretch">
+    <div class="card tint" style="flex:1;padding:14px 22px"><span class="label">O erro</span><p style="margin:4px 0 0">Quanto o palpite da rodada ainda está longe do PageRank: $\;e^{(k)}=x^{(k)}-\pi$</p></div>
+    <div class="card tint" style="flex:1;padding:14px 22px"><span class="label">O PageRank não muda</span><p style="margin:4px 0 0">Um clique a mais deixa o PageRank igual: $\;G\pi=\pi$</p></div>
   </div>
-    <p class="source">Fonte: HAVELIWALA; KAMVAR (2003).</p>
-  <aside class="notes">[1,5 min] A prova inteira em três linhas. Passo 1: o erro soma zero, então a parte de teletransporte (matriz de uns) zera ele. Passo 2: sobra alfa vezes S vezes o erro. Passo 3: uma matriz estocástica não aumenta a norma 1. Conclusão: o erro cai pelo menos pelo fator alfa, sem depender de n. É exatamente a reta tracejada do gráfico do slide anterior, e o teste do repositório confere isso a cada rodada.</aside>
+  <div class="grid2" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:18px">
+    <div class="card pstep" data-step="1"><span class="label">1 · O pulo se cancela</span><svg viewBox="0 0 220 96" width="100%" height="96"><g font-family="Plus Jakarta Sans" font-size="12" fill="#46433C"><text x="30" y="92" text-anchor="middle">palpite</text><text x="110" y="92" text-anchor="middle">PageRank</text></g><rect x="12" y="30" width="36" height="46" fill="#D97757"/><rect x="92" y="42" width="36" height="34" fill="#46433C"/><rect x="12" y="12" width="36" height="18" fill="#6A9BCC"/><rect x="92" y="24" width="36" height="18" fill="#6A9BCC"/><text x="150" y="30" font-family="Plus Jakarta Sans" font-size="13" fill="#6A9BCC">+ pulo igual</text><text x="150" y="48" font-family="Plus Jakarta Sans" font-size="13" fill="#6A9BCC">nos dois:</text><text x="150" y="66" font-family="Plus Jakarta Sans" font-size="13" fill="#6A9BCC" font-weight="700">diferença igual</text></svg><p>Os 15% de pulo aleatório somam o mesmo valor a todas as páginas, no palpite e no PageRank. Na diferença, eles somem.</p><div class="conta">$E\,e^{(k)}=0$</div></div>
+    <div class="card pstep" data-step="2"><span class="label">2 · Sobram os 85% dos links</span><svg viewBox="0 0 220 96" width="100%" height="96"><rect x="10" y="30" width="200" height="30" rx="15" fill="#E3DBCC"/><rect x="10" y="30" width="170" height="30" rx="15" fill="#D97757"/><text x="95" y="51" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="15" font-weight="700" fill="#fff">85% · segue links</text><text x="195" y="51" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="12" fill="#777166">15%</text><text x="110" y="84" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="13" fill="#46433C">o pulo saiu da conta</text></svg><p>Então o erro da próxima rodada vem só da parte que segue links: 85% de um clique comum aplicado ao erro.</p><div class="conta">$e^{(k+1)}=\alpha\,S\,e^{(k)}$</div></div>
+    <div class="card pstep" data-step="3"><span class="label">3 · Seguir links não aumenta o erro</span><svg viewBox="0 0 220 96" width="100%" height="96"><g font-family="Newsreader" font-size="14"><circle cx="30" cy="22" r="18" fill="#fff" stroke="#1F1E1B"/><text x="30" y="29" text-anchor="middle" fill="#C4603E">+0,1</text><circle cx="190" cy="22" r="18" fill="#fff" stroke="#1F1E1B"/><text x="190" y="29" text-anchor="middle" fill="#3D6E9E">−0,1</text><circle cx="110" cy="72" r="20" fill="#fff" stroke="#1F1E1B" stroke-width="2"/><text x="110" y="77" text-anchor="middle" font-size="18">0</text></g><path d="M46 30 L90 64 M174 30 L130 64" stroke="#777166" stroke-width="2" marker-end="url(#ah)"/><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#777166"/></marker></defs></svg><p>Um clique só reparte valores entre páginas. Quando um pedaço a mais e um a menos caem na mesma página, eles se anulam.</p><div class="conta">$\|S\,e\|_1\le\|e\|_1$</div></div>
+  </div>
+  <div class="card pfinal" data-step="4"><div><span class="label">Resultado</span><p style="margin:2px 0 0;font-size:25px">A cada rodada sobram <b>no máximo 85% do erro</b>, para qualquer tamanho de web.</p><div class="conta" style="margin-top:6px">$\|e^{(k)}\|_1\le\alpha^{k}\,\|e^{(0)}\|_1$</div></div>
+    <div class="pnums"><div><b>19,7%</b><span>após 10 rodadas</span></div><div><b>3,9%</b><span>após 20</span></div><div><b>0,03%</b><span>após 50</span></div></div></div>
+  <p class="source">Fonte: HAVELIWALA; KAMVAR (2003). Em termos de autovalores: $|\lambda_2(G)|\le\alpha$.</p>
+  <aside class="notes">[1,5 min] Não leia as contas; elas ficam no canto para quem quiser conferir. Conte a história. O erro é a diferença entre o palpite e o PageRank, e o PageRank não muda com um clique. Passo 1: o pulo aleatório soma o mesmo valor em todo mundo, no palpite e no PageRank, então na diferença ele some. Passo 2: sobra só a parte dos links, que é 85% de um clique comum. Passo 3: um clique só reparte o erro entre as páginas e nunca o aumenta; um pedaço positivo e um negativo que caem na mesma página se anulam. Resultado: a cada rodada sobram no máximo 85% do erro, e o tamanho da web nem aparece. É exatamente a linha tracejada do gráfico do slide anterior.</aside>
 </section>
 
 <section class="slide" id="buscador" data-act="5" data-title="Simulação · Mini buscador" data-demo="engine">

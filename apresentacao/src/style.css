@@ -410,3 +410,15 @@ h2 .h-logo{height:.82em;vertical-align:-.08em;margin:0 .06em}
 .u .fav{width:16px;height:16px;vertical-align:-3px;margin-right:6px}
 .card p .site,.note .site{display:inline;white-space:nowrap}
 .card p .site img,.note .site img{display:inline;width:1em;height:1em;vertical-align:-.12em;margin-right:.25em}
+/* slide 37 didático */
+.pstep{display:flex;flex-direction:column;gap:8px;padding:16px 20px}
+.pstep p{margin:0;font-size:19px;line-height:1.4}
+.conta{margin-top:auto;align-self:flex-start;background:var(--oat);border-radius:8px;padding:4px 12px;font-size:17px;color:var(--ink2)}
+.conta::before{content:"a conta  ";font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pfinal{display:flex;justify-content:space-between;align-items:center;gap:30px;margin-top:16px;padding:14px 24px}
+.pfinal .stat .v{font-size:40px}
+.pfinal .conta{display:inline-block}
+.pnums{display:flex;gap:34px;flex:none}
+.pnums div{display:flex;flex-direction:column;align-items:flex-start}
+.pnums b{font:400 44px/1 var(--serif);color:var(--clay-d)}
+.pnums span{font:500 14px var(--sans);color:var(--muted);margin-top:6px;white-space:nowrap}
