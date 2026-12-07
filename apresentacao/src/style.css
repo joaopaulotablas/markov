@@ -422,3 +422,5 @@ h2 .h-logo{height:.82em;vertical-align:-.08em;margin:0 .06em}
 .pnums div{display:flex;flex-direction:column;align-items:flex-start}
 .pnums b{font:400 44px/1 var(--serif);color:var(--clay-d)}
 .pnums span{font:500 14px var(--sans);color:var(--muted);margin-top:6px;white-space:nowrap}
+.trust{flex:0 0 560px;padding:12px 20px}
+.trust p{margin:4px 0 0;font-size:16px;line-height:1.35}

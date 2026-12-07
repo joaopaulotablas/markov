@@ -627,9 +627,12 @@
     <div><span class="label">Só contando palavras</span><ol class="serp" id="enWords"></ol></div>
     <div><span class="label">Texto + PageRank</span><ol class="serp" id="enPR"></ol></div>
   </div>
-  <p class="note" id="enMsg" style="margin-top:16px;font-size:20px"></p>
+  <div class="row" style="gap:22px;margin-top:12px;align-items:flex-start">
+    <p class="note" id="enMsg" style="flex:1;margin:0;font-size:19px"></p>
+    <div class="card tint trust"><span class="label">A defesa · TrustRank (2004)</span><p>Pessoas escolhem algumas páginas <b>confiáveis</b> (universidades, governo). O teletransporte vai <b>só para elas</b>, e a confiança se espalha pelos links a partir delas. Nenhuma página confiável aponta para a fazenda, então ela fica sem confiança.</p></div>
+  </div>
   <p class="source">Fontes: BRIN; PAGE (1998); GYÖNGYI; GARCIA-MOLINA; PEDERSEN (2004).</p>
-  <aside class="notes">[2,0 min] À esquerda, só contando palavras, a loja vence porque repete “markov” 180 vezes. À direita, o placar é relevância do texto vezes PageRank: as páginas muito citadas (universidade e Wikipédia) assumem o topo e a loja some do top 5, porque ninguém aponta para ela. Agora ligue a fazenda de links: a loja cria 20 páginas falsas que só apontam para ela. O PageRank dela salta para cerca de 21% e ela volta ao 1º lugar. Seja honesto aqui: essa é uma fraqueza real do PageRank puro. Cada página falsa recebe a cota mínima de teletransporte e entrega tudo à loja; 20 delas somam muito. Por isso os buscadores combinam o PageRank com detecção de spam, como o TrustRank (2004), que parte de páginas confiáveis e não deixa a confiança fluir para fazendas. Ponte para o Ato 6.</aside>
+  <aside class="notes">[2,0 min] À esquerda, só contando palavras, a loja vence porque repete “markov” 180 vezes. À direita, o placar é relevância do texto vezes PageRank: as páginas muito citadas (universidade e Wikipédia) assumem o topo e a loja some do top 5, porque ninguém aponta para ela. Agora ligue a fazenda de links: a loja cria 20 páginas falsas que só apontam para ela. O PageRank dela salta para cerca de 21% e ela volta ao 1º lugar. Seja honesto aqui: essa é uma fraqueza real do PageRank puro. Cada página falsa recebe a cota mínima de teletransporte e entrega tudo à loja; 20 delas somam muito. Aponte para o cartão do TrustRank: o PageRank pergunta quem é popular; o TrustRank pergunta quem é popular entre páginas confiáveis. A conta é a mesma, só muda para onde vai o teletransporte: só para páginas escolhidas a dedo. Ponte para o Ato 6.</aside>
 </section>
 
 <!-- ============================== ATO 6 ============================== -->
