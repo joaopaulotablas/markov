@@ -81,9 +81,9 @@ mk.sortear_torre("Rochard", np.random.default_rng())   # 6 rivais + Inganeis
 | Ato 2 · A conta de um dia (10.5) | 13 a 17 | 8,5 min | autovetor arrastável, P × x passo a passo, Pᵏ | - Gabriel
 | Ato 3 · O equilíbrio (10.5) | 18 a 26 | 13,0 min | praça de 600 pessoas (Pπ = π), três começos, vasos + Gauss, Perron–Frobenius e o porquê da convergência | - Gabriel
 | Ato 4 · A web vira cadeia (10.6) | 27 a 34 | 12,0 min | votos, mini web editável, caminhada, armadilhas, matriz Google | - João Paulo    
-| Ato 5 · Bilhões de páginas (9.3) | 35 a 39 | 7,0 min | tamanho do problema, guardar só os links (mini web), método das potências, por que o erro encolhe, mini buscador e TrustRank | - João Paulo
-| Ato 6 · Além do buscador | 40 a 43 | 7,5 min | torre do UnDFight (cadeia com máscara), por que não há π na torre, Brasileirão 2024 | - Lucas
-| Encerramento | 44 a 48 | 3,0 min | síntese, glossário, código, referências, Olimpo em ASCII | - Lucas
+| Ato 5 · Bilhões de páginas (9.3) | 35 a 40 | 8,5 min | tamanho do problema, guardar só os links (mini web), método das potências, por que o erro encolhe, mini buscador, fazenda de links × TrustRank (grafo) | - João Paulo
+| Ato 6 · Além do buscador | 41 a 44 | 7,5 min | torre do UnDFight (cadeia com máscara), por que não há π na torre, Brasileirão 2024 | - Lucas
+| Encerramento | 45 a 49 | 3,0 min | síntese, glossário, código, referências, Olimpo em ASCII | - Lucas
 
 ## Conferência dos números
 

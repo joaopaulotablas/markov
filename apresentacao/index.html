@@ -453,6 +453,12 @@ h2 .h-logo{height:.82em;vertical-align:-.08em;margin:0 .06em}
 .ll-rows img{width:26px;height:26px;object-fit:contain}
 .ll-rows b{font:400 26px/1.1 var(--serif);color:var(--clay-d)}
 .ll-rows small{font-size:11px;white-space:nowrap}
+.fm-rank{margin:8px 0 0;padding-left:26px;font-size:19px}
+.fm-rank li{padding:5px 0;border-bottom:1px solid var(--line)}
+.fm-rank li span,.fm-rank li b{display:inline-block}
+.fm-rank li b{float:right;font-weight:400;color:var(--muted)}
+.fm-rank li.spam{color:var(--clay-d);font-weight:600}.fm-rank li.spam b{color:var(--clay-d)}
+.fm-rank li.more{list-style:none;margin-left:-26px}
 
 #chrome .nav{pointer-events:auto;display:flex;gap:6px}
 #chrome .nav button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(120,110,95,.35);background:transparent;cursor:pointer;color:inherit;font:600 16px/1 var(--sans);display:grid;place-items:center}
@@ -1107,18 +1113,32 @@ h2 .h-logo{height:.82em;vertical-align:-.08em;margin:0 .06em}
 <section class="slide" id="buscador" data-act="5" data-title="Simulação · Mini buscador" data-demo="engine">
   <div class="kicker">Ato 5 · Respondendo à pergunta de 1998</div>
   <h2>Na busca real: contar palavras perde para o PageRank</h2>
-  <div class="ctl" style="margin:6px 0 16px"><span class="label">Buscar</span><div class="seg" id="enQ"><button class="on" data-q="markov">markov</button><button data-q="matriz">matriz</button><button data-q="grafo">grafo</button></div>
-    <label class="pill" style="cursor:pointer"><input type="checkbox" id="enFarm" style="accent-color:var(--clay)"> a loja cria 20 páginas falsas apontando para si (fazenda de links)</label></div>
+  <div class="ctl" style="margin:6px 0 16px"><span class="label">Buscar</span><div class="seg" id="enQ"><button class="on" data-q="markov">markov</button><button data-q="matriz">matriz</button><button data-q="grafo">grafo</button></div></div>
   <div class="grid2">
     <div><span class="label">Só contando palavras</span><ol class="serp" id="enWords"></ol></div>
     <div><span class="label">Texto + PageRank</span><ol class="serp" id="enPR"></ol></div>
   </div>
-  <div class="row" style="gap:22px;margin-top:12px;align-items:flex-start">
-    <p class="note" id="enMsg" style="flex:1;margin:0;font-size:19px"></p>
-    <div class="card tint trust"><span class="label">A defesa · TrustRank (2004)</span><p>Pessoas escolhem algumas páginas <b>confiáveis</b> (universidades, governo). O teletransporte vai <b>só para elas</b>, e a confiança se espalha pelos links a partir delas. Nenhuma página confiável aponta para a fazenda, então ela fica sem confiança.</p></div>
+  <p class="note" id="enMsg" style="margin-top:16px;font-size:20px"></p>
+  <p class="source">Placar da direita: (1 + ln(1 + repetições)) × PageRank. Fonte: BRIN; PAGE (1998).</p>
+  <aside class="notes">[1,5 min] À esquerda, só contando palavras: a loja vence porque repete “markov” 180 vezes. À direita, texto vezes PageRank: as páginas que muita gente cita (universidade e Wikipédia) sobem, e a loja cai para 7º, porque ninguém aponta para ela. Troque a busca para “matriz” e “grafo”: o efeito se repete. Ponte: “mas a loja pode trapacear no próprio PageRank”.</aside>
+</section>
+
+<section class="slide" id="fazenda" data-act="5" data-title="Simulação · Fazenda de links e TrustRank" data-demo="farm">
+  <div class="kicker">Ato 5 · Onde o PageRank falha e como se conserta</div>
+  <h2>A fazenda de links e o TrustRank</h2>
+  <div class="ctl" style="margin:4px 0 12px;gap:18px">
+    <label class="pill" style="cursor:pointer"><input type="checkbox" id="fmFarm" style="accent-color:var(--clay)"> a loja cria 20 páginas falsas que só apontam para ela</label>
+    <div class="seg" id="fmMode"><button class="on" data-m="pr">PageRank</button><button data-m="tr">TrustRank</button></div>
   </div>
-  <p class="source">Fontes: BRIN; PAGE (1998); GYÖNGYI; GARCIA-MOLINA; PEDERSEN (2004).</p>
-  <aside class="notes">[2,0 min] À esquerda, só contando palavras, a loja vence porque repete “markov” 180 vezes. À direita, o placar é relevância do texto vezes PageRank: as páginas muito citadas (universidade e Wikipédia) assumem o topo e a loja some do top 5, porque ninguém aponta para ela. Agora ligue a fazenda de links: a loja cria 20 páginas falsas que só apontam para ela. O PageRank dela salta para cerca de 21% e ela volta ao 1º lugar. Seja honesto aqui: essa é uma fraqueza real do PageRank puro. Cada página falsa recebe a cota mínima de teletransporte e entrega tudo à loja; 20 delas somam muito. Aponte para o cartão do TrustRank: o PageRank pergunta quem é popular; o TrustRank pergunta quem é popular entre páginas confiáveis. A conta é a mesma, só muda para onde vai o teletransporte: só para páginas escolhidas a dedo. Ponte para o Ato 6.</aside>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:26px">
+    <div class="card" style="padding:10px 14px"><div class="fig" id="fmFig" style="height:540px"><svg></svg></div></div>
+    <div class="col" style="gap:12px">
+      <div class="card" style="padding:14px 20px"><span class="label">Busca “markov” · texto × reputação</span><ol class="fm-rank" id="fmRank"></ol></div>
+      <div class="card tint" style="padding:14px 20px"><p id="fmMsg" style="margin:0;font-size:18px;line-height:1.45"></p></div>
+    </div>
+  </div>
+  <p class="source">Tamanho do círculo = reputação. Fontes: BRIN; PAGE (1998); GYÖNGYI; GARCIA-MOLINA; PEDERSEN (2004).</p>
+  <aside class="notes">[2,0 min] Mesmas páginas do slide anterior, desenhadas como a mini web. Marque a fazenda: aparecem 20 páginas falsas que só apontam para a loja. No PageRank, cada página recebe sua parte do pote do pulo, e as 20 páginas falsas repassam tudo para a loja: ela incha e vai para o 1º lugar. Agora troque para TrustRank: o pote do pulo vai só para as páginas confiáveis (selo verde: Wikipédia, universidade, biblioteca). A reputação só se espalha pelos links a partir delas. Nenhuma página confiável aponta para a fazenda, então a fazenda e a loja ficam com reputação zero e a loja some do ranking. Frase: “o PageRank pergunta quem é popular; o TrustRank pergunta quem é popular entre os confiáveis”.</aside>
 </section>
 
 <!-- ============================== ATO 6 ============================== -->
@@ -2625,7 +2645,6 @@ DEMOS.engine = {
   init(sl) {
     this.q = 'markov'; this.farm = false;
     $$('#enQ button', sl).forEach(b => b.onclick = () => { $$('#enQ button', sl).forEach(x => x.classList.toggle('on', x === b)); this.q = b.dataset.q; this.draw(sl); SND.tick(.12); });
-    $('#enFarm', sl).onchange = e => { this.farm = e.target.checked; this.draw(sl); SND.note(this.farm ? 'Fs3' : 'C4', .3); };
   },
   enter(sl) { this.draw(sl); },
   draw(sl) {
@@ -2638,9 +2657,66 @@ DEMOS.engine = {
     const byP = rows.map(r => ({ ...r, sc: (1 + Math.log(1 + r.tf)) * r.pr })).sort((a, b) => b.sc - a.sc).slice(0, 5).map(r => li({ ...r, s: 'PR ' + pct(r.pr) }));
     $('#enWords', sl).innerHTML = byW.join(''); $('#enPR', sl).innerHTML = byP.join('');
     const lojaPos = rows.map(r => ({ ...r, sc: (1 + Math.log(1 + r.tf)) * r.pr })).sort((a, b) => b.sc - a.sc).findIndex(r => r.spam) + 1;
-    $('#enMsg', sl).innerHTML = this.farm
-      ? `Com a fazenda, o PageRank da loja salta para <b>${pct(pr[7])}</b> e ela fica em <b>${lojaPos}º</b>. Fazendas de links enganam o PageRank puro; por isso buscadores reais somam detecção de spam, como o TrustRank.`
-      : `Sem links apontando para ela, a loja tem PageRank de só <b>${pct(pr[7])}</b> e fica em ${lojaPos}º, fora do top 5, mesmo repetindo a palavra ${rows[7].tf} vezes.`;
+    $('#enMsg', sl).innerHTML = `Sem links apontando para ela, a loja tem PageRank de só <b>${pct(pr[7])}</b> e fica em ${lojaPos}º, fora do top 5, mesmo repetindo a palavra ${rows[7].tf} vezes.`;
+  },
+};
+
+// ============================================================ fazenda de links × TrustRank
+// Reputação com pote do pulo: PageRank divide o pote entre todas as páginas; TrustRank só entre as confiáveis.
+function reputation(n, outs, pot, a = .85) {
+  let x = pot.slice();
+  for (let it = 0; it < 300; it++) {
+    const y = new Array(n).fill(0); let dang = 0;
+    for (let j = 0; j < n; j++) { const o = outs[j] || []; if (!o.length) { dang += x[j]; continue; } for (const i of o) y[i] += a * x[j] / o.length; }
+    for (let i = 0; i < n; i++) y[i] += (a * dang + 1 - a) * pot[i];
+    x = y;
+  }
+  return x;
+}
+DEMOS.farm = {
+  NAMES: ['Wikipédia', 'universidade', 'wiki-mat', 'blog da Ana', 'notícias', 'biblioteca', 'fórum', 'compre-agora.biz'],
+  SEEDS: [0, 1, 5],
+  POS: [[.36, .20], [.16, .44], [.58, .12], [.14, .78], [.54, .44], [.05, .13], [.36, .62], [.70, .62]],
+  init(sl) {
+    this.farm = false; this.mode = 'pr'; this.host = $('#fmFig', sl); this.svg = $('svg', this.host);
+    $('#fmFarm', sl).onchange = e => { this.farm = e.target.checked; SND.note(this.farm ? 'Fs3' : 'C4', .3); this.draw(sl); };
+    $$('#fmMode button', sl).forEach(b => b.onclick = () => { $$('#fmMode button', sl).forEach(x => x.classList.toggle('on', x === b)); this.mode = b.dataset.m; SND.tick(.12); this.draw(sl); });
+  },
+  enter(sl) { this.draw(sl); },
+  calc() {
+    const PG = DEMOS.engine.PG, F = this.farm ? 20 : 0, n = PG.length + F;
+    const outs = PG.map(p => p.o.slice()); for (let i = 0; i < F; i++) outs.push([7]);
+    const pot = new Array(n).fill(0);
+    if (this.mode === 'pr') pot.fill(1 / n); else this.SEEDS.forEach(i => pot[i] = 1 / this.SEEDS.length);
+    return { n, outs, r: reputation(n, outs, pot) };
+  },
+  draw(sl) {
+    const { n, outs, r } = this.calc(), PG = DEMOS.engine.PG, tr = this.mode === 'tr';
+    const { w, h } = svgFit(this.svg, this.host), s = this.svg; s.innerHTML = '';
+    const P = i => i < 8 ? [this.POS[i][0] * w + 50, this.POS[i][1] * h + 20] : (() => { const k = i - 8, ang = -Math.PI * .45 + Math.PI * .9 * k / 19, [sx, sy] = [this.POS[7][0] * w + 50, this.POS[7][1] * h + 20]; return [sx + Math.cos(ang) * 150, sy + Math.sin(ang) * 150]; })();
+    const R = i => 7 + Math.sqrt(r[i]) * 95;
+    const defs = el('defs', {}, s); const m = el('marker', { id: 'fmA', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs); el('path', { d: 'M0 0L10 5L0 10z', fill: 'rgba(31,30,27,.45)' }, m);
+    for (let j = 0; j < n; j++) for (const i of outs[j]) {
+      const [x1, y1] = P(j), [x2, y2] = P(i), d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+      el('line', { x1: x1 + ux * R(j), y1: y1 + uy * R(j), x2: x2 - ux * (R(i) + 4), y2: y2 - uy * (R(i) + 4), stroke: j >= 8 ? 'rgba(196,96,62,.35)' : 'rgba(31,30,27,.28)', 'stroke-width': j >= 8 ? 1 : 1.6, 'marker-end': 'url(#fmA)' }, s);
+    }
+    for (let i = n - 1; i >= 0; i--) {
+      const [x, y] = P(i), spam = i === 7, fake = i >= 8, seed = tr && this.SEEDS.includes(i), zero = r[i] < 1e-4;
+      el('circle', { cx: x, cy: y, r: R(i), fill: spam || fake ? '#F3DDD2' : '#fff', stroke: seed ? COL.olive : spam ? COL.clay : 'rgba(31,30,27,.55)', 'stroke-width': seed ? 4 : 2, opacity: zero ? .35 : 1 }, s);
+      if (fake) continue;
+      if (i === 0 || spam) el('image', { href: siteSrc(i ? SITE.loja : SITE.wiki), x: x - R(i) * .55, y: y - R(i) * .55, width: R(i) * 1.1, height: R(i) * 1.1 }, s);
+      const t = el('text', { x, y: y + R(i) + 18, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: COL.ink, opacity: zero ? .5 : 1 }, s); t.textContent = this.NAMES[i];
+      const v = el('text', { x, y: y + R(i) + 34, 'text-anchor': 'middle', 'font-size': 13, fill: spam ? COL.clayD : COL.muted }, s); v.textContent = pct(r[i], 1);
+      if (seed) { const b = el('text', { x: x + R(i) * .75, y: y - R(i) * .65, 'font-size': 18, fill: COL.olive, 'font-weight': 700 }, s); b.textContent = '✓'; }
+    }
+    if (this.farm) { const t = el('text', { x: this.POS[7][0] * w + 130, y: this.POS[7][1] * h + 20 - 172, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: COL.clayD }, s); t.textContent = '20 páginas falsas'; }
+    const rows = PG.map((p, i) => ({ nm: this.NAMES[i], sc: (1 + Math.log(1 + p.w.markov)) * r[i], r: r[i], spam: !!p.spam })).sort((a, b) => b.sc - a.sc);
+    const pos = rows.findIndex(x => x.spam) + 1;
+    $('#fmRank', sl).innerHTML = rows.slice(0, 6).map(x => `<li class="${x.spam ? 'spam' : ''}"><span>${x.nm}</span><b>${pct(x.r, 1)}</b></li>`).join('') + (pos > 6 ? `<li class="spam more"><span>… loja em ${pos}º</span><b>${pct(r[7], 1)}</b></li>` : '');
+    $('#fmMsg', sl).innerHTML = !tr
+      ? (this.farm ? `<b>PageRank:</b> o pote do pulo vai para <b>todas</b> as páginas, inclusive as 20 falsas. Cada uma repassa sua parte para a loja, que fica com <b>${pct(r[7], 1)}</b> e sobe para <b>${pos}º</b>.`
+                   : `<b>PageRank:</b> ninguém aponta para a loja; ela só recebe a parte do pote do pulo (${pct(r[7], 1)}) e fica em ${pos}º. Agora marque a fazenda.`)
+      : `<b>TrustRank:</b> o pote do pulo vai só para as páginas <b>confiáveis</b> (✓). A reputação se espalha pelos links a partir delas. Nenhuma confiável aponta para ${this.farm ? 'a fazenda' : 'a loja'}, então a loja fica com <b>${pct(r[7], 1)}</b> e cai para <b>${pos}º</b>.`;
   },
 };
 

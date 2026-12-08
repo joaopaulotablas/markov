@@ -406,7 +406,6 @@ DEMOS.engine = {
   init(sl) {
     this.q = 'markov'; this.farm = false;
     $$('#enQ button', sl).forEach(b => b.onclick = () => { $$('#enQ button', sl).forEach(x => x.classList.toggle('on', x === b)); this.q = b.dataset.q; this.draw(sl); SND.tick(.12); });
-    $('#enFarm', sl).onchange = e => { this.farm = e.target.checked; this.draw(sl); SND.note(this.farm ? 'Fs3' : 'C4', .3); };
   },
   enter(sl) { this.draw(sl); },
   draw(sl) {
@@ -419,9 +418,66 @@ DEMOS.engine = {
     const byP = rows.map(r => ({ ...r, sc: (1 + Math.log(1 + r.tf)) * r.pr })).sort((a, b) => b.sc - a.sc).slice(0, 5).map(r => li({ ...r, s: 'PR ' + pct(r.pr) }));
     $('#enWords', sl).innerHTML = byW.join(''); $('#enPR', sl).innerHTML = byP.join('');
     const lojaPos = rows.map(r => ({ ...r, sc: (1 + Math.log(1 + r.tf)) * r.pr })).sort((a, b) => b.sc - a.sc).findIndex(r => r.spam) + 1;
-    $('#enMsg', sl).innerHTML = this.farm
-      ? `Com a fazenda, o PageRank da loja salta para <b>${pct(pr[7])}</b> e ela fica em <b>${lojaPos}º</b>. Fazendas de links enganam o PageRank puro; por isso buscadores reais somam detecção de spam, como o TrustRank.`
-      : `Sem links apontando para ela, a loja tem PageRank de só <b>${pct(pr[7])}</b> e fica em ${lojaPos}º, fora do top 5, mesmo repetindo a palavra ${rows[7].tf} vezes.`;
+    $('#enMsg', sl).innerHTML = `Sem links apontando para ela, a loja tem PageRank de só <b>${pct(pr[7])}</b> e fica em ${lojaPos}º, fora do top 5, mesmo repetindo a palavra ${rows[7].tf} vezes.`;
+  },
+};
+
+// ============================================================ fazenda de links × TrustRank
+// Reputação com pote do pulo: PageRank divide o pote entre todas as páginas; TrustRank só entre as confiáveis.
+function reputation(n, outs, pot, a = .85) {
+  let x = pot.slice();
+  for (let it = 0; it < 300; it++) {
+    const y = new Array(n).fill(0); let dang = 0;
+    for (let j = 0; j < n; j++) { const o = outs[j] || []; if (!o.length) { dang += x[j]; continue; } for (const i of o) y[i] += a * x[j] / o.length; }
+    for (let i = 0; i < n; i++) y[i] += (a * dang + 1 - a) * pot[i];
+    x = y;
+  }
+  return x;
+}
+DEMOS.farm = {
+  NAMES: ['Wikipédia', 'universidade', 'wiki-mat', 'blog da Ana', 'notícias', 'biblioteca', 'fórum', 'compre-agora.biz'],
+  SEEDS: [0, 1, 5],
+  POS: [[.36, .20], [.16, .44], [.58, .12], [.14, .78], [.54, .44], [.05, .13], [.36, .62], [.70, .62]],
+  init(sl) {
+    this.farm = false; this.mode = 'pr'; this.host = $('#fmFig', sl); this.svg = $('svg', this.host);
+    $('#fmFarm', sl).onchange = e => { this.farm = e.target.checked; SND.note(this.farm ? 'Fs3' : 'C4', .3); this.draw(sl); };
+    $$('#fmMode button', sl).forEach(b => b.onclick = () => { $$('#fmMode button', sl).forEach(x => x.classList.toggle('on', x === b)); this.mode = b.dataset.m; SND.tick(.12); this.draw(sl); });
+  },
+  enter(sl) { this.draw(sl); },
+  calc() {
+    const PG = DEMOS.engine.PG, F = this.farm ? 20 : 0, n = PG.length + F;
+    const outs = PG.map(p => p.o.slice()); for (let i = 0; i < F; i++) outs.push([7]);
+    const pot = new Array(n).fill(0);
+    if (this.mode === 'pr') pot.fill(1 / n); else this.SEEDS.forEach(i => pot[i] = 1 / this.SEEDS.length);
+    return { n, outs, r: reputation(n, outs, pot) };
+  },
+  draw(sl) {
+    const { n, outs, r } = this.calc(), PG = DEMOS.engine.PG, tr = this.mode === 'tr';
+    const { w, h } = svgFit(this.svg, this.host), s = this.svg; s.innerHTML = '';
+    const P = i => i < 8 ? [this.POS[i][0] * w + 50, this.POS[i][1] * h + 20] : (() => { const k = i - 8, ang = -Math.PI * .45 + Math.PI * .9 * k / 19, [sx, sy] = [this.POS[7][0] * w + 50, this.POS[7][1] * h + 20]; return [sx + Math.cos(ang) * 150, sy + Math.sin(ang) * 150]; })();
+    const R = i => 7 + Math.sqrt(r[i]) * 95;
+    const defs = el('defs', {}, s); const m = el('marker', { id: 'fmA', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto' }, defs); el('path', { d: 'M0 0L10 5L0 10z', fill: 'rgba(31,30,27,.45)' }, m);
+    for (let j = 0; j < n; j++) for (const i of outs[j]) {
+      const [x1, y1] = P(j), [x2, y2] = P(i), d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+      el('line', { x1: x1 + ux * R(j), y1: y1 + uy * R(j), x2: x2 - ux * (R(i) + 4), y2: y2 - uy * (R(i) + 4), stroke: j >= 8 ? 'rgba(196,96,62,.35)' : 'rgba(31,30,27,.28)', 'stroke-width': j >= 8 ? 1 : 1.6, 'marker-end': 'url(#fmA)' }, s);
+    }
+    for (let i = n - 1; i >= 0; i--) {
+      const [x, y] = P(i), spam = i === 7, fake = i >= 8, seed = tr && this.SEEDS.includes(i), zero = r[i] < 1e-4;
+      el('circle', { cx: x, cy: y, r: R(i), fill: spam || fake ? '#F3DDD2' : '#fff', stroke: seed ? COL.olive : spam ? COL.clay : 'rgba(31,30,27,.55)', 'stroke-width': seed ? 4 : 2, opacity: zero ? .35 : 1 }, s);
+      if (fake) continue;
+      if (i === 0 || spam) el('image', { href: siteSrc(i ? SITE.loja : SITE.wiki), x: x - R(i) * .55, y: y - R(i) * .55, width: R(i) * 1.1, height: R(i) * 1.1 }, s);
+      const t = el('text', { x, y: y + R(i) + 18, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, fill: COL.ink, opacity: zero ? .5 : 1 }, s); t.textContent = this.NAMES[i];
+      const v = el('text', { x, y: y + R(i) + 34, 'text-anchor': 'middle', 'font-size': 13, fill: spam ? COL.clayD : COL.muted }, s); v.textContent = pct(r[i], 1);
+      if (seed) { const b = el('text', { x: x + R(i) * .75, y: y - R(i) * .65, 'font-size': 18, fill: COL.olive, 'font-weight': 700 }, s); b.textContent = '✓'; }
+    }
+    if (this.farm) { const t = el('text', { x: this.POS[7][0] * w + 130, y: this.POS[7][1] * h + 20 - 172, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: COL.clayD }, s); t.textContent = '20 páginas falsas'; }
+    const rows = PG.map((p, i) => ({ nm: this.NAMES[i], sc: (1 + Math.log(1 + p.w.markov)) * r[i], r: r[i], spam: !!p.spam })).sort((a, b) => b.sc - a.sc);
+    const pos = rows.findIndex(x => x.spam) + 1;
+    $('#fmRank', sl).innerHTML = rows.slice(0, 6).map(x => `<li class="${x.spam ? 'spam' : ''}"><span>${x.nm}</span><b>${pct(x.r, 1)}</b></li>`).join('') + (pos > 6 ? `<li class="spam more"><span>… loja em ${pos}º</span><b>${pct(r[7], 1)}</b></li>` : '');
+    $('#fmMsg', sl).innerHTML = !tr
+      ? (this.farm ? `<b>PageRank:</b> o pote do pulo vai para <b>todas</b> as páginas, inclusive as 20 falsas. Cada uma repassa sua parte para a loja, que fica com <b>${pct(r[7], 1)}</b> e sobe para <b>${pos}º</b>.`
+                   : `<b>PageRank:</b> ninguém aponta para a loja; ela só recebe a parte do pote do pulo (${pct(r[7], 1)}) e fica em ${pos}º. Agora marque a fazenda.`)
+      : `<b>TrustRank:</b> o pote do pulo vai só para as páginas <b>confiáveis</b> (✓). A reputação se espalha pelos links a partir delas. Nenhuma confiável aponta para ${this.farm ? 'a fazenda' : 'a loja'}, então a loja fica com <b>${pct(r[7], 1)}</b> e cai para <b>${pos}º</b>.`;
   },
 };
 

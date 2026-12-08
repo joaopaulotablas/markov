@@ -444,3 +444,9 @@ h2 .h-logo{height:.82em;vertical-align:-.08em;margin:0 .06em}
 .ll-rows img{width:26px;height:26px;object-fit:contain}
 .ll-rows b{font:400 26px/1.1 var(--serif);color:var(--clay-d)}
 .ll-rows small{font-size:11px;white-space:nowrap}
+.fm-rank{margin:8px 0 0;padding-left:26px;font-size:19px}
+.fm-rank li{padding:5px 0;border-bottom:1px solid var(--line)}
+.fm-rank li span,.fm-rank li b{display:inline-block}
+.fm-rank li b{float:right;font-weight:400;color:var(--muted)}
+.fm-rank li.spam{color:var(--clay-d);font-weight:600}.fm-rank li.spam b{color:var(--clay-d)}
+.fm-rank li.more{list-style:none;margin-left:-26px}

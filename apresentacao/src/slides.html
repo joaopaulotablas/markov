@@ -641,18 +641,32 @@
 <section class="slide" id="buscador" data-act="5" data-title="Simulação · Mini buscador" data-demo="engine">
   <div class="kicker">Ato 5 · Respondendo à pergunta de 1998</div>
   <h2>Na busca real: contar palavras perde para o PageRank</h2>
-  <div class="ctl" style="margin:6px 0 16px"><span class="label">Buscar</span><div class="seg" id="enQ"><button class="on" data-q="markov">markov</button><button data-q="matriz">matriz</button><button data-q="grafo">grafo</button></div>
-    <label class="pill" style="cursor:pointer"><input type="checkbox" id="enFarm" style="accent-color:var(--clay)"> a loja cria 20 páginas falsas apontando para si (fazenda de links)</label></div>
+  <div class="ctl" style="margin:6px 0 16px"><span class="label">Buscar</span><div class="seg" id="enQ"><button class="on" data-q="markov">markov</button><button data-q="matriz">matriz</button><button data-q="grafo">grafo</button></div></div>
   <div class="grid2">
     <div><span class="label">Só contando palavras</span><ol class="serp" id="enWords"></ol></div>
     <div><span class="label">Texto + PageRank</span><ol class="serp" id="enPR"></ol></div>
   </div>
-  <div class="row" style="gap:22px;margin-top:12px;align-items:flex-start">
-    <p class="note" id="enMsg" style="flex:1;margin:0;font-size:19px"></p>
-    <div class="card tint trust"><span class="label">A defesa · TrustRank (2004)</span><p>Pessoas escolhem algumas páginas <b>confiáveis</b> (universidades, governo). O teletransporte vai <b>só para elas</b>, e a confiança se espalha pelos links a partir delas. Nenhuma página confiável aponta para a fazenda, então ela fica sem confiança.</p></div>
+  <p class="note" id="enMsg" style="margin-top:16px;font-size:20px"></p>
+  <p class="source">Placar da direita: (1 + ln(1 + repetições)) × PageRank. Fonte: BRIN; PAGE (1998).</p>
+  <aside class="notes">[1,5 min] À esquerda, só contando palavras: a loja vence porque repete “markov” 180 vezes. À direita, texto vezes PageRank: as páginas que muita gente cita (universidade e Wikipédia) sobem, e a loja cai para 7º, porque ninguém aponta para ela. Troque a busca para “matriz” e “grafo”: o efeito se repete. Ponte: “mas a loja pode trapacear no próprio PageRank”.</aside>
+</section>
+
+<section class="slide" id="fazenda" data-act="5" data-title="Simulação · Fazenda de links e TrustRank" data-demo="farm">
+  <div class="kicker">Ato 5 · Onde o PageRank falha e como se conserta</div>
+  <h2>A fazenda de links e o TrustRank</h2>
+  <div class="ctl" style="margin:4px 0 12px;gap:18px">
+    <label class="pill" style="cursor:pointer"><input type="checkbox" id="fmFarm" style="accent-color:var(--clay)"> a loja cria 20 páginas falsas que só apontam para ela</label>
+    <div class="seg" id="fmMode"><button class="on" data-m="pr">PageRank</button><button data-m="tr">TrustRank</button></div>
   </div>
-  <p class="source">Fontes: BRIN; PAGE (1998); GYÖNGYI; GARCIA-MOLINA; PEDERSEN (2004).</p>
-  <aside class="notes">[2,0 min] À esquerda, só contando palavras, a loja vence porque repete “markov” 180 vezes. À direita, o placar é relevância do texto vezes PageRank: as páginas muito citadas (universidade e Wikipédia) assumem o topo e a loja some do top 5, porque ninguém aponta para ela. Agora ligue a fazenda de links: a loja cria 20 páginas falsas que só apontam para ela. O PageRank dela salta para cerca de 21% e ela volta ao 1º lugar. Seja honesto aqui: essa é uma fraqueza real do PageRank puro. Cada página falsa recebe a cota mínima de teletransporte e entrega tudo à loja; 20 delas somam muito. Aponte para o cartão do TrustRank: o PageRank pergunta quem é popular; o TrustRank pergunta quem é popular entre páginas confiáveis. A conta é a mesma, só muda para onde vai o teletransporte: só para páginas escolhidas a dedo. Ponte para o Ato 6.</aside>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:26px">
+    <div class="card" style="padding:10px 14px"><div class="fig" id="fmFig" style="height:540px"><svg></svg></div></div>
+    <div class="col" style="gap:12px">
+      <div class="card" style="padding:14px 20px"><span class="label">Busca “markov” · texto × reputação</span><ol class="fm-rank" id="fmRank"></ol></div>
+      <div class="card tint" style="padding:14px 20px"><p id="fmMsg" style="margin:0;font-size:18px;line-height:1.45"></p></div>
+    </div>
+  </div>
+  <p class="source">Tamanho do círculo = reputação. Fontes: BRIN; PAGE (1998); GYÖNGYI; GARCIA-MOLINA; PEDERSEN (2004).</p>
+  <aside class="notes">[2,0 min] Mesmas páginas do slide anterior, desenhadas como a mini web. Marque a fazenda: aparecem 20 páginas falsas que só apontam para a loja. No PageRank, cada página recebe sua parte do pote do pulo, e as 20 páginas falsas repassam tudo para a loja: ela incha e vai para o 1º lugar. Agora troque para TrustRank: o pote do pulo vai só para as páginas confiáveis (selo verde: Wikipédia, universidade, biblioteca). A reputação só se espalha pelos links a partir delas. Nenhuma página confiável aponta para a fazenda, então a fazenda e a loja ficam com reputação zero e a loja some do ranking. Frase: “o PageRank pergunta quem é popular; o TrustRank pergunta quem é popular entre os confiáveis”.</aside>
 </section>
 
 <!-- ============================== ATO 6 ============================== -->
