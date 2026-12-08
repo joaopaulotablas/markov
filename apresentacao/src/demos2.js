@@ -331,15 +331,17 @@ DEMOS.power = {
   },
   compute(sl) {
     const n = this.n, a = +$('#pwA', sl).value; $('#pwAO', sl).textContent = dec(a, 2);
-    let x = new Float64Array(n).fill(1 / n); const err = [];
-    for (let k = 0; k < 300; k++) {
+    let x = new Float64Array(n).fill(1 / n); const err = [], xs = [x];
+    for (let k = 0; k < 400; k++) {
       const y = new Float64Array(n); let dang = 0;
       for (let j = 0; j < n; j++) { const o = this.outs[j]; if (!o.length) { dang += x[j]; continue; } const s = x[j] / o.length; for (const i of o) y[i] += a * s; }
       const add = (a * dang + 1 - a) / n; let e = 0; for (let i = 0; i < n; i++) { y[i] += add; e += Math.abs(y[i] - x[i]); }
-      x = y; err.push(e); if (e < 1e-10) break;
+      xs.push(y); x = y; if (e < 1e-14) break;
     }
-    this.err = err; this.a = a; this.it = err.findIndex(e => e < 1e-8) + 1;
-    $('#pwIt', sl).textContent = `ε = 10⁻⁸ em ${this.it} iterações`;
+    // erro = quanto falta para o PageRank: distância (norma 1) de cada rodada até o vetor final
+    const pi = x; for (const v of xs) { let d = 0; for (let i = 0; i < n; i++) d += Math.abs(v[i] - pi[i]); err.push(d); }
+    this.err = err; this.a = a; this.it = err.findIndex(e => e < 1e-8);
+    $('#pwIt', sl).textContent = `falta menos de 10⁻⁸ após ${this.it} rodadas`;
   },
   play(sl) { cancelAnimationFrame(this.raf); const t0 = performance.now(); let last = -1; const f = now => { this.prog = clamp((now - t0) / 2400); const k = Math.floor(this.prog * this.it); if (k !== last && k % 3 === 0) { last = k; SND.tick(.08, 1200 + k * 30); } this.draw(sl); if (this.prog < 1) this.raf = requestAnimationFrame(f); else SND.chord(['C4', 'E4', 'G4'], .3); }; this.raf = requestAnimationFrame(f); },
   enter(sl) { this.draw(sl); },
@@ -352,13 +354,41 @@ DEMOS.power = {
     for (let k = 0; k <= kmax; k += 20) { const t = el('text', { x: X(k), y: B + 26, 'text-anchor': 'middle', 'font-size': 13, fill: COL.muted }, s); t.textContent = 'k = ' + k; }
     const ref = []; for (let k = 0; k <= kmax; k++) ref.push([X(k), yv(2 * Math.pow(this.a, k))]);
     el('polyline', { points: ref.filter(p => p[1] <= B).map(p => p.join(',')).join(' '), fill: 'none', stroke: COL.clay, 'stroke-dasharray': '6 6', 'stroke-width': 2 }, s);
-    const lt = el('text', { x: X(Math.min(kmax * .55, 30)), y: yv(2 * Math.pow(this.a, Math.min(kmax * .55, 30))) - 12, 'font-size': 15, 'font-weight': 600, fill: COL.clayD }, s); lt.textContent = '2·α^k';
+    const lt = el('text', { x: X(Math.min(kmax * .55, 30)), y: yv(2 * Math.pow(this.a, Math.min(kmax * .55, 30))) - 12, 'font-size': 15, 'font-weight': 600, fill: COL.clayD }, s); lt.textContent = 'teto garantido: 2·α^k';
     const m = Math.ceil(this.prog * this.err.length);
-    el('polyline', { points: this.err.slice(0, m).map((e, k) => `${X(k + 1)},${yv(e)}`).join(' '), fill: 'none', stroke: COL.ink, 'stroke-width': 3 }, s);
-    this.err.slice(0, m).forEach((e, k) => k % 4 === 0 && el('circle', { cx: X(k + 1), cy: yv(e), r: 3.5, fill: COL.ink }, s));
+    el('polyline', { points: this.err.slice(0, m).filter(e => e > 1e-11).map((e, k) => `${X(k)},${yv(e)}`).join(' '), fill: 'none', stroke: COL.ink, 'stroke-width': 3 }, s);
+    this.err.slice(0, m).forEach((e, k) => k % 4 === 0 && e > 1e-11 && el('circle', { cx: X(k), cy: yv(e), r: 3.5, fill: COL.ink }, s));
+    const lx = el('text', { x: (L + R) / 2, y: B + 42, 'text-anchor': 'end', 'font-size': 13, fill: COL.muted }, s); lx.setAttribute('text-anchor', 'middle'); lx.textContent = 'rodadas →';
     const y8 = yv(1e-8); el('line', { x1: L, x2: R, y1: y8, y2: y8, stroke: COL.olive, 'stroke-width': 1.5 }, s); const t8 = el('text', { x: R, y: y8 - 8, 'text-anchor': 'end', 'font-size': 14, 'font-weight': 600, fill: COL.olive }, s); t8.textContent = 'ε = 10⁻⁸';
   },
   leave() { cancelAnimationFrame(this.raf); },
+};
+
+// ============================================================ guardar só os links (mini web)
+DEMOS.linklist = {
+  init(sl) {
+    const n = 4, a = .85, lg = i => `<img src="${siteSrc(WEB4[i])}" alt="">`;
+    this.G = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => a * ((ANTON[j] || []).includes(i) ? 1 / ANTON[j].length : 0) + (1 - a) / n));
+    let h = `<table class="ll-tab num"><tr><th></th>${WEB4.map((_, j) => `<th>${lg(j)}</th>`).join('')}</tr>`;
+    for (let i = 0; i < n; i++) h += `<tr><th>${lg(i)}</th>${this.G[i].map(v => `<td style="background:rgba(217,119,87,${(.12 + v * .8).toFixed(2)})">${dec(v, 3)}</td>`).join('')}</tr>`;
+    $('#llTab', sl).innerHTML = h + '</table>';
+    $('#llList', sl).innerHTML = `<div class="ll-list">${WEB4.map((w, j) => `<div class="it">${lg(j)}<b>${w.n}</b><span class="ar">→</span>${ANTON[j].map(i => lg(i)).join('')}</div>`).join('')}</div>`;
+    $('#llGo', sl).onclick = () => this.step(sl);
+    $('#llReset', sl).onclick = () => { this.reset(sl); SND.tick(.1); };
+    this.reset(sl);
+  },
+  enter(sl) { this.reset(sl); },
+  reset(sl) { this.x = [.25, .25, .25, .25]; this.k = 0; this.links = null; this.draw(sl); },
+  step(sl) {
+    const n = 4, a = .85, y = [0, 0, 0, 0];
+    for (let j = 0; j < n; j++) for (const i of ANTON[j]) y[i] += a * this.x[j] / ANTON[j].length; // ① só a lista
+    this.links = y.slice(); this.x = y.map(v => v + (1 - a) / n); this.k++;                        // ② pulo igual
+    SND.note(PENTA[2 + (this.k % 5)], .3); this.draw(sl);
+  },
+  draw(sl) {
+    $('#llRows', sl).innerHTML = WEB4.map((w, i) => `<div><img src="${siteSrc(w)}" alt=""><b>${pct(this.x[i], 1)}</b><small>${this.links ? `${pct(this.links[i], 1)} + 3,75%` : 'começa igual'}</small></div>`).join('');
+    $('#llK', sl).textContent = `rodada ${this.k}`;
+  },
 };
 
 // ============================================================ mini buscador

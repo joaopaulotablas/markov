@@ -424,3 +424,23 @@ h2 .h-logo{height:.82em;vertical-align:-.08em;margin:0 .06em}
 .pnums span{font:500 14px var(--sans);color:var(--muted);margin-top:6px;white-space:nowrap}
 .trust{flex:0 0 560px;padding:12px 20px}
 .trust p{margin:4px 0 0;font-size:16px;line-height:1.35}
+/* Ato 5 didático */
+.scale-vs{display:flex;align-items:center;gap:28px;margin:18px 0 6px}
+.scale-vs b{font:400 40px var(--serif);color:var(--clay)}
+.scale-vs span{display:block;font:500 14px var(--sans);color:rgba(250,248,243,.75);margin-top:8px}
+.g4{display:grid;grid-template-columns:repeat(4,18px);gap:3px}.g4 i{width:18px;height:18px;background:var(--clay);border-radius:3px;display:block;opacity:.85}
+.gbig{width:300px;height:81px;border-radius:6px;background-image:linear-gradient(rgba(217,119,87,.9) 1px,transparent 1px),linear-gradient(90deg,rgba(217,119,87,.9) 1px,transparent 1px);background-size:4px 4px;opacity:.8}
+.ll-tab{border-collapse:separate;border-spacing:3px;font-size:16px;width:100%}
+.ll-tab th{font:600 12px var(--sans);color:var(--muted);padding:2px 4px}
+.ll-tab th img{width:22px;height:22px;object-fit:contain;vertical-align:middle}
+.ll-tab td{text-align:center;padding:6px 2px;border-radius:5px}
+.ll-list .it{display:flex;align-items:center;gap:10px;font-size:19px;padding:5px 0;border-bottom:1px solid var(--line)}
+.ll-list img{width:24px;height:24px;object-fit:contain}
+.ll-list .ar{color:var(--clay);font-weight:700}
+.ll-click{display:flex;gap:22px;align-items:center;margin-top:14px;padding:12px 20px}
+.ll-click p{font-size:18px}
+.ll-rows{display:flex;gap:16px;flex:none}
+.ll-rows div{display:flex;flex-direction:column;align-items:center;font:500 12px var(--sans);color:var(--muted)}
+.ll-rows img{width:26px;height:26px;object-fit:contain}
+.ll-rows b{font:400 26px/1.1 var(--serif);color:var(--clay-d)}
+.ll-rows small{font-size:11px;white-space:nowrap}

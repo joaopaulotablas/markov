@@ -433,6 +433,26 @@ h2 .h-logo{height:.82em;vertical-align:-.08em;margin:0 .06em}
 .pnums span{font:500 14px var(--sans);color:var(--muted);margin-top:6px;white-space:nowrap}
 .trust{flex:0 0 560px;padding:12px 20px}
 .trust p{margin:4px 0 0;font-size:16px;line-height:1.35}
+/* Ato 5 didático */
+.scale-vs{display:flex;align-items:center;gap:28px;margin:18px 0 6px}
+.scale-vs b{font:400 40px var(--serif);color:var(--clay)}
+.scale-vs span{display:block;font:500 14px var(--sans);color:rgba(250,248,243,.75);margin-top:8px}
+.g4{display:grid;grid-template-columns:repeat(4,18px);gap:3px}.g4 i{width:18px;height:18px;background:var(--clay);border-radius:3px;display:block;opacity:.85}
+.gbig{width:300px;height:81px;border-radius:6px;background-image:linear-gradient(rgba(217,119,87,.9) 1px,transparent 1px),linear-gradient(90deg,rgba(217,119,87,.9) 1px,transparent 1px);background-size:4px 4px;opacity:.8}
+.ll-tab{border-collapse:separate;border-spacing:3px;font-size:16px;width:100%}
+.ll-tab th{font:600 12px var(--sans);color:var(--muted);padding:2px 4px}
+.ll-tab th img{width:22px;height:22px;object-fit:contain;vertical-align:middle}
+.ll-tab td{text-align:center;padding:6px 2px;border-radius:5px}
+.ll-list .it{display:flex;align-items:center;gap:10px;font-size:19px;padding:5px 0;border-bottom:1px solid var(--line)}
+.ll-list img{width:24px;height:24px;object-fit:contain}
+.ll-list .ar{color:var(--clay);font-weight:700}
+.ll-click{display:flex;gap:22px;align-items:center;margin-top:14px;padding:12px 20px}
+.ll-click p{font-size:18px}
+.ll-rows{display:flex;gap:16px;flex:none}
+.ll-rows div{display:flex;flex-direction:column;align-items:center;font:500 12px var(--sans);color:var(--muted)}
+.ll-rows img{width:26px;height:26px;object-fit:contain}
+.ll-rows b{font:400 26px/1.1 var(--serif);color:var(--clay-d)}
+.ll-rows small{font-size:11px;white-space:nowrap}
 
 #chrome .nav{pointer-events:auto;display:flex;gap:6px}
 #chrome .nav button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(120,110,95,.35);background:transparent;cursor:pointer;color:inherit;font:600 16px/1 var(--sans);display:grid;place-items:center}
@@ -1021,29 +1041,49 @@ h2 .h-logo{height:.82em;vertical-align:-.08em;margin:0 .06em}
   <div class="act-text">
     <div class="kicker">Ato 5 de 6 · A web em escala real · Anton 9.3</div>
     <h1>Bilhões de páginas</h1>
-    <p class="lead">Com 4 páginas resolvemos à mão. Com $n = 10^9$, por que Gauss trava?</p>
+    <p class="lead">A tabela de cliques da mini web tem 4 × 4 = 16 casas e cabe no quadro. A da web real teria um bilhão × um bilhão.</p>
+    <div class="scale-vs"><div class="sv-mini"><div class="g4"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>mini web · 16 casas</span></div><b>→</b><div class="sv-big"><div class="gbig"></div><span>web real · 10⁹ × 10⁹ casas</span></div></div>
     <div class="scale-nums"><div><b class="num" id="sc1">0</b><span>números para guardar $G$ ($n^2$)</span></div><div><b class="num" id="sc2">0</b><span>contas para escalonar por Gauss ($n^3$)</span></div></div>
   </div>
-  <aside class="notes">[0,5 min] Os dois contadores sobem até $10^{18}$ e $10^{27}$. Mesmo a 10 bilhões de contas por segundo, $10^{27}$ levaria mais de 3 bilhões de anos. Por isso o Ato 5.</aside>
+  <aside class="notes">[0,5 min] Comece pelo desenho: a tabela de cliques da mini web (quem vai para onde, com que chance) tem 16 casas. Na web real, com um bilhão de páginas, a mesma tabela teria um bilhão vezes um bilhão de casas. Os dois contadores sobem até $10^{18}$ (casas para guardar) e $10^{27}$ (contas para resolver por Gauss). Mesmo a 10 bilhões de contas por segundo, $10^{27}$ levaria mais de 3 bilhões de anos. Por isso o Ato 5.</aside>
+</section>
+
+<section class="slide" id="lista" data-act="5" data-title="Guardar só os links" data-demo="linklist">
+  <div class="kicker">Ato 5 · O truque do Google · na mini web</div>
+  <h2>Guardar só os links, nunca a tabela inteira</h2>
+  <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:4px">
+    <div class="card" style="padding:16px 22px"><span class="label">A tabela completa de um clique · com o pulo de 15%</span>
+      <div id="llTab" style="margin-top:8px"></div>
+      <p class="small" style="margin:8px 0 0">Coluna = de onde sai · linha = para onde vai. Por causa do pulo, <b>nenhuma casa é zero</b>. Na web real: $10^{18}$ casas.</p></div>
+    <div class="card" style="padding:16px 22px"><span class="label">O que o Google guarda · só a lista de links</span>
+      <div id="llList" style="margin-top:10px"></div>
+      <p class="small" style="margin:8px 0 0">7 links aqui. Na web real, uns 10 por página: cabe.</p></div>
+  </div>
+  <div class="card tint ll-click"><div><span class="label">Um clique da multidão, usando só a lista</span>
+      <p style="margin:4px 0 0">① cada site reparte <b>85% da sua fatia</b> entre os seus links · ② todo mundo ganha <b>a mesma fatia do pulo</b>: 15% ÷ 4 = 3,75%</p></div>
+    <div id="llRows" class="ll-rows"></div>
+    <div class="ctl" style="flex:none"><button class="btn primary" id="llGo">Dar um clique</button><button class="btn" id="llReset">Recomeçar</button><span class="pill" id="llK">rodada 0</span></div></div>
+  <p class="source">Em símbolos (slide 34): $G=\alpha S+\tfrac{1-\alpha}{n}E$; o clique é $Gx=\alpha Hx+\tfrac{1-\alpha}{n}\mathbf 1$ (sem becos sem saída), sem nunca montar $G$.</p>
+  <aside class="notes">[1,5 min] À esquerda, a tabela completa de um clique da mini web, já com o pulo: toda casa tem número, então na web real seriam 10¹⁸ casas. À direita, o que o Google guarda de verdade: só a lista de links, 7 aqui. Embaixo, um clique feito só com a lista: cada site reparte 85% da sua fatia entre os links e todo mundo ganha 3,75% do pulo. Clique em “Dar um clique”: o resultado é exatamente o que a tabela cheia daria (Wikipédia vai de 25% para 35,6%). Frase: “a tabela cheia nunca é montada; a lista e uma soma igual para todos bastam”.</aside>
 </section>
 
 <section class="slide" id="metodo" data-act="5" data-title="Método das potências" data-demo="power">
   <div class="kicker">Ato 5 · Anton 9.3 · Método das potências</div>
-  <h2>Como o Google calcula sem nunca montar $G$</h2>
+  <h2>Repetir o clique até parar de mudar</h2>
   <div class="grid2" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);margin-top:4px">
     <div class="col" style="gap:12px">
-      <div class="card"><span class="label">1 · Iterar</span><p>Começa igual, $x^{(0)}=\tfrac1n\mathbf 1$, e repete $x^{(k+1)}=Gx^{(k)}$ até a mudança ficar menor que $\varepsilon$.</p></div>
-      <div class="card"><span class="label">2 · Guardar só os links, nunca a matriz inteira</span><p>Percorre só a lista de links reais e soma uma cota igual de teletransporte: $Gx=\alpha Hx+\frac{\alpha(a^Tx)+1-\alpha}{n}\mathbf 1$</p></div>
-      <div class="card tint"><span class="label">3 · Por que é rápido</span><p>O erro cai pelo menos o fator $\alpha$ por rodada, <b>sem depender de $n$</b>: $0{,}85^{50}\approx 0{,}0003$.</p></div>
+      <div class="card"><span class="label">1 · Começar igual e repetir</span><p>Todo mundo começa com a mesma fatia, e a multidão dá um clique por rodada (o slide anterior). Quando as fatias quase não mudam, chegamos ao PageRank.</p></div>
+      <div class="card"><span class="label">2 · Como ler o gráfico</span><p><b>Eixo de baixo:</b> as rodadas. <b>Eixo do lado:</b> quanto ainda falta para o PageRank. A escala é log: cada risco é <b>10× menor</b>. A tracejada é o <b>teto garantido</b>.</p></div>
+      <div class="card tint"><span class="label">3 · Por que é rápido</span><p>A cada rodada sobram no máximo 85% do erro, <b>qualquer que seja o tamanho da web</b>. Poucas dezenas de rodadas bastam.</p></div>
     </div>
     <div class="card" style="padding:18px 22px">
-      <div class="row" style="justify-content:space-between;align-items:center"><span class="label">Web sintética com <b id="pwN">2.000</b> páginas · erro $\|x^{(k+1)}-x^{(k)}\|_1$ (escala log)</span><span class="pill" id="pwIt">—</span></div>
+      <div class="row" style="justify-content:space-between;align-items:center"><span class="label">Web de teste com <b id="pwN">2.000</b> páginas · quanto falta para o PageRank</span><span class="pill" id="pwIt">—</span></div>
       <div class="fig" id="pwFig" style="height:430px"><svg></svg></div>
       <div class="ctl" style="justify-content:space-between"><div class="range"><label for="pwA">$\alpha$</label><input type="range" id="pwA" min="0.5" max="0.99" step="0.01" value="0.85"><output id="pwAO"></output></div><button class="btn primary" id="pwGo">Iterar</button></div>
     </div>
   </div>
-    <p class="source">Fontes: ANTON; RORRES (2012), seção 9.3; BRYAN; LEISE (2006).</p>
-  <aside class="notes">[1,5 min] Clique em “Iterar”: o erro cai em linha reta no gráfico log, colado na reta $\alpha^k$. Suba α para 0,99: muito mais rodadas. É o $|\lambda_2| \le \alpha$ do Ato 3 trabalhando a nosso favor.</aside>
+  <p class="source">Em símbolos: $x^{(0)}=\tfrac1n\mathbf 1$, $\;x^{(k+1)}=G\,x^{(k)}$; o eixo vertical é $\|x^{(k)}-\pi\|_1$. Fontes: ANTON; RORRES (2012), seção 9.3; BRYAN; LEISE (2006).</p>
+  <aside class="notes">[1,5 min] É o clique do slide anterior repetido. Clique em “Iterar”: a linha preta (quanto falta para o PageRank) desce em reta, porque o eixo é log, e fica sempre abaixo da tracejada, o teto garantido. Com α = 0,85, em 33 rodadas falta menos de 10⁻⁸. Suba α para 0,99: precisa de 47 rodadas; com 0,5, só 16. Quanto mais perto de 1, mais devagar. O próximo slide mostra por que a tracejada é um teto.</aside>
 </section>
 
 <section class="slide" id="porque-alfa" data-act="5" data-title="Por que o erro encolhe a cada rodada" data-demo="steps">
@@ -2510,15 +2550,17 @@ DEMOS.power = {
   },
   compute(sl) {
     const n = this.n, a = +$('#pwA', sl).value; $('#pwAO', sl).textContent = dec(a, 2);
-    let x = new Float64Array(n).fill(1 / n); const err = [];
-    for (let k = 0; k < 300; k++) {
+    let x = new Float64Array(n).fill(1 / n); const err = [], xs = [x];
+    for (let k = 0; k < 400; k++) {
       const y = new Float64Array(n); let dang = 0;
       for (let j = 0; j < n; j++) { const o = this.outs[j]; if (!o.length) { dang += x[j]; continue; } const s = x[j] / o.length; for (const i of o) y[i] += a * s; }
       const add = (a * dang + 1 - a) / n; let e = 0; for (let i = 0; i < n; i++) { y[i] += add; e += Math.abs(y[i] - x[i]); }
-      x = y; err.push(e); if (e < 1e-10) break;
+      xs.push(y); x = y; if (e < 1e-14) break;
     }
-    this.err = err; this.a = a; this.it = err.findIndex(e => e < 1e-8) + 1;
-    $('#pwIt', sl).textContent = `ε = 10⁻⁸ em ${this.it} iterações`;
+    // erro = quanto falta para o PageRank: distância (norma 1) de cada rodada até o vetor final
+    const pi = x; for (const v of xs) { let d = 0; for (let i = 0; i < n; i++) d += Math.abs(v[i] - pi[i]); err.push(d); }
+    this.err = err; this.a = a; this.it = err.findIndex(e => e < 1e-8);
+    $('#pwIt', sl).textContent = `falta menos de 10⁻⁸ após ${this.it} rodadas`;
   },
   play(sl) { cancelAnimationFrame(this.raf); const t0 = performance.now(); let last = -1; const f = now => { this.prog = clamp((now - t0) / 2400); const k = Math.floor(this.prog * this.it); if (k !== last && k % 3 === 0) { last = k; SND.tick(.08, 1200 + k * 30); } this.draw(sl); if (this.prog < 1) this.raf = requestAnimationFrame(f); else SND.chord(['C4', 'E4', 'G4'], .3); }; this.raf = requestAnimationFrame(f); },
   enter(sl) { this.draw(sl); },
@@ -2531,13 +2573,41 @@ DEMOS.power = {
     for (let k = 0; k <= kmax; k += 20) { const t = el('text', { x: X(k), y: B + 26, 'text-anchor': 'middle', 'font-size': 13, fill: COL.muted }, s); t.textContent = 'k = ' + k; }
     const ref = []; for (let k = 0; k <= kmax; k++) ref.push([X(k), yv(2 * Math.pow(this.a, k))]);
     el('polyline', { points: ref.filter(p => p[1] <= B).map(p => p.join(',')).join(' '), fill: 'none', stroke: COL.clay, 'stroke-dasharray': '6 6', 'stroke-width': 2 }, s);
-    const lt = el('text', { x: X(Math.min(kmax * .55, 30)), y: yv(2 * Math.pow(this.a, Math.min(kmax * .55, 30))) - 12, 'font-size': 15, 'font-weight': 600, fill: COL.clayD }, s); lt.textContent = '2·α^k';
+    const lt = el('text', { x: X(Math.min(kmax * .55, 30)), y: yv(2 * Math.pow(this.a, Math.min(kmax * .55, 30))) - 12, 'font-size': 15, 'font-weight': 600, fill: COL.clayD }, s); lt.textContent = 'teto garantido: 2·α^k';
     const m = Math.ceil(this.prog * this.err.length);
-    el('polyline', { points: this.err.slice(0, m).map((e, k) => `${X(k + 1)},${yv(e)}`).join(' '), fill: 'none', stroke: COL.ink, 'stroke-width': 3 }, s);
-    this.err.slice(0, m).forEach((e, k) => k % 4 === 0 && el('circle', { cx: X(k + 1), cy: yv(e), r: 3.5, fill: COL.ink }, s));
+    el('polyline', { points: this.err.slice(0, m).filter(e => e > 1e-11).map((e, k) => `${X(k)},${yv(e)}`).join(' '), fill: 'none', stroke: COL.ink, 'stroke-width': 3 }, s);
+    this.err.slice(0, m).forEach((e, k) => k % 4 === 0 && e > 1e-11 && el('circle', { cx: X(k), cy: yv(e), r: 3.5, fill: COL.ink }, s));
+    const lx = el('text', { x: (L + R) / 2, y: B + 42, 'text-anchor': 'end', 'font-size': 13, fill: COL.muted }, s); lx.setAttribute('text-anchor', 'middle'); lx.textContent = 'rodadas →';
     const y8 = yv(1e-8); el('line', { x1: L, x2: R, y1: y8, y2: y8, stroke: COL.olive, 'stroke-width': 1.5 }, s); const t8 = el('text', { x: R, y: y8 - 8, 'text-anchor': 'end', 'font-size': 14, 'font-weight': 600, fill: COL.olive }, s); t8.textContent = 'ε = 10⁻⁸';
   },
   leave() { cancelAnimationFrame(this.raf); },
+};
+
+// ============================================================ guardar só os links (mini web)
+DEMOS.linklist = {
+  init(sl) {
+    const n = 4, a = .85, lg = i => `<img src="${siteSrc(WEB4[i])}" alt="">`;
+    this.G = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => a * ((ANTON[j] || []).includes(i) ? 1 / ANTON[j].length : 0) + (1 - a) / n));
+    let h = `<table class="ll-tab num"><tr><th></th>${WEB4.map((_, j) => `<th>${lg(j)}</th>`).join('')}</tr>`;
+    for (let i = 0; i < n; i++) h += `<tr><th>${lg(i)}</th>${this.G[i].map(v => `<td style="background:rgba(217,119,87,${(.12 + v * .8).toFixed(2)})">${dec(v, 3)}</td>`).join('')}</tr>`;
+    $('#llTab', sl).innerHTML = h + '</table>';
+    $('#llList', sl).innerHTML = `<div class="ll-list">${WEB4.map((w, j) => `<div class="it">${lg(j)}<b>${w.n}</b><span class="ar">→</span>${ANTON[j].map(i => lg(i)).join('')}</div>`).join('')}</div>`;
+    $('#llGo', sl).onclick = () => this.step(sl);
+    $('#llReset', sl).onclick = () => { this.reset(sl); SND.tick(.1); };
+    this.reset(sl);
+  },
+  enter(sl) { this.reset(sl); },
+  reset(sl) { this.x = [.25, .25, .25, .25]; this.k = 0; this.links = null; this.draw(sl); },
+  step(sl) {
+    const n = 4, a = .85, y = [0, 0, 0, 0];
+    for (let j = 0; j < n; j++) for (const i of ANTON[j]) y[i] += a * this.x[j] / ANTON[j].length; // ① só a lista
+    this.links = y.slice(); this.x = y.map(v => v + (1 - a) / n); this.k++;                        // ② pulo igual
+    SND.note(PENTA[2 + (this.k % 5)], .3); this.draw(sl);
+  },
+  draw(sl) {
+    $('#llRows', sl).innerHTML = WEB4.map((w, i) => `<div><img src="${siteSrc(w)}" alt=""><b>${pct(this.x[i], 1)}</b><small>${this.links ? `${pct(this.links[i], 1)} + 3,75%` : 'começa igual'}</small></div>`).join('');
+    $('#llK', sl).textContent = `rodada ${this.k}`;
+  },
 };
 
 // ============================================================ mini buscador
